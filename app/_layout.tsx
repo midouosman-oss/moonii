@@ -1,17 +1,64 @@
 import React from "react";
-import { Stack } from "expo-router";
+import { Tabs } from "expo-router";
+import { Feather } from "@expo/vector-icons";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import { CormorantGaramond_300Light_Italic } from "@expo-google-fonts/cormorant-garamond";
+import {
+  CormorantGaramond_300Light_Italic,
+} from "@expo-google-fonts/cormorant-garamond";
 import {
   DMSans_400Regular,
   DMSans_500Medium,
   DMSans_700Bold,
 } from "@expo-google-fonts/dm-sans";
-import { CycleProvider } from "@/context/CycleContext";
+import { CycleProvider, useCycle } from "@/context/CycleContext";
+import { translate } from "@/lib/i18n";
+
+function AppTabs() {
+  const { settings, hasOnboarded } = useCycle();
+
+  return (
+    <Tabs
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: "#C97B96",
+        tabBarInactiveTintColor: "#b09aa5",
+        tabBarStyle: {
+          display: hasOnboarded ? "flex" : "none",
+          height: 68,
+          paddingTop: 8,
+          paddingBottom: 9,
+          backgroundColor: "#fffaf9",
+          borderTopColor: "#f0e2e8",
+          borderTopWidth: 1,
+          elevation: 12,
+        },
+        tabBarLabelStyle: {
+          fontFamily: "DMSans_500Medium",
+          fontSize: 10,
+          marginTop: 1,
+        },
+        tabBarIcon: ({ color, size }) => {
+          const icons: Record<string, keyof typeof Feather.glyphMap> = {
+            index: "home",
+            cycle: "calendar",
+            tips: "book-open",
+            profile: "user",
+          };
+          return <Feather name={icons[route.name] ?? "circle"} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tabs.Screen name="index" options={{ title: "Home", tabBarLabel: translate(settings.language, "nav_home") }} />
+      <Tabs.Screen name="cycle" options={{ title: "Cycle", tabBarLabel: translate(settings.language, "nav_cycle") }} />
+      <Tabs.Screen name="tips" options={{ title: "Tips", tabBarLabel: translate(settings.language, "nav_tips") }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
+      <Tabs.Screen name="onboarding" options={{ href: null }} />
+    </Tabs>
+  );
+}
 
 export default function RootLayout() {
-  // Load custom fonts without blocking the app shell if the font request fails.
   useFonts({
     CormorantGaramond_300Light_Italic,
     DMSans_400Regular,
@@ -22,7 +69,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <CycleProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <AppTabs />
       </CycleProvider>
     </SafeAreaProvider>
   );
