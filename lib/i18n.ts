@@ -149,10 +149,30 @@ const sharedLabels: Record<string, Record<string, string>> = {
   ko: { mind:"마음", energy_low:"낮은 에너지", energy_medium:"보통 에너지", energy_high:"높은 에너지" },
 };
 
+const navigationLabels: Record<string, Record<string, string>> = {
+  en: { nav_home: "Home", nav_cycle: "Cycle", nav_tips: "Tips", nav_profile: "Profile" },
+  ar: { nav_home: "الرئيسية", nav_cycle: "الدورة", nav_tips: "النصائح", nav_profile: "الملف الشخصي" },
+  hi: { nav_home: "होम", nav_cycle: "चक्र", nav_tips: "सुझाव", nav_profile: "प्रोफ़ाइल" },
+  bn: { nav_home: "হোম", nav_cycle: "চক্র", nav_tips: "পরামর্শ", nav_profile: "প্রোফাইল" },
+  ms: { nav_home: "Utama", nav_cycle: "Kitaran", nav_tips: "Tip", nav_profile: "Profil" },
+  vi: { nav_home: "Trang chủ", nav_cycle: "Chu kỳ", nav_tips: "Mẹo", nav_profile: "Hồ sơ" },
+  th: { nav_home: "หน้าหลัก", nav_cycle: "รอบเดือน", nav_tips: "คำแนะนำ", nav_profile: "โปรไฟล์" },
+  id: { nav_home: "Beranda", nav_cycle: "Siklus", nav_tips: "Tips", nav_profile: "Profil" },
+  zh: { nav_home: "首页", nav_cycle: "周期", nav_tips: "贴士", nav_profile: "个人资料" },
+  ru: { nav_home: "Главная", nav_cycle: "Цикл", nav_tips: "Советы", nav_profile: "Профиль" },
+  uk: { nav_home: "Головна", nav_cycle: "Цикл", nav_tips: "Поради", nav_profile: "Профіль" },
+  es: { nav_home: "Inicio", nav_cycle: "Ciclo", nav_tips: "Consejos", nav_profile: "Perfil" },
+  fr: { nav_home: "Accueil", nav_cycle: "Cycle", nav_tips: "Conseils", nav_profile: "Profil" },
+  de: { nav_home: "Start", nav_cycle: "Zyklus", nav_tips: "Tipps", nav_profile: "Profil" },
+  pt: { nav_home: "Início", nav_cycle: "Ciclo", nav_tips: "Dicas", nav_profile: "Perfil" },
+  ja: { nav_home: "ホーム", nav_cycle: "周期", nav_tips: "ヒント", nav_profile: "プロフィール" },
+  ko: { nav_home: "홈", nav_cycle: "주기", nav_tips: "팁", nav_profile: "프로필" },
+};
+
 // Missing keys fall back to English so the interface remains usable.
 export function translate(language: string | undefined, key: string, vars?: Record<string, string | number>): string {
   const lang = language && dictionaries[language] ? language : "en";
-  let value = dictionaries[lang][key] ?? extendedTranslations[lang]?.[key] ?? sharedLabels[lang]?.[key] ?? en[key] ?? extendedTranslations.en?.[key] ?? key;
+  let value = navigationLabels[lang]?.[key] ?? dictionaries[lang][key] ?? extendedTranslations[lang]?.[key] ?? sharedLabels[lang]?.[key] ?? en[key] ?? extendedTranslations.en?.[key] ?? key;
   if (vars) for (const [name, replacement] of Object.entries(vars)) value = value.replace(`{${name}}`, String(replacement));
   return value;
 }
