@@ -1,0 +1,100 @@
+import React, { useState } from "react";
+import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Redirect } from "expo-router";
+import { Feather } from "@expo/vector-icons";
+import { useCycle } from "@/context/CycleContext";
+import { COUNTRIES, LANGUAGES, translate, isRTL } from "@/lib/i18n";
+import { translateCountry } from "@/data/localizedCountries";
+
+export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
+  const { ready, hasOnboarded, settings, updateSettings } = useCycle();
+  const [picker, setPicker] = useState<"language" | "country" | null>(null);
+
+  if (!ready) return null;
+  if (!hasOnboarded) return <Redirect href="/onboarding" />;
+
+  const options = picker === "language"
+    ? LANGUAGES.map((item) => ({ value: item.code, label: item.label }))
+    : COUNTRIES.map((item) => ({ value: item, label: translateCountry(settings.language, item) }));
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
+      <Text style={styles.eyebrow}>MOONII</Text>
+      <Text style={styles.heading}>Profile</Text>
+      <View style={styles.profileCard}>
+        <View style={styles.avatar}><Feather name="user" size={25} color="#C97B96" /></View>
+        <Text style={styles.name}>{settings.name || "Your profile"}</Text>
+        <Text style={styles.subtitle}>Your preferences and cycle settings</Text>
+      </View>
+      <Text style={styles.section}>PREFERENCES</Text>
+      <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
+        <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>Language</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
+        <Feather name="chevron-right" size={18} color="#b09aa5" />
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.row} onPress={() => setPicker("country")}>
+        <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>Country / region</Text><Text style={styles.rowValue}>{settings.country || settings.region || "Not selected"}</Text></View>
+        <Feather name="chevron-right" size={18} color="#b09aa5" />
+      </TouchableOpacity>
+      <Text style={styles.section}>CYCLE SETTINGS</Text>
+      <View style={styles.settingCard}>
+        <Text style={styles.rowTitle}>Usual cycle length</Text><Text style={styles.rowValue}>{settings.cycleLength} days</Text>
+        <View style={styles.settingDivider} />
+        <Text style={styles.rowTitle}>Period length</Text><Text style={styles.rowValue}>{settings.periodLength} days</Text>
+        <View style={styles.settingDivider} />
+        <Text style={styles.rowTitle}>Last period started</Text><Text style={styles.rowValue}>{settings.lastPeriodStart || "Not set"}</Text>
+      </View>
+      <Modal visible={!!picker} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
+        <View style={styles.backdrop}>
+          <View style={[styles.sheet, isRTL(settings.language) ? { direction: "rtl" } : null]}>
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>{picker === "language" ? translate(settings.language, "choose_language") : translate(settings.language, "choose_country")}</Text>
+              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color="#a8788c" /></TouchableOpacity>
+            </View>
+            <ScrollView>
+              {options.map((item) => (
+                <TouchableOpacity key={item.value} style={styles.option} onPress={() => {
+                  if (picker === "language") void updateSettings({ language: item.value });
+                  else void updateSettings({ country: item.value, region: item.value });
+                  setPicker(null);
+                }}>
+                  <Text style={styles.optionText}>{item.label}</Text>
+                  {(picker === "language" ? settings.language === item.value : settings.country === item.value)
+                    ? <Feather name="check" size={17} color="#C97B96" />
+                    : null}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
+  heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  profileCard: { backgroundColor: "#fff", borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
+  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: "#fce9f0", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  name: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 17 },
+  subtitle: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 4 },
+  section: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2, marginBottom: 10, marginLeft: 2 },
+  row: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", padding: 15, borderRadius: 16, marginBottom: 9 },
+  rowIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#fce9f0", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  rowText: { flex: 1 },
+  rowTitle: { color: "#3a2030", fontFamily: "DMSans_500Medium", fontSize: 13 },
+  rowValue: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 4 },
+  settingCard: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 20 },
+  settingDivider: { height: 1, backgroundColor: "#f5e8ed", marginVertical: 12 },
+  backdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.4)", justifyContent: "center", padding: 18 },
+  sheet: { maxHeight: "82%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
+  sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+  sheetTitle: { color: "#1a1015", fontFamily: "DMSans_700Bold", fontSize: 17 },
+  option: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 8 },
+  optionText: { color: "#5b4550", fontFamily: "DMSans_400Regular", fontSize: 13 },
+});
