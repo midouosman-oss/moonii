@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import BrandLockup from "@/components/BrandLockup";
 import {
   ScrollView,
   View,
@@ -86,7 +87,7 @@ export default function CycleScreen() {
       ]}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.eyebrow}>MOONII</Text>
+      <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "your_cycle")}</Text>
 
       <View style={styles.wheelCard}>
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   content: { paddingHorizontal: 22 },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
-  heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
   wheelCard: { backgroundColor: "#fff", borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
   wheelTrack: { position: "absolute", width: 218, height: 218, borderRadius: 109, borderWidth: 13, borderColor: "#f3e9ed" },
