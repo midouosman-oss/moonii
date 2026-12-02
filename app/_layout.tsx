@@ -55,6 +55,7 @@ function AppTabs() {
       <Tabs.Screen name="community" options={{ title: "Community", tabBarLabel: translate(settings.language, "nav_community") }} />
       <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
+      <Tabs.Screen name="tips" options={{ href: null }} />
       <Tabs.Screen name="onboarding" options={{ href: null }} />
     </Tabs>
   );
