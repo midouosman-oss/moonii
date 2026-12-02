@@ -278,6 +278,49 @@ function ChipRow({
   );
 }
 
+function SliderChoice({
+  options,
+  selected,
+  phaseColor,
+  language,
+  onChange,
+}: {
+  options: string[];
+  selected: string;
+  phaseColor: string;
+  language: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <View style={styles.sliderWrap}>
+      <View style={styles.sliderTrack} />
+      <View style={[styles.sliderPoints, isRTL(language) && { flexDirection: "row-reverse" }]}>
+        {options.map((option) => {
+          const active = selected === option;
+          return (
+            <TouchableOpacity
+              key={option}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => {
+                onChange(option);
+                Haptics.selectionAsync();
+              }}
+              style={styles.sliderPoint}
+              activeOpacity={0.75}
+            >
+              <View style={[styles.sliderDot, active && { backgroundColor: phaseColor, borderColor: phaseColor, width: 14, height: 14, borderRadius: 7 }]} />
+              <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: "DMSans_700Bold" }]}>
+                {translateOption(language, option)}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 // ─── Log Modal ────────────────────────────────────────────────────────────────
 
 export function LogModal({
@@ -426,48 +469,22 @@ export function LogModal({
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "energy")}</Text>
 
-          <View style={styles.chipsWrap}>
-            {ENERGY_LEVELS.map((e) => (
-              <TouchableOpacity
-                key={translateOption(language, e)}
-                style={[
-                  styles.chip,
-                  energy === e && {
-                    backgroundColor: phaseColor,
-                    borderColor: phaseColor,
-                    borderWidth: 1.5,
-                  },
-                ]}
-                onPress={() => {
-                  setEnergy((prev) => (prev === e ? "" : e));
-                  Haptics.selectionAsync();
-                }}
-                activeOpacity={0.75}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    energy === e && {
-                      color: "#fff",
-                      fontFamily: "DMSans_500Medium" as const,
-                    },
-                  ]}
-                >
-                  {translateOption(language, e)}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <SliderChoice
+            options={ENERGY_LEVELS}
+            selected={energy}
+            phaseColor={phaseColor}
+            language={language}
+            onChange={(value) => setEnergy((previous) => previous === value ? "" : value)}
+          />
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "sleep")}</Text>
 
-          <ChipRow
+          <SliderChoice
             options={SLEEP_OPTIONS}
-            language={language}
-            selected={sleep ? [sleep] : []}
+            selected={sleep}
             phaseColor={phaseColor}
-            onPress={(v) => setSleep((prev) => (prev === v ? "" : v))}
-            single
+            language={language}
+            onChange={(value) => setSleep((previous) => previous === value ? "" : value)}
           />
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "movement")}</Text>
@@ -1237,6 +1254,12 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 12,
   },
+  sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
+  sliderTrack: { position: "absolute", left: 12, right: 12, top: 7, height: 2, backgroundColor: "#F5E8EE" },
+  sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
+  sliderDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#d8c6cf" },
+  sliderLabel: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 8, textAlign: "center", lineHeight: 11 },
   chipsWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
