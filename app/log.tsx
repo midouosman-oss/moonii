@@ -12,7 +12,7 @@ export default function LogScreen() {
   const [modalVisible, setModalVisible] = React.useState(false);
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#7ab090", ovulatory: "#9a9a50", luteal: "#c4836a" };
+  const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#D4906A", ovulatory: "#72AA5A", luteal: "#9272C4" };
   const handleSave = (data: DailyLog) => { void saveLog(today, data); };
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
