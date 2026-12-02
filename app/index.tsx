@@ -934,7 +934,7 @@ const styles = StyleSheet.create({
   homeQuadrantBottomRight: { left: 105, top: 105 },
   homeQuadrantBottomLeft: { left: 13, top: 105 },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
-  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#fffaf9", alignItems: "center", justifyContent: "center" },
+  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
   homeWheelDay: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 55, lineHeight: 59 },
   homeWheelDayLabel: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
   homeWheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 12, marginTop: 6 },
@@ -987,7 +987,7 @@ const styles = StyleSheet.create({
   phaseDescription: {
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 15,
-    color: "#3a2030",
+    color: "#2E1A24",
     marginTop: 2,
   },
   phaseEnergy: {
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
   insightText: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#3a2030",
+    color: "#2E1A24",
     lineHeight: 24,
     fontStyle: "italic",
     flex: 1,
@@ -1054,11 +1054,11 @@ const styles = StyleSheet.create({
   planValue: {
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
-    color: "#3a2030",
+    color: "#2E1A24",
   },
   planDivider: {
     height: 1,
-    backgroundColor: "#f5e8ed",
+    backgroundColor: "#F5E8EE",
     marginHorizontal: 16,
   },
 
@@ -1128,7 +1128,7 @@ const styles = StyleSheet.create({
   logSummaryLine: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#3a2030",
+    color: "#2E1A24",
     marginBottom: 14,
     textTransform: "capitalize",
   },
@@ -1203,7 +1203,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#fce9f0",
+    backgroundColor: "#F5E8EE",
     alignItems: "center",
     justifyContent: "center",
   },
