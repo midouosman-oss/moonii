@@ -90,7 +90,7 @@ function TipCard({ tip, language }: { tip: Tip; language: string }) {
   const localized = (language === "ru" ? RU_TIPS[tip.id] : undefined) ?? getLocalizedTip(language, tip.id);
   const pillar = translate(language, PILLAR_KEYS[tip.pillar]);
   const energy = translate(language, `energy_${tip.energy.toLowerCase()}`);
-  const color = tip.pillar === "Nourishment" ? "#c4836a" : tip.pillar === "Movement" ? "#7ab090" : "#9a9a50";
+  const color = "#2E1A24";
   const rtl = isRTL(language);
 
   return (
@@ -132,13 +132,13 @@ const styles = StyleSheet.create({
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   rtlRow: { flexDirection: "row-reverse" },
   eyebrow: { fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2.5, color: "#c0a0b0", marginBottom: 8, marginLeft: 2 },
-  heading: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 25, lineHeight: 30, color: "#1a1015", marginBottom: 5 },
+  heading: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 25, lineHeight: 30, color: "#1A0E14", marginBottom: 5 },
   subheading: { fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 19, color: "#a8788c", marginBottom: 14 },
   card: { backgroundColor: "#fff", borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 9 },
   pillar: { fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 1.8 },
   energy: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.2, color: "#b09aa5" },
-  nudge: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 22, lineHeight: 27, color: "#1a1015", marginBottom: 5 },
+  nudge: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 22, lineHeight: 27, color: "#1A0E14", marginBottom: 5 },
   topic: { fontFamily: "DMSans_500Medium", fontSize: 10, color: "#a8788c", marginBottom: 9 },
   explanation: { fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 20, color: "#5b4550" },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
