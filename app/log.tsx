@@ -14,7 +14,8 @@ export default function LogScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }}>
       <Text style={styles.eyebrow}>MOONII</Text>
-      <Text style={styles.heading}>Daily log</Text>
+      <Text style={styles.heading}>{translate(settings.language, "daily_log")}</Text>
+      <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={styles.addButtonText}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
       {logs.length === 0 ? (
         <View style={styles.card}><Text style={styles.body}>Your saved daily entries will appear here.</Text></View>
       ) : logs.map(([date, entry]) => (
@@ -29,6 +30,7 @@ export default function LogScreen() {
           {entry.notes ? <Text style={styles.body}>Notes: {entry.notes}</Text> : null}
         </View>
       ))}
+      <LogModal visible={modalVisible} phaseColor={phaseColors[currentPhase]} phase={currentPhase} language={settings.language} onClose={() => setModalVisible(false)} onSave={handleSave} initialLog={getLog(today)} />
     </ScrollView>
   );
 }
@@ -37,6 +39,8 @@ const styles = StyleSheet.create({
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
+  addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
+  addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
   date: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
   body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 3 },
 });

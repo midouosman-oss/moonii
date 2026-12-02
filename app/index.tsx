@@ -335,7 +335,7 @@ function ChipRow({
 
 // ─── Log Modal ────────────────────────────────────────────────────────────────
 
-function LogModal({
+export function LogModal({
   visible,
   phaseColor,
   phase,

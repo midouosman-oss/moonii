@@ -4,19 +4,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { useCycle } from "@/context/CycleContext";
+import { translate } from "@/lib/i18n";
 
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
-  const { ready, hasOnboarded } = useCycle();
+  const { ready, hasOnboarded, settings } = useCycle();
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }}>
       <Text style={styles.eyebrow}>MOONII</Text>
-      <Text style={styles.heading}>Community</Text>
+      <Text style={styles.heading}>{translate(settings.language, "nav_community")}</Text>
       <View style={styles.empty}>
         <Feather name="users" size={34} color="#C97B96" />
-        <Text style={styles.title}>Articles coming soon</Text>
+        <Text style={styles.title}>{translate(settings.language, "articles_coming_soon")}</Text>
       </View>
     </ScrollView>
   );
