@@ -21,7 +21,7 @@ const COLORS: Record<Phase, string> = {
 const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
 
 function phaseForDay(day: number, cycleLength: number, periodLength: number): Phase {
-  const ovulationStart = Math.max(periodLength + 1, Math.floor(cycleLength / 2));
+  const ovulationStart = Math.floor(cycleLength / 2);
   if (day <= periodLength) return "menstrual";
   if (day < ovulationStart) return "follicular";
   if (day < Math.min(cycleLength + 1, ovulationStart + 3)) return "ovulatory";
@@ -54,7 +54,6 @@ export default function CycleScreen() {
   const activeDay = selectedDay ?? cycleDay;
   const activePhase = phaseForDay(activeDay, cycleLength, periodLength);
   const activeColor = COLORS[activePhase];
-  const activePhaseDays = phaseDays(activePhase, cycleLength, periodLength);
   const selectedDate = dateForCycleDay(settings.lastPeriodStart, activeDay);
   const selectedDateLabel = selectedDate
     ? selectedDate.toLocaleDateString(settings.language || undefined, { weekday: "long", day: "numeric", month: "long" })
