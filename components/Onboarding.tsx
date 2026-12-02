@@ -413,15 +413,9 @@ export default function Onboarding({
     }
 
     void completeGoogleOnboarding();
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session) {
-        void completeGoogleOnboarding();
-      }
-    });
 
     return () => {
       active = false;
-      authListener.subscription.unsubscribe();
     };
   }, []);
 
