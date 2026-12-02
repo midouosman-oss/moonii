@@ -22,13 +22,13 @@ export default function ProfileScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
       <Text style={styles.eyebrow}>MOONII</Text>
-      <Text style={styles.heading}>Profile</Text>
+      <Text style={styles.heading}>{translate(settings.language, "nav_profile")}</Text>
       <View style={styles.profileCard}>
         <View style={styles.avatar}><Feather name="user" size={25} color="#C97B96" /></View>
-        <Text style={styles.name}>{settings.name || "Your profile"}</Text>
-        <Text style={styles.subtitle}>Your preferences and cycle settings</Text>
+        <Text style={styles.name}>{settings.name || translate(settings.language, "your_profile")}</Text>
+        <Text style={styles.subtitle}>{translate(settings.language, "profile_subtitle")}</Text>
       </View>
-      <Text style={styles.section}>PREFERENCES</Text>
+      <Text style={styles.section}>{translate(settings.language, "preferences")}</Text>
       <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
         <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>Language</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
@@ -36,16 +36,16 @@ export default function ProfileScreen() {
       </TouchableOpacity>
       <TouchableOpacity style={styles.row} onPress={() => setPicker("country")}>
         <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
-        <View style={styles.rowText}><Text style={styles.rowTitle}>Country / region</Text><Text style={styles.rowValue}>{settings.country || settings.region || "Not selected"}</Text></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region || "Not selected"}</Text></View>
         <Feather name="chevron-right" size={18} color="#b09aa5" />
       </TouchableOpacity>
-      <Text style={styles.section}>CYCLE SETTINGS</Text>
+      <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
       <View style={styles.settingCard}>
-        <Text style={styles.rowTitle}>Usual cycle length</Text><Text style={styles.rowValue}>{settings.cycleLength} days</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} days</Text>
         <View style={styles.settingDivider} />
-        <Text style={styles.rowTitle}>Period length</Text><Text style={styles.rowValue}>{settings.periodLength} days</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} days</Text>
         <View style={styles.settingDivider} />
-        <Text style={styles.rowTitle}>Last period started</Text><Text style={styles.rowValue}>{settings.lastPeriodStart || "Not set"}</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{settings.lastPeriodStart || translate(settings.language, "not_set")}</Text>
       </View>
       <Modal visible={!!picker} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
         <View style={styles.backdrop}>

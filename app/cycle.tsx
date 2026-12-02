@@ -27,7 +27,7 @@ export default function CycleScreen() {
   const nextPeriod = start ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + settings.cycleLength) : null;
   const nextPeriodLabel = nextPeriod
     ? nextPeriod.toLocaleDateString(settings.language || undefined, { day: "numeric", month: "long", year: "numeric" })
-    : "Add your last period date in your profile";
+    : translate(settings.language, "add_period_profile");
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: 36 }]} showsVerticalScrollIndicator={false}>
@@ -42,19 +42,19 @@ export default function CycleScreen() {
         <Text style={styles.meta}>{settings.cycleLength}-day cycle · {settings.periodLength}-day period</Text>
       </View>
       <View style={styles.card}>
-        <Text style={styles.cardLabel}>CURRENT PHASE</Text>
+        <Text style={styles.cardLabel}>{translate(settings.language, "current_phase")}</Text>
         <Text style={styles.cardTitle}>{translate(settings.language, currentPhase)}</Text>
-        <Text style={styles.body}>You are on day {cycleDay} of your cycle. Cycle timing can vary, so use these dates as estimates rather than predictions.</Text>
+        <Text style={styles.body}>{translate(settings.language, "cycle_day_description", { day: cycleDay })}</Text>
       </View>
       <View style={styles.card}>
-        <Text style={styles.cardLabel}>NEXT PERIOD · ESTIMATE</Text>
+        <Text style={styles.cardLabel}>{translate(settings.language, "next_period_estimate")}</Text>
         <Text style={styles.cardTitle}>{nextPeriodLabel}</Text>
-        <Text style={styles.body}>Based on your last recorded period start and usual cycle length.</Text>
+        <Text style={styles.body}>{translate(settings.language, "next_period_description")}</Text>
       </View>
       <View style={styles.card}>
-        <Text style={styles.cardLabel}>REPORTS</Text>
-        <Text style={styles.cardTitle}>Your cycle history</Text>
-        <Text style={styles.body}>{reportDays} days logged · {reportNotes} notes saved</Text>
+        <Text style={styles.cardLabel}>{translate(settings.language, "reports")}</Text>
+        <Text style={styles.cardTitle}>{translate(settings.language, "cycle_history")}</Text>
+        <Text style={styles.body}>{translate(settings.language, "report_summary", { days: reportDays, notes: reportNotes })}</Text>
       </View>
     </ScrollView>
   );

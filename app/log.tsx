@@ -23,17 +23,17 @@ export default function LogScreen() {
       <Text style={styles.heading}>{translate(settings.language, "daily_log")}</Text>
       <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={styles.addButtonText}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
       {logs.length === 0 ? (
-        <View style={styles.card}><Text style={styles.body}>Your saved daily entries will appear here.</Text></View>
+        <View style={styles.card}><Text style={styles.body}>{translate(settings.language, 'log_empty')}</Text></View>
       ) : logs.map(([date, entry]) => (
         <View key={date} style={styles.card}>
           <Text style={styles.date}>{date}</Text>
-          {entry.moods?.length ? <Text style={styles.body}>Mood: {entry.moods.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.energy ? <Text style={styles.body}>Energy: {entry.energy}/5</Text> : null}
-          {entry.sleep ? <Text style={styles.body}>Sleep: {translateOption(settings.language, entry.sleep)}</Text> : null}
-          {entry.movement?.length ? <Text style={styles.body}>Movement: {entry.movement.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.nourishment?.length ? <Text style={styles.body}>Nourishment: {entry.nourishment.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.symptoms?.length ? <Text style={styles.body}>Symptoms: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.notes ? <Text style={styles.body}>Notes: {entry.notes}</Text> : null}
+          {entry.moods?.length ? <Text style={styles.body}>{translate(settings.language, 'feeling')}: {entry.moods.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.energy ? <Text style={styles.body}>{translate(settings.language, 'energy')}: {entry.energy}/5</Text> : null}
+          {entry.sleep ? <Text style={styles.body}>{translate(settings.language, 'sleep')}: {translateOption(settings.language, entry.sleep)}</Text> : null}
+          {entry.movement?.length ? <Text style={styles.body}>{translate(settings.language, 'movement')}: {entry.movement.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.nourishment?.length ? <Text style={styles.body}>{translate(settings.language, 'nourishment')}: {entry.nourishment.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.symptoms?.length ? <Text style={styles.body}>{translate(settings.language, 'symptoms')}: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.notes ? <Text style={styles.body}>{translate(settings.language, 'notes')}: {entry.notes}</Text> : null}
         </View>
       ))}
       <LogModal visible={modalVisible} phaseColor={phaseColors[currentPhase]} phase={currentPhase} language={settings.language} onClose={() => setModalVisible(false)} onSave={handleSave} initialLog={getLog(today)} />
@@ -45,8 +45,6 @@ const styles = StyleSheet.create({
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
-  addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
-  addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
   addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
   date: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
