@@ -14,7 +14,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
-import { supabase } from "@/lib/supabase";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { LANGUAGES, isRTL } from "@/lib/i18n";
 import { onboardingText as ot } from "@/lib/onboardingI18n";
 
@@ -375,6 +375,12 @@ export default function Onboarding({
     if (isSubmitting) return;
 
     setStatusMessage("");
+
+    if (!isSupabaseConfigured) {
+      setStatusType("error");
+      setStatusMessage("Account service is not configured for this Preview. Please configure the Supabase environment variables.");
+      return;
+    }
 
     if (method !== "email") {
       setStatusType("info");
