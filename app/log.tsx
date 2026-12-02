@@ -1,4 +1,5 @@
 import React from "react";
+import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
@@ -19,7 +20,7 @@ export default function LogScreen() {
   const logs = Object.entries(getAllLogs()).sort(([a], [b]) => b.localeCompare(a));
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }}>
-      <Text style={styles.eyebrow}>MOONII</Text>
+      <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "daily_log")}</Text>
       <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={styles.addButtonText}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
       {logs.length === 0 ? (
@@ -43,7 +44,7 @@ export default function LogScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
-  heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
   addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
