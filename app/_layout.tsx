@@ -42,7 +42,8 @@ function AppTabs() {
           const icons: Record<string, keyof typeof Feather.glyphMap> = {
             index: "home",
             cycle: "calendar",
-            tips: "book-open",
+            community: "users",
+            log: "edit-3",
             profile: "user",
           };
           return <Feather name={icons[route.name] ?? "circle"} size={size} color={color} />;
@@ -51,7 +52,8 @@ function AppTabs() {
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarLabel: translate(settings.language, "nav_home") }} />
       <Tabs.Screen name="cycle" options={{ title: "Cycle", tabBarLabel: translate(settings.language, "nav_cycle") }} />
-      <Tabs.Screen name="tips" options={{ title: "Tips", tabBarLabel: translate(settings.language, "nav_tips") }} />
+      <Tabs.Screen name="community" options={{ title: "Community", tabBarLabel: translate(settings.language, "nav_community") }} />
+      <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
       <Tabs.Screen name="onboarding" options={{ href: null }} />
     </Tabs>

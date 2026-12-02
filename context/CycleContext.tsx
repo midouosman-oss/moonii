@@ -41,6 +41,7 @@ interface CycleContextValue {
   completeOnboarding: (partial: Partial<CycleSettings>) => Promise<void>;
   saveLog: (dateKey: string, data: DailyLog) => Promise<void>;
   getLog: (dateKey: string) => DailyLog | undefined;
+  getAllLogs: () => Record<string, DailyLog>;
 }
 
 const SETTINGS_KEY = "moonii:settings";
@@ -289,6 +290,8 @@ export function CycleProvider({
     [logs]
   );
 
+  const getAllLogs = useCallback(() => logs, [logs]);
+
   const cycleDay = useMemo(
     () =>
       computeCycleDay(
@@ -318,6 +321,7 @@ export function CycleProvider({
     completeOnboarding,
     saveLog,
     getLog,
+    getAllLogs,
   };
 
   return (

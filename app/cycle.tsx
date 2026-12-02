@@ -14,12 +14,15 @@ const COLORS: Record<Phase, string> = {
 
 export default function CycleScreen() {
   const insets = useSafeAreaInsets();
-  const { ready, hasOnboarded, settings, currentPhase, cycleDay } = useCycle();
+  const { ready, hasOnboarded, settings, currentPhase, cycleDay, getAllLogs } = useCycle();
 
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
   const color = COLORS[currentPhase];
+  const reportLogs = getAllLogs();
+  const reportDays = Object.keys(reportLogs).length;
+  const reportNotes = Object.values(reportLogs).filter((entry) => !!entry.notes?.trim()).length;
   const start = settings.lastPeriodStart ? new Date(settings.lastPeriodStart + "T00:00:00") : null;
   const nextPeriod = start ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + settings.cycleLength) : null;
   const nextPeriodLabel = nextPeriod
@@ -47,6 +50,11 @@ export default function CycleScreen() {
         <Text style={styles.cardLabel}>NEXT PERIOD · ESTIMATE</Text>
         <Text style={styles.cardTitle}>{nextPeriodLabel}</Text>
         <Text style={styles.body}>Based on your last recorded period start and usual cycle length.</Text>
+      </View>
+      <View style={styles.card}>
+        <Text style={styles.cardLabel}>REPORTS</Text>
+        <Text style={styles.cardTitle}>Your cycle history</Text>
+        <Text style={styles.body}>{reportDays} days logged · {reportNotes} notes saved</Text>
       </View>
     </ScrollView>
   );
