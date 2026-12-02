@@ -48,9 +48,9 @@ const Haptics = {
 
 const PHASE_COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#7ab090",
-  ovulatory: "#9a9a50",
-  luteal: "#c4836a",
+  follicular: "#D4906A",
+  ovulatory: "#72AA5A",
+  luteal: "#9272C4",
 };
 
 const PHASE_LABELS: Record<Phase, string> = {
