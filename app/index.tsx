@@ -268,7 +268,7 @@ function MoodChip({
       <Text
         style={[
           styles.moodChipText,
-          { color: selected ? "#1a1015" : "#b09aa5" },
+          { color: selected ? "#1A0E14" : "#b09aa5" },
         ]}
       >
         {translateOption(language, mood.label)}
@@ -319,7 +319,7 @@ function ChipRow({
               style={[
                 styles.chipText,
                 isSelected && {
-                  color: "#1a1015",
+                  color: "#1A0E14",
                   fontFamily: "DMSans_500Medium" as const,
                 },
               ]}
@@ -767,10 +767,10 @@ export default function HomeScreen() {
                   <View
                     style={[
                       styles.logStatusDot,
-                      { backgroundColor: "#7ab090" },
+                      { backgroundColor: "#72AA5A" },
                     ]}
                   />
-                  <Text style={[styles.logStatus, { color: "#7ab090" }]}>
+                  <Text style={[styles.logStatus, { color: "#72AA5A" }]}>
                     {translate(settings.language, "checked_in")}
                   </Text>
                 </View>
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
   localeBackdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.35)", justifyContent: "center", padding: 18 },
   localeSheet: { maxHeight: "85%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  localeTitle: { fontFamily: "DMSans_700Bold", fontSize: 17, color: "#1a1015" },
+  localeTitle: { fontFamily: "DMSans_700Bold", fontSize: 17, color: "#1A0E14" },
   localeSection: { fontFamily: "DMSans_700Bold", fontSize: 10, letterSpacing: 1.4, color: "#a8788c", marginTop: 14, marginBottom: 5 },
   localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 7 },
   localeOptionText: { fontFamily: "DMSans_400Regular", fontSize: 13, color: "#5b4550" },
@@ -937,7 +937,7 @@ const styles = StyleSheet.create({
   wordmark: {
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 34,
-    color: "#1a1015",
+    color: "#1A0E14",
     letterSpacing: 2,
     lineHeight: 38,
     marginBottom: 4,
@@ -1223,7 +1223,7 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontFamily: "DMSans_700Bold",
     fontSize: 18,
-    color: "#1a1015",
+    color: "#1A0E14",
   },
   closeBtn: {
     width: 34,
@@ -1297,7 +1297,7 @@ const styles = StyleSheet.create({
   noteInput: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#1a1015",
+    color: "#1A0E14",
     minHeight: 80,
     lineHeight: 22,
     paddingTop: 0,
