@@ -10,6 +10,7 @@ export default function AuthCallbackScreen() {
     error_description?: string | string[];
   }>();
   const [message, setMessage] = useState("Completing secure Google sign-in…");
+  const [failed, setFailed] = useState(false);
 
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
   const error = Array.isArray(params.error) ? params.error[0] : params.error;
@@ -41,6 +42,7 @@ export default function AuthCallbackScreen() {
         }
       } catch (caught: any) {
         if (active) {
+          setFailed(true);
           setMessage(caught?.message || "Google sign-in failed. Please try again.");
         }
       }
@@ -56,9 +58,7 @@ export default function AuthCallbackScreen() {
     <View style={styles.container}>
       <ActivityIndicator color="#C97B96" size="large" />
       <Text style={styles.message}>{message}</Text>
-      {message.toLowerCase().includes("failed") ||
-      message.toLowerCase().includes("did not") ||
-      message.toLowerCase().includes("please try") ? (
+      {failed ? (
         <TouchableOpacity style={styles.button} onPress={() => router.replace("/onboarding")}>
           <Text style={styles.buttonText}>Return to Moonii</Text>
         </TouchableOpacity>
