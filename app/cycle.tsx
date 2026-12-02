@@ -94,29 +94,28 @@ export default function CycleScreen() {
         <View style={styles.wheel}>
           <View style={styles.wheelTrack} />
           {PHASES.map((phase, index) => {
-            const positions = [
-              styles.wheelTop,
-              styles.wheelRight,
-              styles.wheelBottom,
-              styles.wheelLeft,
+            const quadrantStyles = [
+              styles.quadrantTopLeft,
+              styles.quadrantTopRight,
+              styles.quadrantBottomRight,
+              styles.quadrantBottomLeft,
             ];
-            const isActive = activePhase === phase;
             return (
-              <Pressable
-                key={phase}
-                accessibilityRole="button"
-                accessibilityLabel={translate(settings.language, phase)}
-                accessibilityState={{ selected: isActive }}
-                onPress={() => selectPhase(phase)}
-                style={[
-                  styles.wheelNode,
-                  positions[index],
-                  { backgroundColor: COLORS[phase], borderColor: isActive ? "#3A2030" : "#fff" },
-                  isActive && styles.wheelNodeActive,
-                ]}
-              />
+              <View key={phase} pointerEvents="none" style={[styles.wheelQuadrant, quadrantStyles[index]]}>
+                <View style={[styles.quadrantCircle, { borderColor: COLORS[phase] }]} />
+              </View>
             );
           })}
+          <View
+            pointerEvents="none"
+            style={[
+              styles.wheelMarker,
+              {
+                left: 122 + 106 * Math.cos(((cycleDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+                top: 122 + 106 * Math.sin(((cycleDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+              },
+            ]}
+          />
           <View style={styles.wheelCenter}>
             <Text style={[styles.wheelDay, { color: activeColor }]}>{activeDay}</Text>
             <Text style={styles.wheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
@@ -209,24 +208,25 @@ const styles = StyleSheet.create({
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
   wheelCard: { backgroundColor: "#fff", borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
-  wheelTrack: { position: "absolute", width: 218, height: 218, borderRadius: 109, borderWidth: 13, borderColor: "#f3e9ed" },
-  wheelCenter: { width: 158, height: 158, borderRadius: 79, backgroundColor: "#fffaf9", alignItems: "center", justifyContent: "center" },
+  wheelTrack: { position: "absolute", width: 214, height: 214, borderRadius: 107, borderWidth: 18, borderColor: "#F5E8EE" },
+  wheelQuadrant: { position: "absolute", width: 107, height: 107, overflow: "hidden" },
+  quadrantCircle: { position: "absolute", width: 214, height: 214, borderRadius: 107, borderWidth: 18 },
+  quadrantTopLeft: { left: 15, top: 15 },
+  quadrantTopRight: { left: 122, top: 15 },
+  quadrantBottomRight: { left: 122, top: 122 },
+  quadrantBottomLeft: { left: 15, top: 122 },
+  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "#fffaf9", alignItems: "center", justifyContent: "center" },
   wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: "CormorantGaramond_300Light_Italic" },
   wheelDayLabel: { color: "#b09aa5", fontSize: 9, letterSpacing: 1.5, fontFamily: "DMSans_700Bold", textAlign: "center" },
   wheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 13, marginTop: 7 },
-  wheelNode: { position: "absolute", width: 25, height: 25, borderRadius: 13, borderWidth: 3 },
-  wheelNodeActive: { width: 33, height: 33, borderRadius: 17, zIndex: 2 },
-  wheelTop: { top: 0, left: 105 },
-  wheelRight: { right: 0, top: 105 },
-  wheelBottom: { bottom: 0, left: 105 },
-  wheelLeft: { left: 0, top: 105 },
   wheelDate: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 13, marginTop: 14, textAlign: "center" },
   wheelHint: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 7 },
   sectionLabel: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2, marginBottom: 10 },
-  phaseTabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 },
-  phaseTab: { flexDirection: "row", alignItems: "center", gap: 7, borderRadius: 18, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 11, paddingVertical: 10 },
+  phaseTabs: { flexDirection: "row", gap: 6, marginBottom: 20 },
+  phaseTab: { flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 13, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 3, paddingVertical: 10 },
   phaseDot: { width: 7, height: 7, borderRadius: 4 },
-  phaseTabText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 11 },
+  phaseTabText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 9, textAlign: "center" },
   phaseTabDisabled: { opacity: 0.35 },
   daysCard: { backgroundColor: "#fff", borderRadius: 20, paddingVertical: 17, marginBottom: 15 },
   daysHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, marginBottom: 13 },
