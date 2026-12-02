@@ -53,34 +53,6 @@ const PHASE_COLORS: Record<Phase, string> = {
   luteal: "#9272C4",
 };
 
-const PHASE_LABELS: Record<Phase, string> = {
-  menstrual: "Menstrual",
-  follicular: "Follicular",
-  ovulatory: "Ovulatory",
-  luteal: "Luteal",
-};
-
-const PHASE_NUM: Record<Phase, number> = {
-  menstrual: 1,
-  follicular: 2,
-  ovulatory: 3,
-  luteal: 4,
-};
-
-const PHASE_DESCRIPTION: Record<Phase, string> = {
-  menstrual: "Your Rest Phase",
-  follicular: "Your Rising Phase",
-  ovulatory: "Your Peak Phase",
-  luteal: "Your Integration Phase",
-};
-
-const PHASE_ENERGY: Record<Phase, string> = {
-  menstrual: "Low energy 🌿",
-  follicular: "Rising energy 🌱",
-  ovulatory: "High energy ⚡",
-  luteal: "Waning energy 🍂",
-};
-
 const TODAYS_INSIGHT: Record<Phase, string> = {
   menstrual:
     "Your body is doing a lot right now. Keep things light today — gentle movement, warming food and early rest will go a long way.",
@@ -163,33 +135,6 @@ const SYMPTOM_OPTIONS = [
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function getPhaseInfo(
-  cycleDay: number,
-  phase: Phase,
-  cycleLength: number,
-  periodLength: number,
-) {
-  const ovStart = Math.floor(cycleLength / 2);
-  const ovLen = 3;
-
-  switch (phase) {
-    case "menstrual":
-      return { phaseDay: cycleDay, phaseTotal: periodLength };
-    case "follicular":
-      return {
-        phaseDay: cycleDay - periodLength,
-        phaseTotal: ovStart - periodLength - 1,
-      };
-    case "ovulatory":
-      return { phaseDay: cycleDay - ovStart + 1, phaseTotal: ovLen };
-    case "luteal":
-      return {
-        phaseDay: cycleDay - ovStart - ovLen + 1,
-        phaseTotal: cycleLength - ovStart - ovLen + 1,
-      };
-  }
-}
 
 // ─── Animated card ────────────────────────────────────────────────────────────
 
@@ -645,13 +590,6 @@ export default function HomeScreen() {
     const h = new Date().getHours();
     return h < 12 ? translate(settings.language, "greeting_morning") : h < 17 ? translate(settings.language, "greeting_afternoon") : translate(settings.language, "greeting_evening");
   })();
-
-  const { phaseDay, phaseTotal } = getPhaseInfo(
-    cycleDay,
-    currentPhase,
-    settings.cycleLength,
-    settings.periodLength,
-  );
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 8);
   const wheelAngle = ((cycleDay - 1) / settings.cycleLength) * Math.PI * 2 - Math.PI / 2;
