@@ -39,7 +39,7 @@ export default function CycleScreen() {
         <View style={[styles.phasePill, { backgroundColor: color + "18" }]}>
           <Text style={[styles.phase, { color }]}>{translate(settings.language, currentPhase)}</Text>
         </View>
-        <Text style={styles.meta}>{settings.cycleLength}-day cycle · {settings.periodLength}-day period</Text>
+        <Text style={styles.meta}>{translate(settings.language, "cycle_meta", { cycleLength: settings.cycleLength, periodLength: settings.periodLength })}</Text>
       </View>
       <View style={styles.card}>
         <Text style={styles.cardLabel}>{translate(settings.language, "current_phase")}</Text>
