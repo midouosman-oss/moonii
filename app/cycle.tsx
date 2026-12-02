@@ -28,15 +28,9 @@ function phaseForDay(day: number, cycleLength: number, periodLength: number): Ph
   return "luteal";
 }
 
-function phaseRange(phase: Phase, cycleLength: number, periodLength: number) {
-  const ovulationStart = Math.max(periodLength + 1, Math.floor(cycleLength / 2));
-  const ranges: Record<Phase, [number, number]> = {
-    menstrual: [1, Math.min(periodLength, cycleLength)],
-    follicular: [Math.min(periodLength + 1, cycleLength), Math.max(Math.min(ovulationStart - 1, cycleLength), periodLength + 1)],
-    ovulatory: [ovulationStart, Math.min(cycleLength, ovulationStart + 2)],
-    luteal: [Math.min(cycleLength, ovulationStart + 3), cycleLength],
-  };
-  return ranges[phase];
+function phaseDays(phase: Phase, cycleLength: number, periodLength: number): number[] {
+  return Array.from({ length: cycleLength }, (_, index) => index + 1)
+    .filter((day) => phaseForDay(day, cycleLength, periodLength) === phase);
 }
 
 function dateForCycleDay(startDate: string | null, day: number): Date | null {
@@ -60,7 +54,7 @@ export default function CycleScreen() {
   const activeDay = selectedDay ?? cycleDay;
   const activePhase = phaseForDay(activeDay, cycleLength, periodLength);
   const activeColor = COLORS[activePhase];
-  const phaseDays = phaseRange(activePhase, cycleLength, periodLength);
+  const activePhaseDays = phaseDays(activePhase, cycleLength, periodLength);
   const selectedDate = dateForCycleDay(settings.lastPeriodStart, activeDay);
   const selectedDateLabel = selectedDate
     ? selectedDate.toLocaleDateString(settings.language || undefined, { weekday: "long", day: "numeric", month: "long" })
@@ -76,8 +70,12 @@ export default function CycleScreen() {
   const dayNumbers = Array.from({ length: cycleLength }, (_, index) => index + 1);
 
   const selectPhase = (phase: Phase) => {
-    const [start, end] = phaseRange(phase, cycleLength, periodLength);
-    setSelectedDay(Math.max(start, Math.min(end, cycleDay)));
+    const availableDays = phaseDays(phase, cycleLength, periodLength);
+    if (!availableDays.length) return;
+    const nearestDay = availableDays.reduce((nearest, day) =>
+      Math.abs(day - cycleDay) < Math.abs(nearest - cycleDay) ? day : nearest
+    , availableDays[0]);
+    setSelectedDay(nearestDay);
   };
 
   return (
@@ -142,6 +140,7 @@ export default function CycleScreen() {
               key={phase}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
+              disabled={phaseDays(phase, cycleLength, periodLength).length === 0}
               onPress={() => selectPhase(phase)}
               style={[
                 styles.phaseTab,
@@ -149,7 +148,7 @@ export default function CycleScreen() {
               ]}
             >
               <View style={[styles.phaseDot, { backgroundColor: COLORS[phase] }]} />
-              <Text style={[styles.phaseTabText, isActive && { color: COLORS[phase] }]}>
+              <Text style={[styles.phaseTabText, isActive && { color: COLORS[phase] }, phaseDays(phase, cycleLength, periodLength).length === 0 && styles.phaseTabDisabled]}>
                 {translate(settings.language, phase)}
               </Text>
             </Pressable>
@@ -228,6 +227,7 @@ const styles = StyleSheet.create({
   phaseTab: { flexDirection: "row", alignItems: "center", gap: 7, borderRadius: 18, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 11, paddingVertical: 10 },
   phaseDot: { width: 7, height: 7, borderRadius: 4 },
   phaseTabText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 11 },
+  phaseTabDisabled: { opacity: 0.35 },
   daysCard: { backgroundColor: "#fff", borderRadius: 20, paddingVertical: 17, marginBottom: 15 },
   daysHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, marginBottom: 13 },
   cardLabel: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 1.5 },
