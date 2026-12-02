@@ -46,6 +46,7 @@ function AppTabs() {
             index: "home",
             cycle: "calendar",
             community: "users",
+            tips: "layers",
             log: "edit-3",
             profile: "user",
           };
@@ -55,11 +56,11 @@ function AppTabs() {
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarLabel: translate(settings.language, "nav_home") }} />
       <Tabs.Screen name="cycle" options={{ title: "Cycle", tabBarLabel: translate(settings.language, "nav_cycle") }} />
-      <Tabs.Screen name="community" options={{ title: "Community", tabBarLabel: translate(settings.language, "nav_community") }} />
+      <Tabs.Screen name="tips" options={{ title: "Pillars", tabBarLabel: translate(settings.language, "nav_tips") }} />
+      <Tabs.Screen name="community" options={{ href: null }} />
       <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
       <Tabs.Screen name="app_backup" options={{ href: null }} />
-      <Tabs.Screen name="tips" options={{ href: null }} />
       <Tabs.Screen name="onboarding" options={{ href: null }} />
     </Tabs>
   );
