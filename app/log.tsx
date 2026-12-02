@@ -1,13 +1,19 @@
 import React from "react";
-import { ScrollView, Text, View, StyleSheet } from "react-native";
+import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
-import { useCycle } from "@/context/CycleContext";
-import { translateOption } from "@/lib/i18n";
+import { useCycle, type Phase, type DailyLog } from "@/context/CycleContext";
+import { translate, translateOption } from "@/lib/i18n";
+import { LogModal } from "@/app/index";
 
 export default function LogScreen() {
   const insets = useSafeAreaInsets();
-  const { ready, hasOnboarded, settings, getAllLogs } = useCycle();
+  const { ready, hasOnboarded, settings, currentPhase, getAllLogs, getLog, saveLog } = useCycle();
+  const [modalVisible, setModalVisible] = React.useState(false);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#7ab090", ovulatory: "#9a9a50", luteal: "#c4836a" };
+  const handleSave = (data: DailyLog) => { void saveLog(today, data); };
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   const logs = Object.entries(getAllLogs()).sort(([a], [b]) => b.localeCompare(a));
@@ -39,6 +45,8 @@ const styles = StyleSheet.create({
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
+  addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
+  addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
   addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
   date: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
