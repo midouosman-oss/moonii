@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
   addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
-  date: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
+  date: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
   body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 3 },
 });
