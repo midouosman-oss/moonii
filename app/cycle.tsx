@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
   ScrollView,
   View,
@@ -73,10 +73,7 @@ export default function CycleScreen() {
     ? nextPeriod.toLocaleDateString(settings.language || undefined, { day: "numeric", month: "long", year: "numeric" })
     : translate(settings.language, "add_period_profile");
 
-  const dayNumbers = useMemo(
-    () => Array.from({ length: cycleLength }, (_, index) => index + 1),
-    [cycleLength]
-  );
+  const dayNumbers = Array.from({ length: cycleLength }, (_, index) => index + 1);
 
   const selectPhase = (phase: Phase) => {
     const [start, end] = phaseRange(phase, cycleLength, periodLength);
