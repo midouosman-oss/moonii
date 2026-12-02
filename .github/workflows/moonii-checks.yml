@@ -25,3 +25,5 @@ jobs:
         run: npm run typecheck
       - name: Expo diagnostics
         run: npx expo-doctor
+      - name: Web production export
+        run: npx expo export -p web
