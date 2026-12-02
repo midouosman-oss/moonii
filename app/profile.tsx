@@ -31,19 +31,19 @@ export default function ProfileScreen() {
       <Text style={styles.section}>{translate(settings.language, "preferences")}</Text>
       <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
         <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
-        <View style={styles.rowText}><Text style={styles.rowTitle}>Language</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "profile_language")}</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
         <Feather name="chevron-right" size={18} color="#b09aa5" />
       </TouchableOpacity>
       <TouchableOpacity style={styles.row} onPress={() => setPicker("country")}>
         <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
-        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region || "Not selected"}</Text></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
         <Feather name="chevron-right" size={18} color="#b09aa5" />
       </TouchableOpacity>
       <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
       <View style={styles.settingCard}>
-        <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} days</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {translate(settings.language, "days_unit")}</Text>
         <View style={styles.settingDivider} />
-        <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} days</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {translate(settings.language, "period_unit")}</Text>
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{settings.lastPeriodStart || translate(settings.language, "not_set")}</Text>
       </View>
