@@ -19,6 +19,7 @@ import { Feather } from "@expo/vector-icons";
 import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
+import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
 
@@ -624,7 +625,7 @@ export default function HomeScreen() {
       >
         <AnimatedCard delay={0}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={styles.wordmark}>moonii</Text>
+            <BrandLockup large />
             <TouchableOpacity onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
               <Feather name="globe" size={13} color="#a8788c" />
               <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()} · {settings.country ? translateCountry(settings.language, settings.country) : translate(settings.language, "choose_country")}</Text>
