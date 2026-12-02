@@ -1,0 +1,26 @@
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
+
+/** Original Moonii signature: lowercase Cormorant italic wordmark + three interlocking circles. */
+export default function BrandLockup() {
+  return (
+    <View style={styles.lockup} accessibilityLabel="moonii">
+      <View style={styles.mark} accessibilityElementsHidden>
+        <View style={[styles.circle, styles.topCircle]} />
+        <View style={[styles.circle, styles.leftCircle]} />
+        <View style={[styles.circle, styles.rightCircle]} />
+      </View>
+      <Text style={styles.wordmark}>moonii</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  lockup: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 8, marginBottom: 4 },
+  mark: { width: 25, height: 23, position: "relative" },
+  circle: { position: "absolute", width: 14, height: 14, borderRadius: 7, borderWidth: 1.25, borderColor: "#2E1A24", backgroundColor: "transparent" },
+  topCircle: { left: 5.5, top: 0 },
+  leftCircle: { left: 0, top: 9 },
+  rightCircle: { left: 11, top: 9 },
+  wordmark: { color: "#1A0E14", fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 22, lineHeight: 25 },
+});
