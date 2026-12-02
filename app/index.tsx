@@ -613,21 +613,6 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.container, isRTL(settings.language) ? { direction: "rtl" } : null]}>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <View
-          style={[
-            styles.blob,
-            {
-              backgroundColor: phaseColor + "14",
-              top: -80,
-              right: -60,
-              width: 300,
-              height: 300,
-            },
-          ]}
-        />
-      </View>
-
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={{
@@ -898,7 +883,6 @@ const styles = StyleSheet.create({
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: "DMSans_700Bold", color: "#fff", fontSize: 13 },
   container: { flex: 1, backgroundColor: "#fdf6f4" },
-  blob: { position: "absolute", borderRadius: 999 },
   scroll: { flex: 1 },
 
   wordmark: {
