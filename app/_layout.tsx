@@ -31,7 +31,7 @@ function AppTabs() {
           height: 58 + insets.bottom,
           paddingTop: 7,
           paddingBottom: Math.max(insets.bottom, 8),
-          backgroundColor: "#fffaf9",
+          backgroundColor: "#FDF6F4",
           borderTopColor: "#f0e2e8",
           borderTopWidth: 1,
           elevation: 12,
