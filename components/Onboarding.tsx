@@ -10,6 +10,7 @@ import {
   TextInput,
   Animated,
   Platform,
+  Linking,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
@@ -368,6 +369,61 @@ export default function Onboarding({
     await onComplete?.(finalData);
     await AsyncStorage.removeItem(PENDING_KEY);
   }
+ 
+  // Complete a Google OAuth return after the callback route exchanges its PKCE code.
+  useEffect(() => {
+    let active = true;
+    let processing = false;
+
+    async function completeGoogleOnboarding() {
+      if (processing) return;
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session) return;
+
+      const raw = await AsyncStorage.getItem(PENDING_KEY);
+      if (!raw || !active) return;
+
+      let pending: OnboardingData;
+      try {
+        pending = JSON.parse(raw) as OnboardingData;
+      } catch {
+        return;
+      }
+      if (pending.signUpMethod !== "google") return;
+
+      processing = true;
+      setData(pending);
+      setStep(total - 1);
+      setIsSubmitting(true);
+      setStatusType("info");
+      setStatusMessage(t("connecting"));
+      try {
+        await finish(pending);
+        if (!active) return;
+        setStatusType("success");
+        setStatusMessage(t("profileSaved"));
+      } catch (error: any) {
+        if (!active) return;
+        setStatusType("error");
+        setStatusMessage(error?.message || t("genericError"));
+      } finally {
+        if (active) setIsSubmitting(false);
+        processing = false;
+      }
+    }
+
+    void completeGoogleOnboarding();
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) {
+        void completeGoogleOnboarding();
+      }
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
 
   async function handleSignUp(
     method: "google" | "apple" | "email"
@@ -382,11 +438,55 @@ export default function Onboarding({
       return;
     }
 
-    if (method !== "email") {
+    if (method === "google") {
+      setIsSubmitting(true);
       setStatusType("info");
-      setStatusMessage(
-        t("methodUnavailable")
-      );
+      setStatusMessage(t("connecting"));
+
+      const finalData: OnboardingData = {
+        ...data,
+        signUpMethod: "google",
+      };
+
+      try {
+        if (!finalData.lastPeriodStart) {
+          throw new Error(t("dateRequired"));
+        }
+
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(finalData));
+        await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(finalData));
+
+        const redirectTo = Platform.OS === "web"
+          ? `${window.location.origin}/auth-callback`
+          : "moonii://auth-callback";
+
+        const { data: oauthData, error: oauthError } =
+          await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+              redirectTo,
+              skipBrowserRedirect: Platform.OS !== "web",
+            },
+          });
+
+        if (oauthError) throw oauthError;
+
+        if (Platform.OS !== "web") {
+          if (!oauthData.url) throw new Error(t("genericError"));
+          await Linking.openURL(oauthData.url);
+        }
+        // On web Supabase redirects the current tab to Google automatically.
+      } catch (error: any) {
+        setStatusType("error");
+        setStatusMessage(error?.message || t("genericError"));
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
+    if (method === "apple") {
+      setStatusType("info");
+      setStatusMessage(t("methodUnavailable"));
       return;
     }
 
