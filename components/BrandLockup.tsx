@@ -2,15 +2,15 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 
 /** Original Moonii signature: lowercase Cormorant italic wordmark + three interlocking circles. */
-export default function BrandLockup() {
+export default function BrandLockup({ large = false }: { large?: boolean }) {
   return (
-    <View style={styles.lockup} accessibilityLabel="moonii">
-      <View style={styles.mark} accessibilityElementsHidden>
+    <View style={[styles.lockup, large && styles.lockupLarge]} accessibilityLabel="moonii">
+      <View style={[styles.mark, large && styles.markLarge]} accessibilityElementsHidden>
         <View style={[styles.circle, styles.topCircle]} />
         <View style={[styles.circle, styles.leftCircle]} />
         <View style={[styles.circle, styles.rightCircle]} />
       </View>
-      <Text style={styles.wordmark}>moonii</Text>
+      <Text style={[styles.wordmark, large && styles.wordmarkLarge]}>moonii</Text>
     </View>
   );
 }
@@ -22,5 +22,8 @@ const styles = StyleSheet.create({
   topCircle: { left: 5.5, top: 0 },
   leftCircle: { left: 0, top: 9 },
   rightCircle: { left: 11, top: 9 },
+  lockupLarge: { gap: 10 },
+  markLarge: { transform: [{ scale: 1.15 }] },
   wordmark: { color: "#1A0E14", fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 22, lineHeight: 25 },
+  wordmarkLarge: { fontSize: 34, lineHeight: 38, letterSpacing: 1 },
 });
