@@ -1,7 +1,7 @@
 import React from "react";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import {
   CormorantGaramond_300Light_Italic,
@@ -16,18 +16,21 @@ import { translate } from "@/lib/i18n";
 
 function AppTabs() {
   const { settings, hasOnboarded } = useCycle();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarHideOnKeyboard: true,
+        tabBarLabelPosition: "below-icon",
         tabBarActiveTintColor: "#C97B96",
         tabBarInactiveTintColor: "#b09aa5",
         tabBarStyle: {
           display: hasOnboarded ? "flex" : "none",
-          height: 68,
-          paddingTop: 8,
-          paddingBottom: 9,
+          height: 58 + insets.bottom,
+          paddingTop: 7,
+          paddingBottom: Math.max(insets.bottom, 8),
           backgroundColor: "#fffaf9",
           borderTopColor: "#f0e2e8",
           borderTopWidth: 1,
