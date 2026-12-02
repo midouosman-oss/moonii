@@ -845,7 +845,7 @@ export default function Onboarding({
                 onPress={() => handleSignUp("google")}
                 disabled={isSubmitting}
               >
-                <Feather name="mail" size={16} color={DARK} />
+                <Text style={styles.googleMark}>G</Text>
                 <Text style={styles.authButtonText}>{t("google")}</Text>
               </TouchableOpacity>
 
@@ -1095,6 +1095,7 @@ const styles = StyleSheet.create({
     padding: 4,
     marginLeft: 8,
   },
+  googleMark: { color: "#4285F4", fontFamily: "DMSans_700Bold", fontSize: 18, width: 18, textAlign: "center" },
   authButton: {
     flexDirection: "row",
     alignItems: "center",
