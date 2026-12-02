@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
@@ -21,7 +22,7 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
-      <Text style={styles.eyebrow}>MOONII</Text>
+      <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "nav_profile")}</Text>
       <View style={styles.profileCard}>
         <View style={styles.avatar}><Feather name="user" size={25} color="#C97B96" /></View>
@@ -78,7 +79,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
-  heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
   profileCard: { backgroundColor: "#fff", borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: "#fce9f0", alignItems: "center", justifyContent: "center", marginBottom: 10 },
   name: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 17 },
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.4)", justifyContent: "center", padding: 18 },
   sheet: { maxHeight: "82%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  sheetTitle: { color: "#1a1015", fontFamily: "DMSans_700Bold", fontSize: 17 },
+  sheetTitle: { color: "#1A0E14", fontFamily: "DMSans_700Bold", fontSize: 17 },
   option: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 8 },
   optionText: { color: "#5b4550", fontFamily: "DMSans_400Regular", fontSize: 13 },
 });
