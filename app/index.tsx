@@ -16,7 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoHaptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
@@ -598,6 +598,7 @@ export function LogModal({
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   const {
     ready,
@@ -653,6 +654,7 @@ export default function HomeScreen() {
   );
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 8);
+  const wheelAngle = ((cycleDay - 1) / settings.cycleLength) * Math.PI * 2 - Math.PI / 2;
 
   return (
     <View style={[styles.container, isRTL(settings.language) ? { direction: "rtl" } : null]}>
@@ -697,47 +699,57 @@ export default function HomeScreen() {
         <AnimatedCard delay={80}>
           <Text style={styles.sectionLabel}>{translate(settings.language, "your_cycle")}</Text>
 
-          <View style={[styles.cycleCard, { borderTopColor: phaseColor }]}>
-            <View style={styles.cycleCardInner}>
-              <View style={styles.dayBlock}>
-                <Text style={[styles.dayNumber, { color: phaseColor }]}>
-                  {cycleDay}
-                </Text>
-                <Text style={styles.dayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
-              </View>
-
+          <TouchableOpacity
+            activeOpacity={0.94}
+            accessibilityRole="button"
+            accessibilityLabel={translate(settings.language, "your_cycle")}
+            onPress={() => router.push("/cycle")}
+            style={styles.cycleCard}
+          >
+            <View style={styles.homeWheel}>
+              <View style={styles.homeWheelTrack} />
+              {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase, index) => {
+                const quadrants = [
+                  styles.homeQuadrantTopLeft,
+                  styles.homeQuadrantTopRight,
+                  styles.homeQuadrantBottomRight,
+                  styles.homeQuadrantBottomLeft,
+                ];
+                return (
+                  <View key={phase} pointerEvents="none" style={[styles.homeWheelQuadrant, quadrants[index]]}>
+                    <View style={[styles.homeQuadrantCircle, { borderColor: PHASE_COLORS[phase] }]} />
+                  </View>
+                );
+              })}
               <View
-                style={[styles.divider, { backgroundColor: phaseColor + "25" }]}
+                pointerEvents="none"
+                style={[
+                  styles.homeWheelMarker,
+                  {
+                    left: 105 + 91 * Math.cos(wheelAngle) - 4,
+                    top: 105 + 91 * Math.sin(wheelAngle) - 4,
+                  },
+                ]}
               />
-
-              <View style={styles.phaseBlock}>
-                <Text style={[styles.phaseName, { color: phaseColor }]}>
-                  {translate(settings.language, currentPhase)}
-                </Text>
-                <Text style={styles.cycleLength}>
-                  {settings.cycleLength} {translate(settings.language, "cycle")}
-                </Text>
-
-                <View
-                  style={[
-                    styles.phaseBadge,
-                    { backgroundColor: phaseColor + "14" },
-                  ]}
-                >
-                  <Text style={[styles.phaseBadgeText, { color: phaseColor }]}>
-                    {translate(settings.language, "phase")} {PHASE_NUM[currentPhase]} · {translate(settings.language, "day")} {Math.max(1, phaseDay)} {translate(settings.language, "of")} {Math.max(1, phaseTotal)}
-                  </Text>
-                </View>
-
-                <Text style={styles.phaseDescription}>
-                  {translate(settings.language, `phase_desc_${currentPhase}`) === `phase_desc_${currentPhase}` ? PHASE_DESCRIPTION[currentPhase] : translate(settings.language, `phase_desc_${currentPhase}`)}
-                </Text>
-                <Text style={styles.phaseEnergy}>
-                  {translate(settings.language, `phase_energy_${currentPhase}`) === `phase_energy_${currentPhase}` ? PHASE_ENERGY[currentPhase] : translate(settings.language, `phase_energy_${currentPhase}`)}
-                </Text>
+              <View style={styles.homeWheelCenter}>
+                <Text style={[styles.homeWheelDay, { color: phaseColor }]}>{cycleDay}</Text>
+                <Text style={styles.homeWheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
+                <Text style={[styles.homeWheelPhase, { color: phaseColor }]}>{translate(settings.language, currentPhase)}</Text>
+                <Text style={styles.homeWheelLength}>{settings.cycleLength} {translate(settings.language, "cycle")}</Text>
               </View>
             </View>
-          </View>
+            <View style={styles.homePhaseTabs}>
+              {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
+                <View key={phase} style={[styles.homePhaseTab, currentPhase === phase && { backgroundColor: PHASE_COLORS[phase] + "18", borderColor: PHASE_COLORS[phase] }]}>
+                  <View style={[styles.homePhaseDot, { backgroundColor: PHASE_COLORS[phase] }]} />
+                  <Text style={[styles.homePhaseText, currentPhase === phase && { color: PHASE_COLORS[phase] }]} numberOfLines={1}>
+                    {translate(settings.language, phase)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+            <Text style={styles.homeWheelHint}>{translate(settings.language, "cycle_day_description", { day: cycleDay })}</Text>
+          </TouchableOpacity>
         </AnimatedCard>
 
         <AnimatedCard delay={160}>
@@ -963,13 +975,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 22,
     marginBottom: 20,
-    borderTopWidth: 3,
+    paddingTop: 16,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+    alignItems: "center",
     shadowColor: "#C97B96",
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
+  homeWheel: { width: 210, height: 210, alignItems: "center", justifyContent: "center" },
+  homeWheelTrack: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16, borderColor: "#F5E8EE" },
+  homeWheelQuadrant: { position: "absolute", width: 92, height: 92, overflow: "hidden" },
+  homeQuadrantCircle: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16 },
+  homeQuadrantTopLeft: { left: 13, top: 13 },
+  homeQuadrantTopRight: { left: 105, top: 13 },
+  homeQuadrantBottomRight: { left: 105, top: 105 },
+  homeQuadrantBottomLeft: { left: 13, top: 105 },
+  homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#fffaf9", alignItems: "center", justifyContent: "center" },
+  homeWheelDay: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 55, lineHeight: 59 },
+  homeWheelDayLabel: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
+  homeWheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 12, marginTop: 6 },
+  homeWheelLength: { fontFamily: "DMSans_400Regular", fontSize: 10, color: "#a8788c", marginTop: 2 },
+  homePhaseTabs: { flexDirection: "row", width: "100%", gap: 5, marginTop: 12 },
+  homePhaseTab: { flex: 1, minHeight: 34, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
+  homePhaseDot: { width: 5, height: 5, borderRadius: 3 },
+  homePhaseText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 8, textAlign: "center" },
+  homeWheelHint: { fontFamily: "DMSans_400Regular", fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
   cycleCardInner: {
     flexDirection: "row",
     alignItems: "center",
