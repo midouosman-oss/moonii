@@ -8,6 +8,7 @@ import React, {
   useMemo,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export type Phase = "menstrual" | "follicular" | "ovulatory" | "luteal";
 
@@ -213,6 +214,58 @@ export function CycleProvider({
             !Array.isArray(parsedLogs)
           ) {
             setLogs(parsedLogs);
+          }
+        }
+
+        // Restore the account profile when this device has no local copy.
+        // Local settings remain authoritative when they already exist.
+        if (!rawSettings && isSupabaseConfigured) {
+          try {
+            const { data: authData, error: sessionError } =
+              await supabase.auth.getSession();
+
+            if (sessionError) throw sessionError;
+
+            const userId = authData.session?.user?.id;
+            if (userId) {
+              const { data: remoteProfile, error: profileError } = await supabase
+                .from("user_onboarding")
+                .select("responses")
+                .eq("user_id", userId)
+                .maybeSingle();
+
+              if (profileError) throw profileError;
+
+              const responses = remoteProfile?.responses as
+                | Record<string, unknown>
+                | null;
+
+              if (
+                responses &&
+                typeof responses.lastPeriodStart === "string"
+              ) {
+                const restored = normalizeSettings({
+                  lastPeriodStart: responses.lastPeriodStart,
+                  region:
+                    typeof responses.region === "string"
+                      ? responses.region
+                      : "",
+                  language:
+                    typeof responses.language === "string"
+                      ? responses.language
+                      : "en",
+                });
+
+                setSettings(restored);
+                setHasOnboarded(!!restored.lastPeriodStart);
+                await AsyncStorage.setItem(
+                  SETTINGS_KEY,
+                  JSON.stringify(restored)
+                );
+              }
+            }
+          } catch (error) {
+            console.warn("Could not restore Moonii profile from Supabase", error);
           }
         }
       } catch (error) {
