@@ -48,7 +48,7 @@ export default function OnboardingScreen() {
     return () => { active = false; };
   }, [restore]);
 
-  if (!authenticated) return <AuthLanding language={settings.language} />;
+  if (!authenticated) return <AuthLanding />;
   if (restoring) {
     return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
   }
