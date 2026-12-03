@@ -166,35 +166,42 @@ function computeCycleDay(
   return (diffDays % safeCycleLength) + 1;
 }
 
-async function syncRemoteState(patch: Record<string, unknown>) {
-  if (!isSupabaseConfigured) return;
+let remoteSyncQueue: Promise<void> = Promise.resolve();
 
-  const { data: authData, error: authError } = await supabase.auth.getUser();
-  if (authError) throw authError;
-  const userId = authData.user?.id;
-  if (!userId) return;
+function syncRemoteState(patch: Record<string, unknown>): Promise<void> {
+  const sync = async () => {
+    if (!isSupabaseConfigured) return;
 
-  const { data: profile, error: readError } = await supabase
-    .from("user_onboarding")
-    .select("responses")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (readError) throw readError;
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    const userId = authData.user?.id;
+    if (!userId) return;
 
-  const existing =
-    profile?.responses && typeof profile.responses === "object"
-      ? (profile.responses as Record<string, unknown>)
-      : {};
+    const { data: profile, error: readError } = await supabase
+      .from("user_onboarding")
+      .select("responses")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (readError) throw readError;
 
-  const { error: writeError } = await supabase.from("user_onboarding").upsert(
-    {
-      user_id: userId,
-      responses: { ...existing, ...patch },
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" }
-  );
-  if (writeError) throw writeError;
+    const existing =
+      profile?.responses && typeof profile.responses === "object"
+        ? (profile.responses as Record<string, unknown>)
+        : {};
+
+    const { error: writeError } = await supabase.from("user_onboarding").upsert(
+      {
+        user_id: userId,
+        responses: { ...existing, ...patch },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" }
+    );
+    if (writeError) throw writeError;
+  };
+
+  remoteSyncQueue = remoteSyncQueue.then(sync, sync);
+  return remoteSyncQueue;
 }
 
 const CycleContext = createContext<CycleContextValue | null>(null);
