@@ -1,11 +1,37 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { router } from "expo-router";
 import BrandLockup from "@/components/BrandLockup";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
-export default function AuthLanding({ language = "en" }: { language?: string }) {
+export default function AuthLanding() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function continueExistingSession() {
+      const { data } = await supabase.auth.getSession();
+      if (!active || !data.session) return;
+      try {
+        const { data: profile, error: profileError } = await supabase
+          .from("user_onboarding")
+          .select("responses")
+          .eq("user_id", data.session.user.id)
+          .maybeSingle();
+        if (profileError) throw profileError;
+        const responses = (profile?.responses ?? {}) as Record<string, any>;
+        const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
+        if (active) {
+          router.replace(saved.lastPeriodStart ? "/onboarding?restore=1" : "/onboarding?authenticated=1");
+        }
+      } catch (caught: any) {
+        if (active) setError(caught?.message || "Could not load your account. Please try again.");
+      }
+    }
+    void continueExistingSession();
+    return () => { active = false; };
+  }, []);
 
   async function continueWithGoogle() {
     if (loading) return;
