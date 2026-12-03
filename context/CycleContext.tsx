@@ -8,6 +8,7 @@ import React, {
   useMemo,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export type Phase = "menstrual" | "follicular" | "ovulatory" | "luteal";
 
@@ -41,6 +42,7 @@ interface CycleContextValue {
   completeOnboarding: (partial: Partial<CycleSettings>) => Promise<void>;
   saveLog: (dateKey: string, data: DailyLog) => Promise<void>;
   getLog: (dateKey: string) => DailyLog | undefined;
+  getAllLogs: () => Record<string, DailyLog>;
 }
 
 const SETTINGS_KEY = "moonii:settings";
@@ -164,6 +166,44 @@ function computeCycleDay(
   return (diffDays % safeCycleLength) + 1;
 }
 
+let remoteSyncQueue: Promise<void> = Promise.resolve();
+
+function syncRemoteState(patch: Record<string, unknown>): Promise<void> {
+  const sync = async () => {
+    if (!isSupabaseConfigured) return;
+
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    const userId = authData.user?.id;
+    if (!userId) return;
+
+    const { data: profile, error: readError } = await supabase
+      .from("user_onboarding")
+      .select("responses")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (readError) throw readError;
+
+    const existing =
+      profile?.responses && typeof profile.responses === "object"
+        ? (profile.responses as Record<string, unknown>)
+        : {};
+
+    const { error: writeError } = await supabase.from("user_onboarding").upsert(
+      {
+        user_id: userId,
+        responses: { ...existing, ...patch },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" }
+    );
+    if (writeError) throw writeError;
+  };
+
+  remoteSyncQueue = remoteSyncQueue.then(sync, sync);
+  return remoteSyncQueue;
+}
+
 const CycleContext = createContext<CycleContextValue | null>(null);
 
 export function CycleProvider({
@@ -214,6 +254,59 @@ export function CycleProvider({
             setLogs(parsedLogs);
           }
         }
+
+        // Restore the account profile when this device has no local copy.
+        // Local settings remain authoritative when they already exist.
+        if ((!rawSettings || !rawLogs) && isSupabaseConfigured) {
+          try {
+            const { data: authData, error: sessionError } =
+              await supabase.auth.getSession();
+
+            if (sessionError) throw sessionError;
+
+            const userId = authData.session?.user?.id;
+            if (userId) {
+              const { data: remoteProfile, error: profileError } = await supabase
+                .from("user_onboarding")
+                .select("responses")
+                .eq("user_id", userId)
+                .maybeSingle();
+
+              if (profileError) throw profileError;
+
+              const responses = remoteProfile?.responses as
+                | Record<string, unknown>
+                | null;
+
+              const remoteSettings =
+                responses?.cycleSettings &&
+                typeof responses.cycleSettings === "object"
+                  ? (responses.cycleSettings as Partial<CycleSettings>)
+                  : (responses as Partial<CycleSettings> | null);
+
+              if (!rawSettings && remoteSettings?.lastPeriodStart) {
+                const restored = normalizeSettings(remoteSettings);
+                setSettings(restored);
+                setHasOnboarded(!!restored.lastPeriodStart);
+                await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(restored));
+              }
+
+              const remoteLogs = responses?.dailyLogs;
+              if (
+                !rawLogs &&
+                remoteLogs &&
+                typeof remoteLogs === "object" &&
+                !Array.isArray(remoteLogs)
+              ) {
+                const restoredLogs = remoteLogs as Record<string, DailyLog>;
+                setLogs(restoredLogs);
+                await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(restoredLogs));
+              }
+            }
+          } catch (error) {
+            console.warn("Could not restore Moonii profile from Supabase", error);
+          }
+        }
       } catch (error) {
         console.warn("Failed to load moonii data from storage", error);
       } finally {
@@ -238,10 +331,10 @@ export function CycleProvider({
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
-      await AsyncStorage.setItem(
-        SETTINGS_KEY,
-        JSON.stringify(next)
-      );
+      await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+      void syncRemoteState({ cycleSettings: next }).catch((error) => {
+        console.warn("Moonii: could not sync cycle settings to Supabase", error);
+      });
     },
     [settings]
   );
@@ -256,10 +349,10 @@ export function CycleProvider({
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
-      await AsyncStorage.setItem(
-        SETTINGS_KEY,
-        JSON.stringify(next)
-      );
+      await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+      void syncRemoteState({ cycleSettings: next }).catch((error) => {
+        console.warn("Moonii: could not sync cycle settings to Supabase", error);
+      });
     },
     [settings]
   );
@@ -276,10 +369,10 @@ export function CycleProvider({
 
       setLogs(next);
 
-      await AsyncStorage.setItem(
-        LOGS_KEY,
-        JSON.stringify(next)
-      );
+      await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(next));
+      void syncRemoteState({ dailyLogs: next }).catch((error) => {
+        console.warn("Moonii: could not sync daily logs to Supabase", error);
+      });
     },
     [logs]
   );
@@ -288,6 +381,8 @@ export function CycleProvider({
     (dateKey: string) => logs[dateKey],
     [logs]
   );
+
+  const getAllLogs = useCallback(() => logs, [logs]);
 
   const cycleDay = useMemo(
     () =>
@@ -318,6 +413,7 @@ export function CycleProvider({
     completeOnboarding,
     saveLog,
     getLog,
+    getAllLogs,
   };
 
   return (

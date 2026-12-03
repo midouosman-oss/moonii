@@ -1,7 +1,7 @@
 import React from "react";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import {
   CormorantGaramond_300Light_Italic,
@@ -16,19 +16,22 @@ import { translate } from "@/lib/i18n";
 
 function AppTabs() {
   const { settings, hasOnboarded } = useCycle();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarHideOnKeyboard: true,
+        tabBarLabelPosition: "below-icon",
         tabBarActiveTintColor: "#C97B96",
         tabBarInactiveTintColor: "#b09aa5",
         tabBarStyle: {
           display: hasOnboarded ? "flex" : "none",
-          height: 68,
-          paddingTop: 8,
-          paddingBottom: 9,
-          backgroundColor: "#fffaf9",
+          height: 58 + insets.bottom,
+          paddingTop: 7,
+          paddingBottom: Math.max(insets.bottom, 8),
+          backgroundColor: "#FDF6F4",
           borderTopColor: "#f0e2e8",
           borderTopWidth: 1,
           elevation: 12,
@@ -42,7 +45,9 @@ function AppTabs() {
           const icons: Record<string, keyof typeof Feather.glyphMap> = {
             index: "home",
             cycle: "calendar",
-            tips: "book-open",
+            community: "users",
+            tips: "layers",
+            log: "edit-3",
             profile: "user",
           };
           return <Feather name={icons[route.name] ?? "circle"} size={size} color={color} />;
@@ -51,9 +56,13 @@ function AppTabs() {
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarLabel: translate(settings.language, "nav_home") }} />
       <Tabs.Screen name="cycle" options={{ title: "Cycle", tabBarLabel: translate(settings.language, "nav_cycle") }} />
-      <Tabs.Screen name="tips" options={{ title: "Tips", tabBarLabel: translate(settings.language, "nav_tips") }} />
+      <Tabs.Screen name="tips" options={{ title: "Pillars", tabBarLabel: translate(settings.language, "nav_tips") }} />
+      <Tabs.Screen name="community" options={{ href: null }} />
+      <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
+      <Tabs.Screen name="app_backup" options={{ href: null }} />
       <Tabs.Screen name="onboarding" options={{ href: null }} />
+      <Tabs.Screen name="auth-callback" options={{ href: null }} />
     </Tabs>
   );
 }

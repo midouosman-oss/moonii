@@ -1,10 +1,57 @@
-import React from "react";
-import { router } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import Onboarding from "@/components/Onboarding";
+import AuthLanding from "@/components/AuthLanding";
 import { useCycle } from "@/context/CycleContext";
+import { supabase } from "@/lib/supabase";
 
 export default function OnboardingScreen() {
+  const params = useLocalSearchParams<{ authenticated?: string; restore?: string }>();
+  const authenticated = params.authenticated === "1" || params.restore === "1";
+  const restore = params.restore === "1";
   const { completeOnboarding, settings, updateSettings } = useCycle();
+  const [restoring, setRestoring] = useState(restore);
+
+  useEffect(() => {
+    if (!restore) return;
+    let active = true;
+    async function restoreProfile() {
+      try {
+        const { data: auth } = await supabase.auth.getUser();
+        if (!auth.user) throw new Error("No signed-in user");
+        const { data, error } = await supabase
+          .from("user_onboarding")
+          .select("responses")
+          .eq("user_id", auth.user.id)
+          .maybeSingle();
+        if (error) throw error;
+        const responses = (data?.responses ?? {}) as Record<string, any>;
+        const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
+        if (saved.lastPeriodStart) {
+          await completeOnboarding({
+            lastPeriodStart: saved.lastPeriodStart,
+            region: saved.region ?? "",
+            language: saved.language ?? responses.language ?? settings.language,
+            cycleLength: saved.cycleLength ?? 28,
+            periodLength: saved.periodLength ?? 5,
+          });
+          if (active) router.replace("/");
+          return;
+        }
+      } catch (error) {
+        console.warn("Moonii: could not restore account profile", error);
+      }
+      if (active) setRestoring(false);
+    }
+    void restoreProfile();
+    return () => { active = false; };
+  }, [restore]);
+
+  if (!authenticated) return <AuthLanding />;
+  if (restoring) {
+    return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
+  }
 
   return (
     <Onboarding
@@ -15,13 +62,13 @@ export default function OnboardingScreen() {
           lastPeriodStart: data.lastPeriodStart,
           region: data.region ?? "",
           language: settings.language,
-          // cycleLength / periodLength default to 28 / 5 (see CycleContext)
-          // until a "tell us about your usual cycle" step is added to the
-          // questionnaire — the client's spec doesn't currently ask for
-          // these two numbers directly.
         });
         router.replace("/");
       }}
     />
   );
 }
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+});
