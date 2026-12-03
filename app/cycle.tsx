@@ -34,12 +34,22 @@ function phaseDays(phase: Phase, cycleLength: number, periodLength: number): num
     .filter((day) => phaseForDay(day, cycleLength, periodLength) === phase);
 }
 
-function dateForCycleDay(startDate: string | null, day: number): Date | null {
-  if (!startDate) return null;
-  const start = new Date(startDate + "T00:00:00");
-  if (Number.isNaN(start.getTime())) return null;
-  start.setDate(start.getDate() + day - 1);
-  return start;
+function dateForCurrentCycleDay(cycleDay: number, day: number): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const cycleStart = new Date(today);
+  cycleStart.setDate(cycleStart.getDate() - (cycleDay - 1));
+  cycleStart.setDate(cycleStart.getDate() + day - 1);
+  return cycleStart;
+}
+
+function nextPeriodDate(cycleDay: number, cycleLength: number): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const cycleStart = new Date(today);
+  cycleStart.setDate(cycleStart.getDate() - (cycleDay - 1));
+  cycleStart.setDate(cycleStart.getDate() + cycleLength);
+  return cycleStart;
 }
 
 export default function CycleScreen() {
@@ -55,17 +65,15 @@ export default function CycleScreen() {
   const activeDay = selectedDay ?? cycleDay;
   const activePhase = phaseForDay(activeDay, cycleLength, periodLength);
   const activeColor = COLORS[activePhase];
-  const selectedDate = dateForCycleDay(settings.lastPeriodStart, activeDay);
+  const selectedDate = dateForCurrentCycleDay(cycleDay, activeDay);
   const selectedDateLabel = selectedDate
     ? selectedDate.toLocaleDateString(settings.language || undefined, { weekday: "long", day: "numeric", month: "long" })
     : "";
   const reportLogs = getAllLogs();
   const reportDays = Object.keys(reportLogs).length;
   const reportNotes = Object.values(reportLogs).filter((entry) => !!entry.notes?.trim()).length;
-  const nextPeriod = dateForCycleDay(settings.lastPeriodStart, cycleLength + 1);
-  const nextPeriodLabel = nextPeriod
-    ? nextPeriod.toLocaleDateString(settings.language || undefined, { day: "numeric", month: "long", year: "numeric" })
-    : translate(settings.language, "add_period_profile");
+  const nextPeriod = nextPeriodDate(cycleDay, cycleLength);
+  const nextPeriodLabel = nextPeriod.toLocaleDateString(settings.language || undefined, { day: "numeric", month: "long", year: "numeric" });
 
   const dayNumbers = Array.from({ length: cycleLength }, (_, index) => index + 1);
 
