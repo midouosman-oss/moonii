@@ -166,6 +166,37 @@ function computeCycleDay(
   return (diffDays % safeCycleLength) + 1;
 }
 
+async function syncRemoteState(patch: Record<string, unknown>) {
+  if (!isSupabaseConfigured) return;
+
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError) throw authError;
+  const userId = authData.user?.id;
+  if (!userId) return;
+
+  const { data: profile, error: readError } = await supabase
+    .from("user_onboarding")
+    .select("responses")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (readError) throw readError;
+
+  const existing =
+    profile?.responses && typeof profile.responses === "object"
+      ? (profile.responses as Record<string, unknown>)
+      : {};
+
+  const { error: writeError } = await supabase.from("user_onboarding").upsert(
+    {
+      user_id: userId,
+      responses: { ...existing, ...patch },
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  );
+  if (writeError) throw writeError;
+}
+
 const CycleContext = createContext<CycleContextValue | null>(null);
 
 export function CycleProvider({
@@ -219,7 +250,7 @@ export function CycleProvider({
 
         // Restore the account profile when this device has no local copy.
         // Local settings remain authoritative when they already exist.
-        if (!rawSettings && isSupabaseConfigured) {
+        if ((!rawSettings || !rawLogs) && isSupabaseConfigured) {
           try {
             const { data: authData, error: sessionError } =
               await supabase.auth.getSession();
@@ -240,28 +271,29 @@ export function CycleProvider({
                 | Record<string, unknown>
                 | null;
 
-              if (
-                responses &&
-                typeof responses.lastPeriodStart === "string"
-              ) {
-                const restored = normalizeSettings({
-                  lastPeriodStart: responses.lastPeriodStart,
-                  region:
-                    typeof responses.region === "string"
-                      ? responses.region
-                      : "",
-                  language:
-                    typeof responses.language === "string"
-                      ? responses.language
-                      : "en",
-                });
+              const remoteSettings =
+                responses?.cycleSettings &&
+                typeof responses.cycleSettings === "object"
+                  ? (responses.cycleSettings as Partial<CycleSettings>)
+                  : (responses as Partial<CycleSettings> | null);
 
+              if (!rawSettings && remoteSettings?.lastPeriodStart) {
+                const restored = normalizeSettings(remoteSettings);
                 setSettings(restored);
                 setHasOnboarded(!!restored.lastPeriodStart);
-                await AsyncStorage.setItem(
-                  SETTINGS_KEY,
-                  JSON.stringify(restored)
-                );
+                await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(restored));
+              }
+
+              const remoteLogs = responses?.dailyLogs;
+              if (
+                !rawLogs &&
+                remoteLogs &&
+                typeof remoteLogs === "object" &&
+                !Array.isArray(remoteLogs)
+              ) {
+                const restoredLogs = remoteLogs as Record<string, DailyLog>;
+                setLogs(restoredLogs);
+                await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(restoredLogs));
               }
             }
           } catch (error) {
@@ -292,10 +324,10 @@ export function CycleProvider({
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
-      await AsyncStorage.setItem(
-        SETTINGS_KEY,
-        JSON.stringify(next)
-      );
+      await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+      void syncRemoteState({ cycleSettings: next }).catch((error) => {
+        console.warn("Moonii: could not sync cycle settings to Supabase", error);
+      });
     },
     [settings]
   );
@@ -310,10 +342,10 @@ export function CycleProvider({
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
-      await AsyncStorage.setItem(
-        SETTINGS_KEY,
-        JSON.stringify(next)
-      );
+      await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+      void syncRemoteState({ cycleSettings: next }).catch((error) => {
+        console.warn("Moonii: could not sync cycle settings to Supabase", error);
+      });
     },
     [settings]
   );
@@ -330,10 +362,10 @@ export function CycleProvider({
 
       setLogs(next);
 
-      await AsyncStorage.setItem(
-        LOGS_KEY,
-        JSON.stringify(next)
-      );
+      await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(next));
+      void syncRemoteState({ dailyLogs: next }).catch((error) => {
+        console.warn("Moonii: could not sync daily logs to Supabase", error);
+      });
     },
     [logs]
   );
