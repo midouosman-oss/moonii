@@ -37,8 +37,16 @@ export default function AuthCallbackScreen() {
         if (!data.session) throw new Error("Google sign-in did not create a session.");
 
         if (active) {
-          setMessage("Signed in. Saving your Moonii profile…");
-          router.replace("/onboarding");
+          setMessage("Signed in. Checking your Moonii profile…");
+          const { data: profile, error: profileError } = await supabase
+            .from("user_onboarding")
+            .select("responses")
+            .eq("user_id", data.session.user.id)
+            .maybeSingle();
+          if (profileError) throw profileError;
+          const responses = (profile?.responses ?? {}) as Record<string, any>;
+          const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
+          router.replace(saved.lastPeriodStart ? "/onboarding?restore=1" : "/onboarding?authenticated=1");
         }
       } catch (caught: any) {
         if (active) {
