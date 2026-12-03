@@ -65,32 +65,6 @@ const TODAYS_INSIGHT: Record<Phase, string> = {
     "The inner critic gets louder in this phase. When you notice harsh self-talk, try treating it as information rather than truth.",
 };
 
-const TODAYS_PLAN: Record<
-  Phase,
-  { move: string; mind: string; nourish: string }
-> = {
-  menstrual: {
-    move: "Yin yoga or a slow walk",
-    mind: "Rest. No big decisions today.",
-    nourish: "Iron-rich, warming foods",
-  },
-  follicular: {
-    move: "Strength training — try something new",
-    mind: "Plan, create, begin",
-    nourish: "Light proteins, fermented foods",
-  },
-  ovulatory: {
-    move: "HIIT, dance, peak effort",
-    mind: "Connect, communicate, express",
-    nourish: "Raw veg, zinc, anti-inflammatory",
-  },
-  luteal: {
-    move: "Pilates, walking, gentle yoga",
-    mind: "Complete tasks, reflect",
-    nourish: "Complex carbs, magnesium, warmth",
-  },
-};
-
 const MOODS = [
   { id: "energised", label: "Energised", icon: "activity" as const },
   { id: "happy", label: "Happy", icon: "sun" as const },
@@ -707,7 +681,7 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={240}>
-          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} />
+          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact />
         </AnimatedCard>
 
         <AnimatedCard delay={320}>
