@@ -232,40 +232,17 @@ export default function Onboarding({
     "age",
     "location",
     "notifications",
-    "signup",
   ] as const;
 
   const total = steps.length;
   const current = steps[step];
 
+  // The user is authenticated before this questionnaire is mounted.
+  // Do not restore a pending pre-authentication form or jump to its last step.
   useEffect(() => {
-    let mounted = true;
-
-    AsyncStorage.getItem(PENDING_KEY)
-      .then((raw) => {
-        if (!mounted || !raw) return;
-
-        try {
-          const pending = JSON.parse(raw) as Partial<OnboardingData>;
-          setData({ ...initialData, ...pending });
-          if (pending.lastPeriodStart) {
-            setDateInput(formatISODateInput(pending.lastPeriodStart));
-          }
-          if (pending.email) setEmailInput(pending.email);
-          setStep(total - 1);
-        } catch (error) {
-          console.warn("Moonii: could not restore pending onboarding", error);
-          void AsyncStorage.removeItem(PENDING_KEY);
-        }
-      })
-      .catch((error) => {
-        console.warn("Moonii: could not read pending onboarding", error);
-      });
-
-    return () => {
-      mounted = false;
-    };
+    void AsyncStorage.removeItem(PENDING_KEY);
   }, []);
+
 
   function animateTo(nextStep: number) {
     Animated.sequence([
@@ -370,54 +347,6 @@ export default function Onboarding({
     await AsyncStorage.removeItem(PENDING_KEY);
   }
  
-  // Complete a Google OAuth return after the callback route exchanges its PKCE code.
-  useEffect(() => {
-    let active = true;
-    let processing = false;
-
-    async function completeGoogleOnboarding() {
-      if (processing) return;
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !sessionData.session) return;
-
-      const raw = await AsyncStorage.getItem(PENDING_KEY);
-      if (!raw || !active) return;
-
-      let pending: OnboardingData;
-      try {
-        pending = JSON.parse(raw) as OnboardingData;
-      } catch {
-        return;
-      }
-      if (pending.signUpMethod !== "google") return;
-
-      processing = true;
-      setData(pending);
-      setStep(total - 1);
-      setIsSubmitting(true);
-      setStatusType("info");
-      setStatusMessage(t("connecting"));
-      try {
-        await finish(pending);
-        if (!active) return;
-        setStatusType("success");
-        setStatusMessage(t("profileSaved"));
-      } catch (error: any) {
-        if (!active) return;
-        setStatusType("error");
-        setStatusMessage(error?.message || t("genericError"));
-      } finally {
-        if (active) setIsSubmitting(false);
-        processing = false;
-      }
-    }
-
-    void completeGoogleOnboarding();
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function handleSignUp(
     method: "google" | "apple" | "email"
@@ -838,97 +767,7 @@ export default function Onboarding({
             </StepShell>
           )}
 
-          {current === "signup" && (
-            <StepShell rtl={rtl} title={t("signupTitle")} subtitle={t("lastStep")}>
-              <TouchableOpacity
-                style={styles.authButton}
-                onPress={() => handleSignUp("google")}
-                disabled={isSubmitting}
-              >
-                <Text style={styles.googleMark}>G</Text>
-                <Text style={styles.authButtonText}>{t("google")}</Text>
-              </TouchableOpacity>
 
-              {Platform.OS === "ios" && (
-                <TouchableOpacity
-                  style={styles.authButton}
-                  onPress={() => handleSignUp("apple")}
-                  disabled={isSubmitting}
-                >
-                  <Feather name="smartphone" size={16} color={DARK} />
-                  <Text style={styles.authButtonText}>{t("apple")}</Text>
-                </TouchableOpacity>
-              )}
-
-              <Text style={styles.orDivider}>{t("or")}</Text>
-
-              <TextInput
-                value={emailInput}
-                onChangeText={setEmailInput}
-                placeholder={t("email")}
-                placeholderTextColor={MUTED}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                autoCorrect={false}
-                style={[styles.input, rtl ? { writingDirection: "ltr", textAlign: "left" } : null]}
-              />
-
-              <View style={[styles.passwordContainer, { marginTop: 10 }]}>
-                <TextInput
-                  value={passwordInput}
-                  onChangeText={setPasswordInput}
-                  placeholder={t("password")}
-                  placeholderTextColor={MUTED}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  style={[styles.passwordInput, rtl ? { writingDirection: "ltr", textAlign: "left" } : null]}
-                />
-
-                <TouchableOpacity
-                  onPress={() => setShowPassword((visible) => !visible)}
-                  style={styles.passwordToggle}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    showPassword ? t("hidePassword") : t("showPassword")
-                  }
-                  hitSlop={10}
-                >
-                  <Feather
-                    name={showPassword ? "eye-off" : "eye"}
-                    size={19}
-                    color={MUTED}
-                  />
-                </TouchableOpacity>
-              </View>
-
-              {statusMessage ? (
-                <Text
-                  style={[
-                    styles.statusMessage,
-                    statusType === "error" && styles.statusError,
-                    statusType === "success" && styles.statusSuccess,
-                  ]}
-                >
-                  {statusMessage}
-                </Text>
-              ) : null}
-
-              <TouchableOpacity
-                style={[
-                  styles.primaryButton,
-                  { marginTop: 16 },
-                  isSubmitting && { opacity: 0.6 },
-                ]}
-                onPress={() => handleSignUp("email")}
-                disabled={isSubmitting}
-              >
-                <Text style={styles.primaryButtonText}>
-                  {isSubmitting ? t("creating") : t("createAccount")}
-                </Text>
-              </TouchableOpacity>
-            </StepShell>
-          )}
         </ScrollView>
       </Animated.View>
 
@@ -949,13 +788,11 @@ export default function Onboarding({
         </View>
       </Modal>
 
-      {current !== "signup" && (
-        <View style={styles.footer}>
-          <TouchableOpacity style={styles.primaryButton} onPress={next}>
-            <Text style={styles.primaryButtonText}>{t("continue")}</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.primaryButton} onPress={next}>
+          <Text style={styles.primaryButtonText}>{t("continue")}</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
