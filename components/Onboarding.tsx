@@ -279,7 +279,25 @@ export default function Onboarding({
       update("lastPeriodStart", isoDate);
     }
 
-    if (step < total - 1) animateTo(step + 1);
+    if (step < total - 1) {
+      animateTo(step + 1);
+      return;
+    }
+
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setStatusType("info");
+    setStatusMessage(t("connecting"));
+    try {
+      await finish(data);
+      setStatusType("success");
+      setStatusMessage(t("profileSaved"));
+    } catch (error: any) {
+      setStatusType("error");
+      setStatusMessage(error?.message || t("genericError"));
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function back() {
@@ -789,8 +807,15 @@ export default function Onboarding({
       </Modal>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.primaryButton} onPress={next}>
-          <Text style={styles.primaryButtonText}>{t("continue")}</Text>
+        {statusMessage ? (
+          <Text style={[
+            styles.statusMessage,
+            statusType === "error" && styles.statusError,
+            statusType === "success" && styles.statusSuccess,
+          ]}>{statusMessage}</Text>
+        ) : null}
+        <TouchableOpacity style={[styles.primaryButton, isSubmitting && { opacity: 0.6 }]} onPress={next} disabled={isSubmitting}>
+          <Text style={styles.primaryButtonText}>{isSubmitting ? t("creating") : t("continue")}</Text>
         </TouchableOpacity>
       </View>
     </View>
