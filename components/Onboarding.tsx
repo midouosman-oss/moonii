@@ -334,7 +334,7 @@ export default function Onboarding({
       .upsert(
         {
           user_id: userId,
-          responses: finalData,
+          responses: { ...finalData, language },
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id" }
