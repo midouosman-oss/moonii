@@ -160,3 +160,38 @@ Where a visual detail conflicts with later explicitly agreed product decisions, 
 ## 13. Confidentiality note
 
 This document is a practical implementation specification distilled from Mandeep's June 2026 Design Ethos Deck and the supplied mockup. The original deck is marked confidential; do not publish the complete original presentation. Use this document as the project reference and keep only approved app assets in the repository.
+
+## 14. Required implementation handoff (do not treat this document as optional)
+
+This specification is an active product requirement for the engineering agent. "Design review", "design asset review", or "outside current scope" are not acceptable reasons to stop: the source decisions and approved artwork are recorded here and in the repository. Implement the requirements in the existing Expo application; do not create a replacement app or a disconnected prototype.
+
+### Implementation order
+
+1. **Brand system:** centralize the eight palette tokens; use the approved Cormorant Garamond Italic wordmark and DM Sans body typography already configured in the app. Remove inconsistent one-off colours where they conflict with the palette.
+2. **Home:** retain the existing cycle wheel and four phase tabs; make the phase colours exact and consistent. Add the three separate Movement, Mind and Nourishment plan cards, each with a specific suggestion and gentle rationale. Add the approved Community card using `assets/design-reference/community-three-women.png`, with "Community" / "Articles coming soon" and navigation to `/community`. Keep a concise phase-aware insight and the daily tip. The Community card is not a sixth tab.
+3. **Pillars:** make the existing Pillars destination explicitly present Movement, Mind and Nourishment as three equal pillars. Cycle is a separate destination and must never replace Nourishment.
+4. **Daily Log:** replace generic Feather mood symbols with eight coherent soft face/line-art states (energised, happy, calm, tired, anxious, irritable, confident, withdrawn). Implement genuinely draggable/touch-adjustable Energy and Sleep sliders, with accessible labels and localized endpoints. Keep Movement and Nourishment as tappable chips. Preserve existing data shape, edit/delete, AsyncStorage and Supabase sync behaviour.
+5. **Cycle and reports:** retain the wheel and phase navigation; clearly label predictions as estimates. Improve the report area to show a monthly mood map and habit insights from available log data, without fabricating missing entries or implying medical diagnosis.
+6. **Localization:** every new visible string, accessibility label, empty state, validation and error message must be added to all 17 supported locales. No hardcoded English UI strings in newly changed screens.
+7. **Responsive/accessibility:** verify narrow mobile and desktop web widths, RTL layouts, touch targets, contrast, screen-reader labels and text wrapping.
+
+### Acceptance criteria
+
+- All five agreed tabs remain exactly Home, Cycle, Pillars, Log, Profile. Community is reached from Home and is hidden from the tab bar.
+- The three pillars are Movement, Mind, Nourishment on Home and Pillars screens.
+- Home visibly includes the cycle wheel, four phase tabs, today's insight, all three pillar plan cards, daily tip and approved Community card/artwork.
+- Daily Log visibly has eight illustrated mood choices, two working sliders, Movement/Nourishment chips, and remains usable in under 30 seconds.
+- Monthly reporting displays only real recorded data and all four phase colours.
+- All new UI copy is translated across all 17 locales.
+- No existing authentication, onboarding, profile, log persistence, or cycle functionality is regressed.
+- Run `npm ci`, `npm run check`, `npm run audit:localization`, and `npx expo export -p web`; fix failures rather than merely reporting them.
+- Start the web app and perform actual browser checks at mobile and desktop sizes. Capture screenshots for Home, Pillars, Log, Cycle and Community and compare them against this specification. If browser automation is unavailable, state that specific limitation and provide a runnable preview URL; do not claim visual QA passed.
+- Commit the implementation to `moonii-work`. Do not merge/deploy production until the acceptance criteria above pass and the preview has been reviewed.
+
+### Engineering guardrails
+
+- Work in the existing repository and architecture. Do not replace the project, remove features, or redesign authentication as a shortcut.
+- Preserve the nullable/safe Supabase configuration. Never add placeholder credentials or commit secrets.
+- Reuse the approved artwork asset; do not generate replacement illustrations.
+- Keep the five-tab navigation decision and three-pillar model exactly as written above.
+- Report completed items with file paths and commit SHA. Distinguish code checks from live service integration and from visual browser QA.
