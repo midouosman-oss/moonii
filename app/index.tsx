@@ -16,7 +16,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoHaptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
-import { Image } from "react-native";
+import { Image, PanResponder } from "react-native";
+import MoodFace from "@/components/MoodFace";
 import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
@@ -192,9 +193,7 @@ function MoodChip({
       ]}
       activeOpacity={0.75}
     >
-      <Text style={{ fontSize: 18, lineHeight: 20, color: selected ? phaseColor : "#b09aa5" }}>
-        {MOOD_FACE[mood.id] ?? "🙂"}
-      </Text>
+      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : "#b09aa5"} />
       <Text
         style={[
           styles.moodChipText,
