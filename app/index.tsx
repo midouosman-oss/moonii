@@ -262,6 +262,87 @@ function ChipRow({
   );
 }
 
+function DraggableSlider({
+  options,
+  selected,
+  phaseColor,
+  language,
+  onChange,
+  rtl,
+}: {
+  options: string[];
+  selected: string;
+  phaseColor: string;
+  language: string;
+  onChange: (value: string) => void;
+  rtl: boolean;
+}) {
+  const trackRef = React.useRef<View>(null);
+  const [trackWidth, setTrackWidth] = React.useState(0);
+
+  const indexFromX = (x: number) => {
+    if (trackWidth <= 0) return 0;
+    const clamped = Math.max(0, Math.min(trackWidth, rtl ? trackWidth - x : x));
+    const step = trackWidth / (options.length - 1);
+    return Math.round(clamped / step);
+  };
+
+  const panResponder = React.useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (e) => {
+        const idx = indexFromX(e.nativeEvent.locationX);
+        onChange(options[idx]);
+        Haptics.selectionAsync();
+      },
+      onPanResponderMove: (e) => {
+        const idx = indexFromX(e.nativeEvent.locationX);
+        onChange(options[idx]);
+      },
+      onPanResponderRelease: () => {},
+    })
+  ).current;
+
+  const activeIndex = Math.max(0, options.indexOf(selected));
+  const ratio = options.length > 1 ? activeIndex / (options.length - 1) : 0;
+  const thumbLeft = rtl ? (1 - ratio) * trackWidth : ratio * trackWidth;
+
+  return (
+    <View style={styles.sliderWrap}>
+      <View
+        ref={trackRef}
+        style={styles.sliderTrack}
+        onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+        {...panResponder.panHandlers}
+      >
+        <View style={[styles.sliderFill, { width: `${ratio * 100}%`, backgroundColor: phaseColor + "40" }]} />
+        <View style={[styles.sliderThumb, { left: Math.max(0, thumbLeft - 10), backgroundColor: phaseColor }]} />
+      </View>
+      <View style={[styles.sliderPoints, rtl && { flexDirection: "row-reverse" }]}>
+        {options.map((option) => {
+          const active = selected === option;
+          return (
+            <TouchableOpacity
+              key={option}
+              accessibilityRole="button"
+              accessibilityLabel={translateOption(language, option)}
+              accessibilityState={{ selected: active }}
+              onPress={() => { onChange(option); Haptics.selectionAsync(); }}
+              style={styles.sliderPoint}
+              activeOpacity={0.75}
+            >
+              <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: "DMSans_700Bold" }]}>
+                {translateOption(language, option)}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 function SliderChoice({
   options,
   selected,
@@ -453,22 +534,24 @@ export function LogModal({
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "energy")}</Text>
 
-          <SliderChoice
+          <DraggableSlider
             options={ENERGY_LEVELS}
-            selected={energy}
+            selected={energy || ENERGY_LEVELS[0]}
             phaseColor={phaseColor}
             language={language}
-            onChange={(value) => setEnergy((previous) => previous === value ? "" : value)}
+            rtl={isRTL(language)}
+            onChange={(value) => setEnergy(value)}
           />
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "sleep")}</Text>
 
-          <SliderChoice
+          <DraggableSlider
             options={SLEEP_OPTIONS}
-            selected={sleep}
+            selected={sleep || SLEEP_OPTIONS[0]}
             phaseColor={phaseColor}
             language={language}
-            onChange={(value) => setSleep((previous) => previous === value ? "" : value)}
+            rtl={isRTL(language)}
+            onChange={(value) => setSleep(value)}
           />
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "movement")}</Text>
@@ -1248,7 +1331,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
-  sliderTrack: { position: "absolute", left: 12, right: 12, top: 7, height: 2, backgroundColor: "#F5E8EE" },
+  sliderTrack: { position: "absolute", left: 12, right: 12, top: 7, height: 4, backgroundColor: "#F5E8EE", borderRadius: 2 },
+  sliderFill: { height: 4, borderRadius: 2, position: "absolute", left: 0, top: 0 },
+  sliderThumb: { position: "absolute", top: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#fff", elevation: 2 },
   sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
   sliderDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#d8c6cf" },
