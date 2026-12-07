@@ -41,14 +41,16 @@ export default function AuthLanding() {
 
   async function routeAfterAuth() {
     if (!supabase) return;
-    const { data: authData } = await supabase.auth.getUser();
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) { setError(authError.message); return; }
     const userId = authData.user?.id;
     if (!userId) return;
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from("user_onboarding")
       .select("responses")
       .eq("user_id", userId)
       .maybeSingle();
+    if (profileError) { setError(profileError.message || "Could not load your profile. Please try again."); return; }
     const responses = (profile?.responses ?? {}) as Record<string, any>;
     const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
     router.replace(saved.lastPeriodStart ? "/" : "/onboarding?authenticated=1");
