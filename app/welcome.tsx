@@ -1,5 +1,5 @@
 import React from "react";
-import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
+import { ScrollView, Text, View, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import BrandLockup from "@/components/BrandLockup";
@@ -11,7 +11,14 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ authenticated?: string }>();
   const { ready, hasOnboarded, settings } = useCycle();
-  if (!ready) return null;
+  if (!ready) {
+    return (
+      <View style={styles.screen}>
+        <ActivityIndicator color="#C97B96" size="large" />
+        <Text style={styles.body}>Loading Moonii…</Text>
+      </View>
+    );
+  }
   if (hasOnboarded) return <Redirect href="/" />;
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: 28, paddingBottom: 40 }}>

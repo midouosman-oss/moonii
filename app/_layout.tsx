@@ -1,4 +1,5 @@
 import React from "react";
+import { ActivityIndicator, View } from "react-native";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -70,12 +71,20 @@ function AppTabs() {
 }
 
 export default function RootLayout() {
-  useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     CormorantGaramond_300Light_Italic,
     DMSans_400Regular,
     DMSans_500Medium,
     DMSans_700Bold,
   });
+
+  if (!fontsLoaded && !fontError) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#FDF6F4" }}>
+        <ActivityIndicator color="#C97B96" size="large" />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaProvider>
