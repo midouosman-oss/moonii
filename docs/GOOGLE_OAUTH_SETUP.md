@@ -1,5 +1,7 @@
 # Google sign-in setup and verification
 
+**Agreed flow:** Create account / Google sign-in → authentication → onboarding questionnaire → saved profile → Home.
+
 Moonii uses Supabase Auth with the PKCE flow. The app code starts Google OAuth, returns to `/auth-callback`, exchanges the one-time code for a session, then saves the pending onboarding answers to `public.user_onboarding`.
 
 ## Supabase configuration

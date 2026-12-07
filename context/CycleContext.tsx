@@ -333,9 +333,12 @@ export function CycleProvider({
       setHasOnboarded(!!next.lastPeriodStart);
 
       await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-      void syncRemoteState({ cycleSettings: next }).catch((error) => {
+      try {
+        await syncRemoteState({ cycleSettings: next });
+      } catch (error) {
         console.warn("Moonii: could not sync cycle settings to Supabase", error);
-      });
+        throw error;
+      }
     },
     [settings]
   );
@@ -351,9 +354,12 @@ export function CycleProvider({
       setHasOnboarded(!!next.lastPeriodStart);
 
       await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-      void syncRemoteState({ cycleSettings: next }).catch((error) => {
+      try {
+        await syncRemoteState({ cycleSettings: next });
+      } catch (error) {
         console.warn("Moonii: could not sync cycle settings to Supabase", error);
-      });
+        throw error;
+      }
     },
     [settings]
   );
