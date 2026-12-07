@@ -1,6 +1,6 @@
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
-import { ScrollView, Text, StyleSheet, View } from "react-native";
+import { ScrollView, Text, StyleSheet, View, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -17,6 +17,7 @@ export default function CommunityScreen() {
       <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "nav_community")}</Text>
       <View style={styles.empty}>
+        <Image source={require("../assets/design-reference/community-three-women.png")} style={styles.artwork} resizeMode="contain" />
         <Feather name="users" size={34} color="#C97B96" />
         <Text style={styles.title}>{translate(settings.language, "articles_coming_soon")}</Text>
       </View>
@@ -29,4 +30,5 @@ const styles = StyleSheet.create({
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
   empty: { backgroundColor: "#fff", borderRadius: 22, padding: 34, alignItems: "center", gap: 14, minHeight: 190, justifyContent: "center" },
   title: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 15 },
+  artwork: { width: 180, height: 180, marginBottom: 8 },
 });
