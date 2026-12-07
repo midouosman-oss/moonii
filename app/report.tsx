@@ -3,7 +3,7 @@ import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useCycle } from "@/context/CycleContext";
-import { translate } from "@/lib/i18n";
+import { translate, translateOption } from "@/lib/i18n";
 import BrandLockup from "@/components/BrandLockup";
 
 const PHASE_COLORS: Record<string, string> = {
@@ -38,7 +38,7 @@ export default function ReportScreen() {
   for (let d = 1; d <= totalDays; d++) cells.push(d);
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const monthName = new Date(year, month, 1).toLocaleString("en", { month: "long" });
+  const monthName = translate(settings.language, `month_${month}`);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }}>
@@ -57,8 +57,8 @@ export default function ReportScreen() {
 
       <View style={styles.card}>
         <View style={styles.weekRow}>
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((w) => (
-            <Text key={w} style={styles.weekDay}>{w}</Text>
+          {["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((w) => (
+            <Text key={w} style={styles.weekDay}>{translate(settings.language, `weekday_${w}`)}</Text>
           ))}
         </View>
         <View style={styles.grid}>
@@ -78,13 +78,13 @@ export default function ReportScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.sub}>{monthLogs.length} logged days</Text>
+        <Text style={styles.sub}>{monthLogs.length} {translate(settings.language, "logged_days")}</Text>
         {moodList.length === 0 ? (
-          <Text style={styles.body}>No mood data for this month.</Text>
+          <Text style={styles.body}>{translate(settings.language, "no_mood_data")}</Text>
         ) : (
           moodList.map(([mood, count]) => (
             <View key={mood} style={styles.row}>
-              <Text style={styles.body}>{mood}</Text>
+              <Text style={styles.body}>{translateOption(settings.language, mood)}</Text>
               <View style={[styles.bar, { width: Math.max(8, count * 12), backgroundColor: "#C97B96" }]} />
               <Text style={styles.body}>{count}</Text>
             </View>
@@ -94,9 +94,12 @@ export default function ReportScreen() {
 
       <View style={styles.card}>
         <Text style={styles.sub}>Phase colours</Text>
-        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
           {Object.entries(PHASE_COLORS).map(([p, c]) => (
-            <View key={p} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: c }} />
+            <View key={p} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: c }} />
+              <Text style={styles.body}>{translate(settings.language, p)}</Text>
+            </View>
           ))}
         </View>
       </View>
