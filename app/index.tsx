@@ -77,6 +77,17 @@ const MOODS = [
   { id: "withdrawn", label: "Withdrawn", icon: "cloud" as const },
 ];
 
+const MOOD_FACE: Record<string, string> = {
+  energised: "⚡",
+  happy: "😊",
+  calm: "😌",
+  tired: "😴",
+  anxious: "😰",
+  irritable: "😤",
+  confident: "😎",
+  withdrawn: "🫥",
+};
+
 const ENERGY_LEVELS = ["Very low", "Low", "Medium", "High", "Very high"];
 const SLEEP_OPTIONS = ["Poor", "Broken", "OK", "Good", "Great"];
 
@@ -181,11 +192,9 @@ function MoodChip({
       ]}
       activeOpacity={0.75}
     >
-      <Feather
-        name={mood.icon}
-        size={16}
-        color={selected ? phaseColor : "#b09aa5"}
-      />
+      <Text style={{ fontSize: 18, lineHeight: 20, color: selected ? phaseColor : "#b09aa5" }}>
+        {MOOD_FACE[mood.id] ?? "🙂"}
+      </Text>
       <Text
         style={[
           styles.moodChipText,
