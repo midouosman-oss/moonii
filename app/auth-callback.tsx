@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { supabase } from "@/lib/supabase";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<{
@@ -23,6 +23,9 @@ export default function AuthCallbackScreen() {
 
     async function completeSignIn() {
       try {
+        if (!isSupabaseConfigured || !supabase) {
+          throw new Error("Supabase is not configured.");
+        }
         if (error) {
           throw new Error(errorDescription || error);
         }

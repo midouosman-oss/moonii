@@ -11,6 +11,7 @@ export default function AuthLanding() {
   useEffect(() => {
     let active = true;
     async function continueExistingSession() {
+      if (!isSupabaseConfigured || !supabase) return;
       const { data } = await supabase.auth.getSession();
       if (!active || !data.session) return;
       try {
@@ -35,7 +36,7 @@ export default function AuthLanding() {
 
   async function continueWithGoogle() {
     if (loading) return;
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !supabase) {
       setError("Sign-in is temporarily unavailable. Please try again later.");
       return;
     }

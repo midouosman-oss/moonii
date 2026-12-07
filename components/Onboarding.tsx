@@ -315,6 +315,7 @@ export default function Onboarding({
     finalData: OnboardingData,
     userId: string
   ) {
+    if (!supabase) throw new Error(t("genericError"));
     const { data: authData, error: authError } =
       await supabase.auth.getUser();
 
@@ -350,6 +351,7 @@ export default function Onboarding({
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(finalData));
     await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(finalData));
 
+    if (!supabase) throw new Error(t("signinRequired"));
     const { data: authData, error: authError } =
       await supabase.auth.getUser();
 
@@ -373,7 +375,7 @@ export default function Onboarding({
 
     setStatusMessage("");
 
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !supabase) {
       setStatusType("error");
       setStatusMessage("Account service is not configured for this Preview. Please configure the Supabase environment variables.");
       return;

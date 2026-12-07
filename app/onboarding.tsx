@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import Onboarding from "@/components/Onboarding";
 import AuthLanding from "@/components/AuthLanding";
 import { useCycle } from "@/context/CycleContext";
-import { supabase } from "@/lib/supabase";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export default function OnboardingScreen() {
   const params = useLocalSearchParams<{ authenticated?: string; restore?: string }>();
@@ -18,6 +18,7 @@ export default function OnboardingScreen() {
     let active = true;
     async function restoreProfile() {
       try {
+        if (!isSupabaseConfigured || !supabase) throw new Error("Supabase is not configured.");
         const { data: auth } = await supabase.auth.getUser();
         if (!auth.user) throw new Error("No signed-in user");
         const { data, error } = await supabase

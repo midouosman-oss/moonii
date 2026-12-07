@@ -171,7 +171,7 @@ let remoteSyncQueue: Promise<void> = Promise.resolve();
 
 function syncRemoteState(patch: Record<string, unknown>): Promise<void> {
   const sync = async () => {
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !supabase) return;
 
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError) throw authError;
@@ -258,7 +258,7 @@ export function CycleProvider({
 
         // Restore the account profile when this device has no local copy.
         // Local settings remain authoritative when they already exist.
-        if ((!rawSettings || !rawLogs) && isSupabaseConfigured) {
+        if ((!rawSettings || !rawLogs) && isSupabaseConfigured && supabase) {
           try {
             const { data: authData, error: sessionError } =
               await supabase.auth.getSession();
