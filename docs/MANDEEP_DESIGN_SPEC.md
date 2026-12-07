@@ -93,7 +93,7 @@ If monthly reporting is not yet implemented, identify it as a gap and implement 
 
 ## 9. Community visual reference
 
-A separate standalone original artwork reference has also been located in the project materials under the filename **`Тёплые объятия трёх подруг.png`**. It is a square transparent PNG showing three women in a close embrace, with closed eyes and calm expressions; one has long dark burgundy hair, one has auburn/brown hair, and one has dark hair in a bun. Clothing is in warm pink, rose, mauve and plum tones. This is the actual standalone artwork reference, distinct from the full-screen composite mockup. Search existing repository assets for this exact artwork before creating or substituting anything. If it is not yet present in the repo, treat importing this exact source asset as required; do not generate a replacement.
+The standalone artwork is now included in the repository at **`assets/design-reference/community-three-women.png`**. It is an optimized 512×512 transparent PNG derived from the original supplied 1254×1254 artwork. It shows three women in a close embrace, with closed eyes and calm expressions; one has long dark burgundy hair, one has auburn/brown hair, and one has dark hair in a bun. Clothing is in warm pink, rose, mauve and plum tones. This is the actual standalone artwork reference, distinct from the full-screen composite mockup. Use this file in the Community card and relevant Community identity where appropriate; do not generate a replacement.
 
 ## 9.1. Composite Community/Home mockup reference
 
