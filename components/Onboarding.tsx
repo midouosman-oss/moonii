@@ -262,7 +262,7 @@ export default function Onboarding({
     setStatusMessage("");
   }
 
-  function next() {
+  async function next() {
     if (current === "period") {
       const isoDate = parseDateInput(dateInput);
 
