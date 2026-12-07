@@ -43,6 +43,7 @@ interface CycleContextValue {
   saveLog: (dateKey: string, data: DailyLog) => Promise<void>;
   getLog: (dateKey: string) => DailyLog | undefined;
   getAllLogs: () => Record<string, DailyLog>;
+  deleteLog: (dateKey: string) => Promise<void>;
 }
 
 const SETTINGS_KEY = "moonii:settings";
@@ -384,6 +385,20 @@ export function CycleProvider({
 
   const getAllLogs = useCallback(() => logs, [logs]);
 
+  const deleteLog = useCallback(
+    async (dateKey: string) => {
+      if (!dateKey || !(dateKey in logs)) return;
+      const next = { ...logs };
+      delete next[dateKey];
+      setLogs(next);
+      await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(next));
+      void syncRemoteState({ dailyLogs: next }).catch((error) => {
+        console.warn("Moonii: could not sync daily logs to Supabase", error);
+      });
+    },
+    [logs]
+  );
+
   const cycleDay = useMemo(
     () =>
       computeCycleDay(
@@ -414,6 +429,7 @@ export function CycleProvider({
     saveLog,
     getLog,
     getAllLogs,
+    deleteLog,
   };
 
   return (
