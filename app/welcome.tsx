@@ -1,0 +1,36 @@
+import React from "react";
+import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
+import BrandLockup from "@/components/BrandLockup";
+import { useCycle } from "@/context/CycleContext";
+import { translate } from "@/lib/i18n";
+
+export default function WelcomeScreen() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ authenticated?: string }>();
+  const { ready, hasOnboarded, settings } = useCycle();
+  if (!ready) return null;
+  if (hasOnboarded) return <Redirect href="/" />;
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: 28, paddingBottom: 40 }}>
+      <BrandLockup large />
+      <Text style={styles.title}>Welcome to Moonii</Text>
+      <Text style={styles.body}>
+        A warm, cycle-aware space for understanding your body and feeling more like yourself.
+      </Text>
+      <TouchableOpacity style={styles.cta} onPress={() => router.replace("/onboarding?authenticated=1")}>
+        <Text style={styles.ctaText}>Let's begin</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#FDF6F4" },
+  title: { color: "#2E1A24", fontSize: 34, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 24, marginBottom: 12, textAlign: "center" },
+  body: { color: "#8F7180", fontSize: 15, lineHeight: 24, textAlign: "center", marginBottom: 40 },
+  cta: { backgroundColor: "#C97B96", borderRadius: 30, paddingVertical: 16, alignItems: "center" },
+  ctaText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+});

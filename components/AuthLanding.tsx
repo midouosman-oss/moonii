@@ -29,7 +29,7 @@ export default function AuthLanding() {
         const responses = (profile?.responses ?? {}) as Record<string, any>;
         const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
         if (active) {
-          router.replace(saved.lastPeriodStart ? "/" : "/onboarding?authenticated=1");
+          router.replace(saved.lastPeriodStart ? "/" : "/welcome?authenticated=1");
         }
       } catch (caught: any) {
         if (active) setError(caught?.message || "Could not load your account. Please try again.");
@@ -53,7 +53,7 @@ export default function AuthLanding() {
     if (profileError) { setError(profileError.message || "Could not load your profile. Please try again."); return; }
     const responses = (profile?.responses ?? {}) as Record<string, any>;
     const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
-    router.replace(saved.lastPeriodStart ? "/" : "/onboarding?authenticated=1");
+    router.replace(saved.lastPeriodStart ? "/" : "/welcome?authenticated=1");
   }
 
   async function handleEmailAuth() {
