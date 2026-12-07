@@ -49,7 +49,7 @@ export default function AuthCallbackScreen() {
           if (profileError) throw profileError;
           const responses = (profile?.responses ?? {}) as Record<string, any>;
           const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
-          router.replace(saved.lastPeriodStart ? "/onboarding?restore=1" : "/onboarding?authenticated=1");
+          router.replace(saved.lastPeriodStart ? "/" : "/welcome?authenticated=1");
         }
       } catch (caught: any) {
         if (active) {
