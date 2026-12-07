@@ -248,7 +248,14 @@ export default function Onboarding({
     if (!isSupabaseConfigured || !supabase) return;
     let active = true;
     supabase.auth.getUser().then(({ data }) => {
-      if (active && data.user?.email) setAccountEmail(data.user.email);
+      if (active && data.user?.email) {
+        setAccountEmail(data.user.email);
+        setData((prev) => ({
+          ...prev,
+          email: data.user!.email ?? prev.email,
+          signUpMethod: "google",
+        }));
+      }
     });
     return () => { active = false; };
   }, []);
@@ -590,7 +597,7 @@ export default function Onboarding({
                   dateError ? styles.inputError : undefined,
                   rtl ? { writingDirection: "ltr", textAlign: "left" } : null,
                 ]}
-                keyboardType="number-pad"
+                keyboardType="default"
                 maxLength={10}
               />
 
