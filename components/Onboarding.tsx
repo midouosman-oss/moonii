@@ -221,6 +221,7 @@ export default function Onboarding({
   const [statusType, setStatusType] = useState<
     "error" | "info" | "success"
   >("info");
+  const [accountEmail, setAccountEmail] = useState("");
 
   const fade = useRef(new Animated.Value(1)).current;
 
@@ -241,6 +242,15 @@ export default function Onboarding({
   // Do not restore a pending pre-authentication form or jump to its last step.
   useEffect(() => {
     void AsyncStorage.removeItem(PENDING_KEY);
+  }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active && data.user?.email) setAccountEmail(data.user.email);
+    });
+    return () => { active = false; };
   }, []);
 
 
@@ -783,6 +793,12 @@ export default function Onboarding({
               >
                 <Text style={[styles.rowOptionText, !data.notificationsEnabled && styles.chipTextSelected, rtl ? { textAlign: "right", writingDirection: "rtl" } : null]}>{t("notNow")}</Text>
               </TouchableOpacity>
+
+              {accountEmail ? (
+                <Text style={[styles.hint, { marginTop: 12 }]}>
+                  Signed in as {accountEmail}
+                </Text>
+              ) : null}
 
             </StepShell>
           )}
