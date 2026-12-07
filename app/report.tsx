@@ -93,7 +93,7 @@ export default function ReportScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.sub}>Phase colours</Text>
+        <Text style={styles.sub}>{translate(settings.language, "phase_colours")}</Text>
         <View style={{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
           {Object.entries(PHASE_COLORS).map(([p, c]) => (
             <View key={p} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
