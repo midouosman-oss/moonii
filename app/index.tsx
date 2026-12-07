@@ -690,6 +690,12 @@ export default function HomeScreen() {
           </View>
         </AnimatedCard>
 
+        <AnimatedCard delay={220}>
+          <TouchableOpacity style={{ padding: 12, backgroundColor: "#fff", borderRadius: 14, alignItems: "center" }} onPress={() => router.push("/report")}>
+            <Text style={{ color: "#C97B96", fontFamily: "DMSans_700Bold", fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+          </TouchableOpacity>
+        </AnimatedCard>
+
         <AnimatedCard delay={240}>
           <Text style={styles.sectionLabel}>{translate(settings.language, "your_pillars")}</Text>
           <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
