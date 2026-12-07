@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoHaptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
+import { Image } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
@@ -681,7 +682,26 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={240}>
+          <Text style={styles.sectionLabel}>{translate(settings.language, "your_pillars")}</Text>
+          <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
+            {["Movement", "Mind", "Nourishment"].map((pillar) => (
+              <TouchableOpacity key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/tips")}>
+                <Text style={{ color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{pillar}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
           <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact />
+        </AnimatedCard>
+
+        <AnimatedCard delay={280}>
+          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+            <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>Community</Text>
+              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>Articles coming soon</Text>
+            </View>
+            <Feather name="chevron-right" size={18} color="#C97B96" />
+          </TouchableOpacity>
         </AnimatedCard>
 
         <AnimatedCard delay={320}>
