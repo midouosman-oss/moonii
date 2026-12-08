@@ -1,5 +1,12 @@
-import React from "react";
-import { ScrollView, View, Text, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import BrandLockup from "@/components/BrandLockup";
+import {
+  ScrollView,
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useCycle, type Phase } from "@/context/CycleContext";
@@ -7,46 +14,196 @@ import { translate } from "@/lib/i18n";
 
 const COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#7ab090",
-  ovulatory: "#9a9a50",
-  luteal: "#c4836a",
+  follicular: "#D4906A",
+  ovulatory: "#72AA5A",
+  luteal: "#9272C4",
 };
+
+const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
+
+function phaseForDay(day: number, cycleLength: number, periodLength: number): Phase {
+  const ovulationStart = Math.floor(cycleLength / 2);
+  if (day <= periodLength) return "menstrual";
+  if (day < ovulationStart) return "follicular";
+  if (day < Math.min(cycleLength + 1, ovulationStart + 3)) return "ovulatory";
+  return "luteal";
+}
+
+function phaseDays(phase: Phase, cycleLength: number, periodLength: number): number[] {
+  return Array.from({ length: cycleLength }, (_, index) => index + 1)
+    .filter((day) => phaseForDay(day, cycleLength, periodLength) === phase);
+}
+
+function dateForCurrentCycleDay(cycleDay: number, day: number): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const cycleStart = new Date(today);
+  cycleStart.setDate(cycleStart.getDate() - (cycleDay - 1));
+  cycleStart.setDate(cycleStart.getDate() + day - 1);
+  return cycleStart;
+}
+
+function nextPeriodDate(cycleDay: number, cycleLength: number): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const cycleStart = new Date(today);
+  cycleStart.setDate(cycleStart.getDate() - (cycleDay - 1));
+  cycleStart.setDate(cycleStart.getDate() + cycleLength);
+  return cycleStart;
+}
 
 export default function CycleScreen() {
   const insets = useSafeAreaInsets();
-  const { ready, hasOnboarded, settings, currentPhase, cycleDay } = useCycle();
+  const { ready, hasOnboarded, settings, currentPhase, cycleDay, getAllLogs } = useCycle();
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
-  const color = COLORS[currentPhase];
-  const start = settings.lastPeriodStart ? new Date(settings.lastPeriodStart + "T00:00:00") : null;
-  const nextPeriod = start ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + settings.cycleLength) : null;
-  const nextPeriodLabel = nextPeriod
-    ? nextPeriod.toLocaleDateString(settings.language || undefined, { day: "numeric", month: "long", year: "numeric" })
-    : "Add your last period date in your profile";
+  const cycleLength = settings.cycleLength;
+  const periodLength = settings.periodLength;
+  const activeDay = selectedDay ?? cycleDay;
+  const activePhase = phaseForDay(activeDay, cycleLength, periodLength);
+  const activeColor = COLORS[activePhase];
+  const selectedDate = dateForCurrentCycleDay(cycleDay, activeDay);
+  const selectedDateLabel = selectedDate
+    ? selectedDate.toLocaleDateString(settings.language || undefined, { weekday: "long", day: "numeric", month: "long" })
+    : "";
+  const reportLogs = getAllLogs();
+  const reportDays = Object.keys(reportLogs).length;
+  const reportNotes = Object.values(reportLogs).filter((entry) => !!entry.notes?.trim()).length;
+  const nextPeriod = nextPeriodDate(cycleDay, cycleLength);
+  const nextPeriodLabel = nextPeriod.toLocaleDateString(settings.language || undefined, { day: "numeric", month: "long", year: "numeric" });
+
+  const dayNumbers = Array.from({ length: cycleLength }, (_, index) => index + 1);
+
+  const selectPhase = (phase: Phase) => {
+    const availableDays = phaseDays(phase, cycleLength, periodLength);
+    if (!availableDays.length) return;
+    const nearestDay = availableDays.reduce((nearest, day) =>
+      Math.abs(day - cycleDay) < Math.abs(nearest - cycleDay) ? day : nearest
+    , availableDays[0]);
+    setSelectedDay(nearestDay);
+  };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: 36 }]} showsVerticalScrollIndicator={false}>
-      <Text style={styles.eyebrow}>MOONII</Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + 24, paddingBottom: 36 },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "your_cycle")}</Text>
-      <View style={[styles.hero, { borderTopColor: color }]}>
-        <Text style={[styles.day, { color }]}>{cycleDay}</Text>
-        <Text style={styles.dayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
-        <View style={[styles.phasePill, { backgroundColor: color + "18" }]}>
-          <Text style={[styles.phase, { color }]}>{translate(settings.language, currentPhase)}</Text>
+
+      <View style={styles.wheelCard}>
+        <View style={styles.wheel}>
+          <View style={styles.wheelTrack} />
+          {PHASES.map((phase, index) => {
+            const quadrantStyles = [
+              styles.quadrantTopLeft,
+              styles.quadrantTopRight,
+              styles.quadrantBottomRight,
+              styles.quadrantBottomLeft,
+            ];
+            return (
+              <View key={phase} pointerEvents="none" style={[styles.wheelQuadrant, quadrantStyles[index]]}>
+                <View style={[styles.quadrantCircle, { borderColor: COLORS[phase] }]} />
+              </View>
+            );
+          })}
+          <View
+            pointerEvents="none"
+            style={[
+              styles.wheelMarker,
+              {
+                left: 122 + 106 * Math.cos(((cycleDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+                top: 122 + 106 * Math.sin(((cycleDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+              },
+            ]}
+          />
+          <View style={styles.wheelCenter}>
+            <Text style={[styles.wheelDay, { color: activeColor }]}>{activeDay}</Text>
+            <Text style={styles.wheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
+            <Text style={[styles.wheelPhase, { color: activeColor }]}>
+              {translate(settings.language, activePhase)}
+            </Text>
+          </View>
         </View>
-        <Text style={styles.meta}>{settings.cycleLength}-day cycle · {settings.periodLength}-day period</Text>
+        <Text style={styles.wheelDate}>{selectedDateLabel || translate(settings.language, "cycle_meta", { cycleLength, periodLength })}</Text>
+        <Text style={styles.wheelHint}>
+          {translate(settings.language, "cycle_day_description", { day: activeDay })}
+        </Text>
       </View>
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>CURRENT PHASE</Text>
-        <Text style={styles.cardTitle}>{translate(settings.language, currentPhase)}</Text>
-        <Text style={styles.body}>You are on day {cycleDay} of your cycle. Cycle timing can vary, so use these dates as estimates rather than predictions.</Text>
+
+      <Text style={styles.sectionLabel}>{translate(settings.language, "current_phase")}</Text>
+      <View style={styles.phaseTabs}>
+        {PHASES.map((phase) => {
+          const isActive = activePhase === phase;
+          return (
+            <Pressable
+              key={phase}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}
+              disabled={phaseDays(phase, cycleLength, periodLength).length === 0}
+              onPress={() => selectPhase(phase)}
+              style={[
+                styles.phaseTab,
+                isActive && { backgroundColor: COLORS[phase] + "20", borderColor: COLORS[phase] },
+              ]}
+            >
+              <View style={[styles.phaseDot, { backgroundColor: COLORS[phase] }]} />
+              <Text style={[styles.phaseTabText, isActive && { color: COLORS[phase] }, phaseDays(phase, cycleLength, periodLength).length === 0 && styles.phaseTabDisabled]}>
+                {translate(settings.language, phase)}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>NEXT PERIOD · ESTIMATE</Text>
+
+      <View style={styles.daysCard}>
+        <View style={styles.daysHeader}>
+          <Text style={styles.cardLabel}>{translate(settings.language, "cycle_history")}</Text>
+          <Text style={styles.daysCount}>{cycleLength} {translate(settings.language, "days_unit")}</Text>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daysRow}>
+          {dayNumbers.map((day) => {
+            const dayPhase = phaseForDay(day, cycleLength, periodLength);
+            const isSelected = day === activeDay;
+            const isToday = day === cycleDay;
+            return (
+              <Pressable
+                key={day}
+                accessibilityRole="button"
+                accessibilityLabel={`${translate(settings.language, "day_of_cycle")} ${day}`}
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => setSelectedDay(day)}
+                style={[
+                  styles.dayButton,
+                  isSelected && { backgroundColor: COLORS[dayPhase], borderColor: COLORS[dayPhase] },
+                  !isSelected && isToday && { borderColor: COLORS[dayPhase], borderWidth: 1.5 },
+                ]}
+              >
+                <Text style={[styles.dayNumber, isSelected && styles.dayNumberSelected]}>{day}</Text>
+                <View style={[styles.dayDot, { backgroundColor: isSelected ? "#fff" : COLORS[dayPhase] }]} />
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      <View style={styles.infoCard}>
+        <Text style={styles.cardLabel}>{translate(settings.language, "next_period_estimate")}</Text>
         <Text style={styles.cardTitle}>{nextPeriodLabel}</Text>
-        <Text style={styles.body}>Based on your last recorded period start and usual cycle length.</Text>
+        <Text style={styles.body}>{translate(settings.language, "next_period_description")}</Text>
+      </View>
+
+      <View style={styles.infoCard}>
+        <Text style={styles.cardLabel}>{translate(settings.language, "reports")}</Text>
+        <Text style={styles.cardTitle}>{translate(settings.language, "cycle_history")}</Text>
+        <Text style={styles.body}>{translate(settings.language, "report_summary", { days: reportDays, notes: reportNotes })}</Text>
       </View>
     </ScrollView>
   );
@@ -56,15 +213,39 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   content: { paddingHorizontal: 22 },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
-  heading: { color: "#1a1015", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
-  hero: { backgroundColor: "#fff", borderRadius: 24, borderTopWidth: 3, padding: 26, alignItems: "center", marginBottom: 16 },
-  day: { fontSize: 76, lineHeight: 84, fontFamily: "CormorantGaramond_300Light_Italic" },
-  dayLabel: { color: "#b09aa5", fontSize: 9, letterSpacing: 2, fontFamily: "DMSans_700Bold" },
-  phasePill: { borderRadius: 30, paddingHorizontal: 15, paddingVertical: 7, marginTop: 16 },
-  phase: { fontFamily: "DMSans_700Bold", fontSize: 13, textTransform: "capitalize" },
-  meta: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 12 },
-  card: { backgroundColor: "#fff", borderRadius: 20, padding: 20, marginBottom: 14 },
-  cardLabel: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2 },
-  cardTitle: { color: "#3a2030", fontFamily: "DMSans_700Bold", fontSize: 18, marginTop: 9, textTransform: "capitalize" },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
+  wheelCard: { backgroundColor: "#fff", borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
+  wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
+  wheelTrack: { position: "absolute", width: 214, height: 214, borderRadius: 107, borderWidth: 18, borderColor: "#F5E8EE" },
+  wheelQuadrant: { position: "absolute", width: 107, height: 107, overflow: "hidden" },
+  quadrantCircle: { position: "absolute", width: 214, height: 214, borderRadius: 107, borderWidth: 18 },
+  quadrantTopLeft: { left: 15, top: 15 },
+  quadrantTopRight: { left: 122, top: 15 },
+  quadrantBottomRight: { left: 122, top: 122 },
+  quadrantBottomLeft: { left: 15, top: 122 },
+  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+  wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: "CormorantGaramond_300Light_Italic" },
+  wheelDayLabel: { color: "#b09aa5", fontSize: 9, letterSpacing: 1.5, fontFamily: "DMSans_700Bold", textAlign: "center" },
+  wheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 13, marginTop: 7 },
+  wheelDate: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 13, marginTop: 14, textAlign: "center" },
+  wheelHint: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 7 },
+  sectionLabel: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2, marginBottom: 10 },
+  phaseTabs: { flexDirection: "row", gap: 6, marginBottom: 20 },
+  phaseTab: { flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 13, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 3, paddingVertical: 10 },
+  phaseDot: { width: 7, height: 7, borderRadius: 4 },
+  phaseTabText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 9, textAlign: "center" },
+  phaseTabDisabled: { opacity: 0.35 },
+  daysCard: { backgroundColor: "#fff", borderRadius: 20, paddingVertical: 17, marginBottom: 15 },
+  daysHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, marginBottom: 13 },
+  cardLabel: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 1.5 },
+  daysCount: { color: "#a8788c", fontFamily: "DMSans_500Medium", fontSize: 11 },
+  daysRow: { paddingHorizontal: 14, gap: 7 },
+  dayButton: { width: 34, height: 46, borderRadius: 17, borderWidth: 1, borderColor: "transparent", backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+  dayNumber: { color: "#6f5964", fontFamily: "DMSans_500Medium", fontSize: 12 },
+  dayNumberSelected: { color: "#fff", fontFamily: "DMSans_700Bold" },
+  dayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 5 },
+  infoCard: { backgroundColor: "#fff", borderRadius: 20, padding: 20, marginBottom: 14 },
+  cardTitle: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 18, marginTop: 9 },
   body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 8 },
 });

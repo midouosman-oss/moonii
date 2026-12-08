@@ -86,42 +86,47 @@ const PILLAR_KEYS: Record<Tip["pillar"], string> = {
   Mind: "mind",
 };
 
-function TipCard({ tip, language }: { tip: Tip; language: string }) {
+function TipCard({ tip, language, compact = false }: { tip: Tip; language: string; compact?: boolean }) {
   const localized = (language === "ru" ? RU_TIPS[tip.id] : undefined) ?? getLocalizedTip(language, tip.id);
   const pillar = translate(language, PILLAR_KEYS[tip.pillar]);
   const energy = translate(language, `energy_${tip.energy.toLowerCase()}`);
-  const color = tip.pillar === "Nourishment" ? "#c4836a" : tip.pillar === "Movement" ? "#7ab090" : "#9a9a50";
+  const color = "#2E1A24";
   const rtl = isRTL(language);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, compact && styles.compactCard]}>
       <View style={[styles.topRow, rtl && styles.rtlRow]}>
         <Text style={[styles.pillar, { color }, rtl && styles.rtlText]}>{pillar.toUpperCase()}</Text>
         <Text style={[styles.energy, rtl && styles.rtlText]}>{energy.toUpperCase()}</Text>
       </View>
       <Text style={[styles.nudge, rtl && styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text>
-      <Text style={[styles.topic, rtl && styles.rtlText]}>{localized?.topic ?? tip.topic}</Text>
-      <Text style={[styles.explanation, rtl && styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text>
-      <View style={[styles.tags, rtl && styles.rtlRow]}>
-        {(localized?.tags ?? tip.tags).map((tag) => (
-          <View key={tag} style={styles.tag}>
-            <Text style={[styles.tagText, rtl && styles.rtlText]}>{tag}</Text>
-          </View>
-        ))}
-      </View>
+      {!compact ? <>
+        <Text style={[styles.topic, rtl && styles.rtlText]}>{localized?.topic ?? tip.topic}</Text>
+        <Text style={[styles.explanation, rtl && styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text>
+        <View style={[styles.tags, rtl && styles.rtlRow]}>
+          {(localized?.tags ?? tip.tags).map((tag) => (
+            <View key={tag} style={styles.tag}>
+              <Text style={[styles.tagText, rtl && styles.rtlText]}>{tag}</Text>
+            </View>
+          ))}
+        </View>
+      </> : null}
     </View>
   );
 }
 
-export default function TipLibrary({ phase, region, language = "en" }: { phase: Phase; region?: string; language?: string }) {
+export default function TipLibrary({ phase, region, language = "en", compact = false }: { phase: Phase; region?: string; language?: string; compact?: boolean }) {
   const tips = getTipsForPhase(phase, region);
+  const visibleTips = compact
+    ? tips.filter((tip, index, all) => all.findIndex((item) => item.pillar === tip.pillar) === index)
+    : tips;
   const rtl = isRTL(language);
   return (
     <View style={styles.section}>
       <Text style={[styles.eyebrow, rtl && styles.rtlText]}>{translate(language, "daily_care")}</Text>
-      <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(language, "care_heading", { phase: translate(language, phase) })}</Text>
+      <Text style={[styles.heading, rtl && styles.rtlText]}>{compact ? translate(language, "today_plan") : translate(language, "care_heading", { phase: translate(language, phase) })}</Text>
       <Text style={[styles.subheading, rtl && styles.rtlText]}>{translate(language, "care_subheading")}</Text>
-      {tips.map((tip) => <TipCard key={tip.id} tip={tip} language={language} />)}
+      {visibleTips.map((tip) => <TipCard key={tip.id} tip={tip} language={language} compact={compact} />)}
       <Text style={[styles.disclaimer, rtl && styles.rtlText]}>{translate(language, "disclaimer")}</Text>
     </View>
   );
@@ -132,13 +137,14 @@ const styles = StyleSheet.create({
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   rtlRow: { flexDirection: "row-reverse" },
   eyebrow: { fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2.5, color: "#c0a0b0", marginBottom: 8, marginLeft: 2 },
-  heading: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 25, lineHeight: 30, color: "#1a1015", marginBottom: 5 },
+  heading: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 25, lineHeight: 30, color: "#1A0E14", marginBottom: 5 },
   subheading: { fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 19, color: "#a8788c", marginBottom: 14 },
   card: { backgroundColor: "#fff", borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  compactCard: { paddingVertical: 12, paddingHorizontal: 15, marginBottom: 8, shadowOpacity: 0, elevation: 0 },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 9 },
   pillar: { fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 1.8 },
   energy: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.2, color: "#b09aa5" },
-  nudge: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 22, lineHeight: 27, color: "#1a1015", marginBottom: 5 },
+  nudge: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 22, lineHeight: 27, color: "#1A0E14", marginBottom: 5 },
   topic: { fontFamily: "DMSans_500Medium", fontSize: 10, color: "#a8788c", marginBottom: 9 },
   explanation: { fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 20, color: "#5b4550" },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },

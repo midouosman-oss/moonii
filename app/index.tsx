@@ -16,9 +16,12 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoHaptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
-import { Redirect } from "expo-router";
+import { Image, PanResponder } from "react-native";
+import MoodFace from "@/components/MoodFace";
+import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
+import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
 
@@ -48,37 +51,9 @@ const Haptics = {
 
 const PHASE_COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#7ab090",
-  ovulatory: "#9a9a50",
-  luteal: "#c4836a",
-};
-
-const PHASE_LABELS: Record<Phase, string> = {
-  menstrual: "Menstrual",
-  follicular: "Follicular",
-  ovulatory: "Ovulatory",
-  luteal: "Luteal",
-};
-
-const PHASE_NUM: Record<Phase, number> = {
-  menstrual: 1,
-  follicular: 2,
-  ovulatory: 3,
-  luteal: 4,
-};
-
-const PHASE_DESCRIPTION: Record<Phase, string> = {
-  menstrual: "Your Rest Phase",
-  follicular: "Your Rising Phase",
-  ovulatory: "Your Peak Phase",
-  luteal: "Your Integration Phase",
-};
-
-const PHASE_ENERGY: Record<Phase, string> = {
-  menstrual: "Low energy 🌿",
-  follicular: "Rising energy 🌱",
-  ovulatory: "High energy ⚡",
-  luteal: "Waning energy 🍂",
+  follicular: "#D4906A",
+  ovulatory: "#72AA5A",
+  luteal: "#9272C4",
 };
 
 const TODAYS_INSIGHT: Record<Phase, string> = {
@@ -92,32 +67,6 @@ const TODAYS_INSIGHT: Record<Phase, string> = {
     "The inner critic gets louder in this phase. When you notice harsh self-talk, try treating it as information rather than truth.",
 };
 
-const TODAYS_PLAN: Record<
-  Phase,
-  { move: string; mind: string; nourish: string }
-> = {
-  menstrual: {
-    move: "Yin yoga or a slow walk",
-    mind: "Rest. No big decisions today.",
-    nourish: "Iron-rich, warming foods",
-  },
-  follicular: {
-    move: "Strength training — try something new",
-    mind: "Plan, create, begin",
-    nourish: "Light proteins, fermented foods",
-  },
-  ovulatory: {
-    move: "HIIT, dance, peak effort",
-    mind: "Connect, communicate, express",
-    nourish: "Raw veg, zinc, anti-inflammatory",
-  },
-  luteal: {
-    move: "Pilates, walking, gentle yoga",
-    mind: "Complete tasks, reflect",
-    nourish: "Complex carbs, magnesium, warmth",
-  },
-};
-
 const MOODS = [
   { id: "energised", label: "Energised", icon: "activity" as const },
   { id: "happy", label: "Happy", icon: "sun" as const },
@@ -128,6 +77,17 @@ const MOODS = [
   { id: "confident", label: "Confident", icon: "star" as const },
   { id: "withdrawn", label: "Withdrawn", icon: "cloud" as const },
 ];
+
+const MOOD_FACE: Record<string, string> = {
+  energised: "⚡",
+  happy: "😊",
+  calm: "😌",
+  tired: "😴",
+  anxious: "😰",
+  irritable: "😤",
+  confident: "😎",
+  withdrawn: "🫥",
+};
 
 const ENERGY_LEVELS = ["Very low", "Low", "Medium", "High", "Very high"];
 const SLEEP_OPTIONS = ["Poor", "Broken", "OK", "Good", "Great"];
@@ -163,33 +123,6 @@ const SYMPTOM_OPTIONS = [
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function getPhaseInfo(
-  cycleDay: number,
-  phase: Phase,
-  cycleLength: number,
-  periodLength: number,
-) {
-  const ovStart = Math.floor(cycleLength / 2);
-  const ovLen = 3;
-
-  switch (phase) {
-    case "menstrual":
-      return { phaseDay: cycleDay, phaseTotal: periodLength };
-    case "follicular":
-      return {
-        phaseDay: cycleDay - periodLength,
-        phaseTotal: ovStart - periodLength - 1,
-      };
-    case "ovulatory":
-      return { phaseDay: cycleDay - ovStart + 1, phaseTotal: ovLen };
-    case "luteal":
-      return {
-        phaseDay: cycleDay - ovStart - ovLen + 1,
-        phaseTotal: cycleLength - ovStart - ovLen + 1,
-      };
-  }
-}
 
 // ─── Animated card ────────────────────────────────────────────────────────────
 
@@ -260,15 +193,11 @@ function MoodChip({
       ]}
       activeOpacity={0.75}
     >
-      <Feather
-        name={mood.icon}
-        size={16}
-        color={selected ? phaseColor : "#b09aa5"}
-      />
+      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : "#b09aa5"} />
       <Text
         style={[
           styles.moodChipText,
-          { color: selected ? "#1a1015" : "#b09aa5" },
+          { color: selected ? "#1A0E14" : "#b09aa5" },
         ]}
       >
         {translateOption(language, mood.label)}
@@ -319,7 +248,7 @@ function ChipRow({
               style={[
                 styles.chipText,
                 isSelected && {
-                  color: "#1a1015",
+                  color: "#1A0E14",
                   fontFamily: "DMSans_500Medium" as const,
                 },
               ]}
@@ -333,9 +262,133 @@ function ChipRow({
   );
 }
 
+function DraggableSlider({
+  options,
+  selected,
+  phaseColor,
+  language,
+  onChange,
+  rtl,
+}: {
+  options: string[];
+  selected: string;
+  phaseColor: string;
+  language: string;
+  onChange: (value: string) => void;
+  rtl: boolean;
+}) {
+  const trackRef = React.useRef<View>(null);
+  const [trackWidth, setTrackWidth] = React.useState(0);
+
+  const indexFromX = (x: number) => {
+    if (trackWidth <= 0) return 0;
+    const clamped = Math.max(0, Math.min(trackWidth, rtl ? trackWidth - x : x));
+    const step = trackWidth / (options.length - 1);
+    return Math.round(clamped / step);
+  };
+
+  const panResponder = React.useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (e) => {
+        const idx = indexFromX(e.nativeEvent.locationX);
+        onChange(options[idx]);
+        Haptics.selectionAsync();
+      },
+      onPanResponderMove: (e) => {
+        const idx = indexFromX(e.nativeEvent.locationX);
+        onChange(options[idx]);
+      },
+      onPanResponderRelease: () => {},
+    })
+  ).current;
+
+  const activeIndex = Math.max(0, options.indexOf(selected));
+  const ratio = options.length > 1 ? activeIndex / (options.length - 1) : 0;
+  const thumbLeft = rtl ? (1 - ratio) * trackWidth : ratio * trackWidth;
+
+  return (
+    <View style={styles.sliderWrap}>
+      <View
+        ref={trackRef}
+        style={styles.sliderTrack}
+        onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+        {...panResponder.panHandlers}
+      >
+        <View style={[styles.sliderFill, { width: `${ratio * 100}%`, backgroundColor: phaseColor + "40" }]} />
+        <View style={[styles.sliderThumb, { left: Math.max(0, thumbLeft - 10), backgroundColor: phaseColor }]} />
+      </View>
+      <View style={[styles.sliderPoints, rtl && { flexDirection: "row-reverse" }]}>
+        {options.map((option) => {
+          const active = selected === option;
+          return (
+            <TouchableOpacity
+              key={option}
+              accessibilityRole="button"
+              accessibilityLabel={translateOption(language, option)}
+              accessibilityState={{ selected: active }}
+              onPress={() => { onChange(option); Haptics.selectionAsync(); }}
+              style={styles.sliderPoint}
+              activeOpacity={0.75}
+            >
+              <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: "DMSans_700Bold" }]}>
+                {translateOption(language, option)}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function SliderChoice({
+  options,
+  selected,
+  phaseColor,
+  language,
+  onChange,
+}: {
+  options: string[];
+  selected: string;
+  phaseColor: string;
+  language: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <View style={styles.sliderWrap}>
+      <View style={styles.sliderTrack} />
+      <View style={[styles.sliderPoints, isRTL(language) && { flexDirection: "row-reverse" }]}>
+        {options.map((option) => {
+          const active = selected === option;
+          return (
+            <TouchableOpacity
+              key={option}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => {
+                onChange(option);
+                Haptics.selectionAsync();
+              }}
+              style={styles.sliderPoint}
+              activeOpacity={0.75}
+            >
+              <View style={[styles.sliderDot, active && { backgroundColor: phaseColor, borderColor: phaseColor, width: 14, height: 14, borderRadius: 7 }]} />
+              <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: "DMSans_700Bold" }]}>
+                {translateOption(language, option)}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 // ─── Log Modal ────────────────────────────────────────────────────────────────
 
-function LogModal({
+export function LogModal({
   visible,
   phaseColor,
   phase,
@@ -481,48 +534,24 @@ function LogModal({
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "energy")}</Text>
 
-          <View style={styles.chipsWrap}>
-            {ENERGY_LEVELS.map((e) => (
-              <TouchableOpacity
-                key={translateOption(language, e)}
-                style={[
-                  styles.chip,
-                  energy === e && {
-                    backgroundColor: phaseColor,
-                    borderColor: phaseColor,
-                    borderWidth: 1.5,
-                  },
-                ]}
-                onPress={() => {
-                  setEnergy((prev) => (prev === e ? "" : e));
-                  Haptics.selectionAsync();
-                }}
-                activeOpacity={0.75}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    energy === e && {
-                      color: "#fff",
-                      fontFamily: "DMSans_500Medium" as const,
-                    },
-                  ]}
-                >
-                  {translateOption(language, e)}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <DraggableSlider
+            options={ENERGY_LEVELS}
+            selected={energy || ENERGY_LEVELS[0]}
+            phaseColor={phaseColor}
+            language={language}
+            rtl={isRTL(language)}
+            onChange={(value) => setEnergy(value)}
+          />
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "sleep")}</Text>
 
-          <ChipRow
+          <DraggableSlider
             options={SLEEP_OPTIONS}
-            language={language}
-            selected={sleep ? [sleep] : []}
+            selected={sleep || SLEEP_OPTIONS[0]}
             phaseColor={phaseColor}
-            onPress={(v) => setSleep((prev) => (prev === v ? "" : v))}
-            single
+            language={language}
+            rtl={isRTL(language)}
+            onChange={(value) => setSleep(value)}
           />
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "movement")}</Text>
@@ -598,6 +627,7 @@ function LogModal({
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   const {
     ready,
@@ -645,32 +675,11 @@ export default function HomeScreen() {
     return h < 12 ? translate(settings.language, "greeting_morning") : h < 17 ? translate(settings.language, "greeting_afternoon") : translate(settings.language, "greeting_evening");
   })();
 
-  const { phaseDay, phaseTotal } = getPhaseInfo(
-    cycleDay,
-    currentPhase,
-    settings.cycleLength,
-    settings.periodLength,
-  );
-
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 8);
+  const wheelAngle = ((cycleDay - 1) / settings.cycleLength) * Math.PI * 2 - Math.PI / 2;
 
   return (
     <View style={[styles.container, isRTL(settings.language) ? { direction: "rtl" } : null]}>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <View
-          style={[
-            styles.blob,
-            {
-              backgroundColor: phaseColor + "14",
-              top: -80,
-              right: -60,
-              width: 300,
-              height: 300,
-            },
-          ]}
-        />
-      </View>
-
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={{
@@ -682,7 +691,7 @@ export default function HomeScreen() {
       >
         <AnimatedCard delay={0}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={styles.wordmark}>moonii</Text>
+            <BrandLockup large />
             <TouchableOpacity onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
               <Feather name="globe" size={13} color="#a8788c" />
               <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()} · {settings.country ? translateCountry(settings.language, settings.country) : translate(settings.language, "choose_country")}</Text>
@@ -697,47 +706,57 @@ export default function HomeScreen() {
         <AnimatedCard delay={80}>
           <Text style={styles.sectionLabel}>{translate(settings.language, "your_cycle")}</Text>
 
-          <View style={[styles.cycleCard, { borderTopColor: phaseColor }]}>
-            <View style={styles.cycleCardInner}>
-              <View style={styles.dayBlock}>
-                <Text style={[styles.dayNumber, { color: phaseColor }]}>
-                  {cycleDay}
-                </Text>
-                <Text style={styles.dayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
-              </View>
-
+          <TouchableOpacity
+            activeOpacity={0.94}
+            accessibilityRole="button"
+            accessibilityLabel={translate(settings.language, "your_cycle")}
+            onPress={() => router.push("/cycle")}
+            style={styles.cycleCard}
+          >
+            <View style={styles.homeWheel}>
+              <View style={styles.homeWheelTrack} />
+              {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase, index) => {
+                const quadrants = [
+                  styles.homeQuadrantTopLeft,
+                  styles.homeQuadrantTopRight,
+                  styles.homeQuadrantBottomRight,
+                  styles.homeQuadrantBottomLeft,
+                ];
+                return (
+                  <View key={phase} pointerEvents="none" style={[styles.homeWheelQuadrant, quadrants[index]]}>
+                    <View style={[styles.homeQuadrantCircle, { borderColor: PHASE_COLORS[phase] }]} />
+                  </View>
+                );
+              })}
               <View
-                style={[styles.divider, { backgroundColor: phaseColor + "25" }]}
+                pointerEvents="none"
+                style={[
+                  styles.homeWheelMarker,
+                  {
+                    left: 105 + 91 * Math.cos(wheelAngle) - 4,
+                    top: 105 + 91 * Math.sin(wheelAngle) - 4,
+                  },
+                ]}
               />
-
-              <View style={styles.phaseBlock}>
-                <Text style={[styles.phaseName, { color: phaseColor }]}>
-                  {translate(settings.language, currentPhase)}
-                </Text>
-                <Text style={styles.cycleLength}>
-                  {settings.cycleLength} {translate(settings.language, "cycle")}
-                </Text>
-
-                <View
-                  style={[
-                    styles.phaseBadge,
-                    { backgroundColor: phaseColor + "14" },
-                  ]}
-                >
-                  <Text style={[styles.phaseBadgeText, { color: phaseColor }]}>
-                    {translate(settings.language, "phase")} {PHASE_NUM[currentPhase]} · {translate(settings.language, "day")} {Math.max(1, phaseDay)} {translate(settings.language, "of")} {Math.max(1, phaseTotal)}
-                  </Text>
-                </View>
-
-                <Text style={styles.phaseDescription}>
-                  {translate(settings.language, `phase_desc_${currentPhase}`) === `phase_desc_${currentPhase}` ? PHASE_DESCRIPTION[currentPhase] : translate(settings.language, `phase_desc_${currentPhase}`)}
-                </Text>
-                <Text style={styles.phaseEnergy}>
-                  {translate(settings.language, `phase_energy_${currentPhase}`) === `phase_energy_${currentPhase}` ? PHASE_ENERGY[currentPhase] : translate(settings.language, `phase_energy_${currentPhase}`)}
-                </Text>
+              <View style={styles.homeWheelCenter}>
+                <Text style={[styles.homeWheelDay, { color: phaseColor }]}>{cycleDay}</Text>
+                <Text style={styles.homeWheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
+                <Text style={[styles.homeWheelPhase, { color: phaseColor }]}>{translate(settings.language, currentPhase)}</Text>
+                <Text style={styles.homeWheelLength}>{settings.cycleLength} {translate(settings.language, "cycle")}</Text>
               </View>
             </View>
-          </View>
+            <View style={styles.homePhaseTabs}>
+              {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
+                <View key={phase} style={[styles.homePhaseTab, currentPhase === phase && { backgroundColor: PHASE_COLORS[phase] + "18", borderColor: PHASE_COLORS[phase] }]}>
+                  <View style={[styles.homePhaseDot, { backgroundColor: PHASE_COLORS[phase] }]} />
+                  <Text style={[styles.homePhaseText, currentPhase === phase && { color: PHASE_COLORS[phase] }]} numberOfLines={1}>
+                    {translate(settings.language, phase)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+            <Text style={styles.homeWheelHint}>{translate(settings.language, "cycle_day_description", { day: cycleDay })}</Text>
+          </TouchableOpacity>
         </AnimatedCard>
 
         <AnimatedCard delay={160}>
@@ -753,8 +772,33 @@ export default function HomeScreen() {
           </View>
         </AnimatedCard>
 
+        <AnimatedCard delay={220}>
+          <TouchableOpacity style={{ padding: 12, backgroundColor: "#fff", borderRadius: 14, alignItems: "center" }} onPress={() => router.push("/report")}>
+            <Text style={{ color: "#C97B96", fontFamily: "DMSans_700Bold", fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+          </TouchableOpacity>
+        </AnimatedCard>
+
         <AnimatedCard delay={240}>
-          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} />
+          <Text style={styles.sectionLabel}>{translate(settings.language, "your_pillars")}</Text>
+          <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
+            {["Movement", "Mind", "Nourishment"].map((pillar) => (
+              <TouchableOpacity key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/tips")}>
+                <Text style={{ color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{pillar}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact />
+        </AnimatedCard>
+
+        <AnimatedCard delay={280}>
+          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+            <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>Community</Text>
+              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>Articles coming soon</Text>
+            </View>
+            <Feather name="chevron-right" size={18} color="#C97B96" />
+          </TouchableOpacity>
         </AnimatedCard>
 
         <AnimatedCard delay={320}>
@@ -767,10 +811,10 @@ export default function HomeScreen() {
                   <View
                     style={[
                       styles.logStatusDot,
-                      { backgroundColor: "#7ab090" },
+                      { backgroundColor: "#72AA5A" },
                     ]}
                   />
-                  <Text style={[styles.logStatus, { color: "#7ab090" }]}>
+                  <Text style={[styles.logStatus, { color: "#72AA5A" }]}>
                     {translate(settings.language, "checked_in")}
                   </Text>
                 </View>
@@ -924,20 +968,19 @@ const styles = StyleSheet.create({
   localeBackdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.35)", justifyContent: "center", padding: 18 },
   localeSheet: { maxHeight: "85%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  localeTitle: { fontFamily: "DMSans_700Bold", fontSize: 17, color: "#1a1015" },
+  localeTitle: { fontFamily: "DMSans_700Bold", fontSize: 17, color: "#1A0E14" },
   localeSection: { fontFamily: "DMSans_700Bold", fontSize: 10, letterSpacing: 1.4, color: "#a8788c", marginTop: 14, marginBottom: 5 },
   localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 7 },
   localeOptionText: { fontFamily: "DMSans_400Regular", fontSize: 13, color: "#5b4550" },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: "DMSans_700Bold", color: "#fff", fontSize: 13 },
   container: { flex: 1, backgroundColor: "#fdf6f4" },
-  blob: { position: "absolute", borderRadius: 999 },
   scroll: { flex: 1 },
 
   wordmark: {
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 34,
-    color: "#1a1015",
+    color: "#1A0E14",
     letterSpacing: 2,
     lineHeight: 38,
     marginBottom: 4,
@@ -963,13 +1006,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 22,
     marginBottom: 20,
-    borderTopWidth: 3,
+    paddingTop: 16,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
+    alignItems: "center",
     shadowColor: "#C97B96",
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 3,
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
+  homeWheel: { width: 210, height: 210, alignItems: "center", justifyContent: "center" },
+  homeWheelTrack: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16, borderColor: "#F5E8EE" },
+  homeWheelQuadrant: { position: "absolute", width: 92, height: 92, overflow: "hidden" },
+  homeQuadrantCircle: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16 },
+  homeQuadrantTopLeft: { left: 13, top: 13 },
+  homeQuadrantTopRight: { left: 105, top: 13 },
+  homeQuadrantBottomRight: { left: 105, top: 105 },
+  homeQuadrantBottomLeft: { left: 13, top: 105 },
+  homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+  homeWheelDay: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 55, lineHeight: 59 },
+  homeWheelDayLabel: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
+  homeWheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 12, marginTop: 6 },
+  homeWheelLength: { fontFamily: "DMSans_400Regular", fontSize: 10, color: "#a8788c", marginTop: 2 },
+  homePhaseTabs: { flexDirection: "row", width: "100%", gap: 5, marginTop: 12 },
+  homePhaseTab: { flex: 1, minHeight: 34, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
+  homePhaseDot: { width: 5, height: 5, borderRadius: 3 },
+  homePhaseText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 8, textAlign: "center" },
+  homeWheelHint: { fontFamily: "DMSans_400Regular", fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
   cycleCardInner: {
     flexDirection: "row",
     alignItems: "center",
@@ -1013,7 +1078,7 @@ const styles = StyleSheet.create({
   phaseDescription: {
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 15,
-    color: "#3a2030",
+    color: "#2E1A24",
     marginTop: 2,
   },
   phaseEnergy: {
@@ -1039,7 +1104,7 @@ const styles = StyleSheet.create({
   insightText: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#3a2030",
+    color: "#2E1A24",
     lineHeight: 24,
     fontStyle: "italic",
     flex: 1,
@@ -1080,11 +1145,11 @@ const styles = StyleSheet.create({
   planValue: {
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
-    color: "#3a2030",
+    color: "#2E1A24",
   },
   planDivider: {
     height: 1,
-    backgroundColor: "#f5e8ed",
+    backgroundColor: "#F5E8EE",
     marginHorizontal: 16,
   },
 
@@ -1154,7 +1219,7 @@ const styles = StyleSheet.create({
   logSummaryLine: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#3a2030",
+    color: "#2E1A24",
     marginBottom: 14,
     textTransform: "capitalize",
   },
@@ -1223,13 +1288,13 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontFamily: "DMSans_700Bold",
     fontSize: 18,
-    color: "#1a1015",
+    color: "#1A0E14",
   },
   closeBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#fce9f0",
+    backgroundColor: "#F5E8EE",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1265,6 +1330,14 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 12,
   },
+  sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
+  sliderTrack: { position: "absolute", left: 12, right: 12, top: 7, height: 4, backgroundColor: "#F5E8EE", borderRadius: 2 },
+  sliderFill: { height: 4, borderRadius: 2, position: "absolute", left: 0, top: 0 },
+  sliderThumb: { position: "absolute", top: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#fff", elevation: 2 },
+  sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
+  sliderDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#d8c6cf" },
+  sliderLabel: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 8, textAlign: "center", lineHeight: 11 },
   chipsWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1297,7 +1370,7 @@ const styles = StyleSheet.create({
   noteInput: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#1a1015",
+    color: "#1A0E14",
     minHeight: 80,
     lineHeight: 22,
     paddingTop: 0,

@@ -14,7 +14,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
-import { supabase } from "@/lib/supabase";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { LANGUAGES, isRTL } from "@/lib/i18n";
 import { onboardingText as ot } from "@/lib/onboardingI18n";
 
@@ -131,6 +131,13 @@ function parseDateInput(value: string): string | null {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+function detectSignUpMethod(user: any): "google" | "apple" | "email" {
+  const identities = user.identities || [];
+  if (identities.some((id: any) => id.provider === "google")) return "google";
+  if (identities.some((id: any) => id.provider === "apple")) return "apple";
+  return "email";
+}
+
 function triggerHaptic() {
   if (Platform.OS !== "web") {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -220,6 +227,7 @@ export default function Onboarding({
   const [statusType, setStatusType] = useState<
     "error" | "info" | "success"
   >("info");
+  const [accountEmail, setAccountEmail] = useState("");
 
   const fade = useRef(new Animated.Value(1)).current;
 
@@ -231,40 +239,34 @@ export default function Onboarding({
     "age",
     "location",
     "notifications",
-    "signup",
   ] as const;
 
   const total = steps.length;
   const current = steps[step];
 
+  // The user is authenticated before this questionnaire is mounted.
+  // Do not restore a pending pre-authentication form or jump to its last step.
   useEffect(() => {
-    let mounted = true;
-
-    AsyncStorage.getItem(PENDING_KEY)
-      .then((raw) => {
-        if (!mounted || !raw) return;
-
-        try {
-          const pending = JSON.parse(raw) as Partial<OnboardingData>;
-          setData({ ...initialData, ...pending });
-          if (pending.lastPeriodStart) {
-            setDateInput(formatISODateInput(pending.lastPeriodStart));
-          }
-          if (pending.email) setEmailInput(pending.email);
-          setStep(total - 1);
-        } catch (error) {
-          console.warn("Moonii: could not restore pending onboarding", error);
-          void AsyncStorage.removeItem(PENDING_KEY);
-        }
-      })
-      .catch((error) => {
-        console.warn("Moonii: could not read pending onboarding", error);
-      });
-
-    return () => {
-      mounted = false;
-    };
+    void AsyncStorage.removeItem(PENDING_KEY);
   }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active && data.user?.email) {
+        setAccountEmail(data.user.email);
+        const method = detectSignUpMethod(data.user);
+        setData((prev) => ({
+          ...prev,
+          email: data.user!.email ?? prev.email,
+          signUpMethod: method,
+        }));
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
 
   function animateTo(nextStep: number) {
     Animated.sequence([
@@ -284,7 +286,7 @@ export default function Onboarding({
     setStatusMessage("");
   }
 
-  function next() {
+  async function next() {
     if (current === "period") {
       const isoDate = parseDateInput(dateInput);
 
@@ -301,7 +303,25 @@ export default function Onboarding({
       update("lastPeriodStart", isoDate);
     }
 
-    if (step < total - 1) animateTo(step + 1);
+    if (step < total - 1) {
+      animateTo(step + 1);
+      return;
+    }
+
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setStatusType("info");
+    setStatusMessage(t("connecting"));
+    try {
+      await finish(data);
+      setStatusType("success");
+      setStatusMessage(t("profileSaved"));
+    } catch (error: any) {
+      setStatusType("error");
+      setStatusMessage(error?.message || t("genericError"));
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function back() {
@@ -319,6 +339,7 @@ export default function Onboarding({
     finalData: OnboardingData,
     userId: string
   ) {
+    if (!supabase) throw new Error(t("genericError"));
     const { data: authData, error: authError } =
       await supabase.auth.getUser();
 
@@ -333,7 +354,7 @@ export default function Onboarding({
       .upsert(
         {
           user_id: userId,
-          responses: finalData,
+          responses: { ...finalData, language },
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id" }
@@ -354,6 +375,7 @@ export default function Onboarding({
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(finalData));
     await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(finalData));
 
+    if (!supabase) throw new Error(t("signinRequired"));
     const { data: authData, error: authError } =
       await supabase.auth.getUser();
 
@@ -368,112 +390,7 @@ export default function Onboarding({
     await onComplete?.(finalData);
     await AsyncStorage.removeItem(PENDING_KEY);
   }
-
-  async function handleSignUp(
-    method: "google" | "apple" | "email"
-  ) {
-    if (isSubmitting) return;
-
-    setStatusMessage("");
-
-    if (method !== "email") {
-      setStatusType("info");
-      setStatusMessage(
-        t("methodUnavailable")
-      );
-      return;
-    }
-
-    const email = emailInput.trim().toLowerCase();
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatusType("error");
-      setStatusMessage(t("emailInvalid"));
-      return;
-    }
-
-    if (passwordInput.length < 8) {
-      setStatusType("error");
-      setStatusMessage(t("passwordShort"));
-      return;
-    }
-
-    setIsSubmitting(true);
-    setStatusMessage(t("connecting"));
-
-    const finalData: OnboardingData = {
-      ...data,
-      signUpMethod: "email",
-      email,
-    };
-
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(finalData));
-      await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(finalData));
-
-      console.log("Moonii: starting authentication", email);
-
-      const signup = await supabase.auth.signUp({
-        email,
-        password: passwordInput,
-      });
-
-      let needsLogin = false;
-
-      if (signup.error) {
-        const message = signup.error.message.toLowerCase();
-
-        if (
-          message.includes("already registered") ||
-          message.includes("already exists")
-        ) {
-          needsLogin = true;
-        } else {
-          throw signup.error;
-        }
-      } else if (
-        signup.data.user?.identities &&
-        signup.data.user.identities.length === 0
-      ) {
-        needsLogin = true;
-      }
-
-      let session = signup.data.session;
-
-      if (needsLogin) {
-        const login = await supabase.auth.signInWithPassword({
-          email,
-          password: passwordInput,
-        });
-
-        if (login.error) throw login.error;
-
-        session = login.data.session;
-      }
-
-      if (!session) {
-        setStatusType("info");
-        setStatusMessage(
-          t("confirmEmail")
-        );
-        return;
-      }
-
-      await finish(finalData);
-
-      setStatusType("success");
-      setStatusMessage(t("profileSaved"));
-    } catch (error: any) {
-      console.error("Moonii authentication or sync error:", error);
-
-      setStatusType("error");
-      setStatusMessage(
-        error?.message || t("genericError")
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+ 
 
   return (
     <View style={[styles.screen, rtl ? { direction: "rtl" } : null]}>
@@ -531,7 +448,11 @@ export default function Onboarding({
                   dateError ? styles.inputError : undefined,
                   rtl ? { writingDirection: "ltr", textAlign: "left" } : null,
                 ]}
-                keyboardType="number-pad"
+                keyboardType="default"
+                inputMode="numeric"
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 maxLength={10}
               />
 
@@ -735,100 +656,16 @@ export default function Onboarding({
                 <Text style={[styles.rowOptionText, !data.notificationsEnabled && styles.chipTextSelected, rtl ? { textAlign: "right", writingDirection: "rtl" } : null]}>{t("notNow")}</Text>
               </TouchableOpacity>
 
-            </StepShell>
-          )}
-
-          {current === "signup" && (
-            <StepShell rtl={rtl} title={t("signupTitle")} subtitle={t("lastStep")}>
-              <TouchableOpacity
-                style={styles.authButton}
-                onPress={() => handleSignUp("google")}
-                disabled={isSubmitting}
-              >
-                <Feather name="mail" size={16} color={DARK} />
-                <Text style={styles.authButtonText}>{t("google")}</Text>
-              </TouchableOpacity>
-
-              {Platform.OS === "ios" && (
-                <TouchableOpacity
-                  style={styles.authButton}
-                  onPress={() => handleSignUp("apple")}
-                  disabled={isSubmitting}
-                >
-                  <Feather name="smartphone" size={16} color={DARK} />
-                  <Text style={styles.authButtonText}>{t("apple")}</Text>
-                </TouchableOpacity>
-              )}
-
-              <Text style={styles.orDivider}>{t("or")}</Text>
-
-              <TextInput
-                value={emailInput}
-                onChangeText={setEmailInput}
-                placeholder={t("email")}
-                placeholderTextColor={MUTED}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                autoCorrect={false}
-                style={[styles.input, rtl ? { writingDirection: "ltr", textAlign: "left" } : null]}
-              />
-
-              <View style={[styles.passwordContainer, { marginTop: 10 }]}>
-                <TextInput
-                  value={passwordInput}
-                  onChangeText={setPasswordInput}
-                  placeholder={t("password")}
-                  placeholderTextColor={MUTED}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  style={[styles.passwordInput, rtl ? { writingDirection: "ltr", textAlign: "left" } : null]}
-                />
-
-                <TouchableOpacity
-                  onPress={() => setShowPassword((visible) => !visible)}
-                  style={styles.passwordToggle}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    showPassword ? t("hidePassword") : t("showPassword")
-                  }
-                  hitSlop={10}
-                >
-                  <Feather
-                    name={showPassword ? "eye-off" : "eye"}
-                    size={19}
-                    color={MUTED}
-                  />
-                </TouchableOpacity>
-              </View>
-
-              {statusMessage ? (
-                <Text
-                  style={[
-                    styles.statusMessage,
-                    statusType === "error" && styles.statusError,
-                    statusType === "success" && styles.statusSuccess,
-                  ]}
-                >
-                  {statusMessage}
+              {accountEmail ? (
+                <Text style={[styles.hint, { marginTop: 12 }]}>
+                  Signed in as {accountEmail}
                 </Text>
               ) : null}
 
-              <TouchableOpacity
-                style={[
-                  styles.primaryButton,
-                  { marginTop: 16 },
-                  isSubmitting && { opacity: 0.6 },
-                ]}
-                onPress={() => handleSignUp("email")}
-                disabled={isSubmitting}
-              >
-                <Text style={styles.primaryButtonText}>
-                  {isSubmitting ? t("creating") : t("createAccount")}
-                </Text>
-              </TouchableOpacity>
             </StepShell>
           )}
+
+
         </ScrollView>
       </Animated.View>
 
@@ -849,13 +686,18 @@ export default function Onboarding({
         </View>
       </Modal>
 
-      {current !== "signup" && (
-        <View style={styles.footer}>
-          <TouchableOpacity style={styles.primaryButton} onPress={next}>
-            <Text style={styles.primaryButtonText}>{t("continue")}</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      <View style={styles.footer}>
+        {statusMessage ? (
+          <Text style={[
+            styles.statusMessage,
+            statusType === "error" && styles.statusError,
+            statusType === "success" && styles.statusSuccess,
+          ]}>{statusMessage}</Text>
+        ) : null}
+        <TouchableOpacity style={[styles.primaryButton, isSubmitting && { opacity: 0.6 }]} onPress={next} disabled={isSubmitting}>
+          <Text style={styles.primaryButtonText}>{isSubmitting ? t("creating") : step === total - 1 ? t("finish") : t("continue")}</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -995,6 +837,7 @@ const styles = StyleSheet.create({
     padding: 4,
     marginLeft: 8,
   },
+  googleMark: { color: "#4285F4", fontFamily: "DMSans_700Bold", fontSize: 18, width: 18, textAlign: "center" },
   authButton: {
     flexDirection: "row",
     alignItems: "center",
