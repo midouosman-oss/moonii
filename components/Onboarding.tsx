@@ -10,7 +10,6 @@ import {
   TextInput,
   Animated,
   Platform,
-  Linking,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
@@ -132,6 +131,13 @@ function parseDateInput(value: string): string | null {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+function detectSignUpMethod(user: any): "google" | "apple" | "email" {
+  const identities = user.identities || [];
+  if (identities.some((id: any) => id.provider === "google")) return "google";
+  if (identities.some((id: any) => id.provider === "apple")) return "apple";
+  return "email";
+}
+
 function triggerHaptic() {
   if (Platform.OS !== "web") {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -250,10 +256,11 @@ export default function Onboarding({
     supabase.auth.getUser().then(({ data }) => {
       if (active && data.user?.email) {
         setAccountEmail(data.user.email);
+        const method = detectSignUpMethod(data.user);
         setData((prev) => ({
           ...prev,
           email: data.user!.email ?? prev.email,
-          signUpMethod: "google",
+          signUpMethod: method,
         }));
       }
     });
@@ -385,162 +392,6 @@ export default function Onboarding({
   }
  
 
-  async function handleSignUp(
-    method: "google" | "apple" | "email"
-  ) {
-    if (isSubmitting) return;
-
-    setStatusMessage("");
-
-    if (!isSupabaseConfigured || !supabase) {
-      setStatusType("error");
-      setStatusMessage("Account service is not configured for this Preview. Please configure the Supabase environment variables.");
-      return;
-    }
-
-    if (method === "google") {
-      setIsSubmitting(true);
-      setStatusType("info");
-      setStatusMessage(t("connecting"));
-
-      const finalData: OnboardingData = {
-        ...data,
-        signUpMethod: "google",
-      };
-
-      try {
-        if (!finalData.lastPeriodStart) {
-          throw new Error(t("dateRequired"));
-        }
-
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(finalData));
-        await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(finalData));
-
-        const redirectTo = Platform.OS === "web"
-          ? `${window.location.origin}/auth-callback`
-          : "moonii://auth-callback";
-
-        const { data: oauthData, error: oauthError } =
-          await supabase.auth.signInWithOAuth({
-            provider: "google",
-            options: {
-              redirectTo,
-              skipBrowserRedirect: Platform.OS !== "web",
-            },
-          });
-
-        if (oauthError) throw oauthError;
-
-        if (Platform.OS !== "web") {
-          if (!oauthData.url) throw new Error(t("genericError"));
-          await Linking.openURL(oauthData.url);
-        }
-        // On web Supabase redirects the current tab to Google automatically.
-      } catch (error: any) {
-        setStatusType("error");
-        setStatusMessage(error?.message || t("genericError"));
-        setIsSubmitting(false);
-      }
-      return;
-    }
-
-    if (method === "apple") {
-      setStatusType("info");
-      setStatusMessage(t("methodUnavailable"));
-      return;
-    }
-
-    const email = emailInput.trim().toLowerCase();
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatusType("error");
-      setStatusMessage(t("emailInvalid"));
-      return;
-    }
-
-    if (passwordInput.length < 8) {
-      setStatusType("error");
-      setStatusMessage(t("passwordShort"));
-      return;
-    }
-
-    setIsSubmitting(true);
-    setStatusMessage(t("connecting"));
-
-    const finalData: OnboardingData = {
-      ...data,
-      signUpMethod: "email",
-      email,
-    };
-
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(finalData));
-      await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(finalData));
-
-      console.log("Moonii: starting authentication", email);
-
-      const signup = await supabase.auth.signUp({
-        email,
-        password: passwordInput,
-      });
-
-      let needsLogin = false;
-
-      if (signup.error) {
-        const message = signup.error.message.toLowerCase();
-
-        if (
-          message.includes("already registered") ||
-          message.includes("already exists")
-        ) {
-          needsLogin = true;
-        } else {
-          throw signup.error;
-        }
-      } else if (
-        signup.data.user?.identities &&
-        signup.data.user.identities.length === 0
-      ) {
-        needsLogin = true;
-      }
-
-      let session = signup.data.session;
-
-      if (needsLogin) {
-        const login = await supabase.auth.signInWithPassword({
-          email,
-          password: passwordInput,
-        });
-
-        if (login.error) throw login.error;
-
-        session = login.data.session;
-      }
-
-      if (!session) {
-        setStatusType("info");
-        setStatusMessage(
-          t("confirmEmail")
-        );
-        return;
-      }
-
-      await finish(finalData);
-
-      setStatusType("success");
-      setStatusMessage(t("profileSaved"));
-    } catch (error: any) {
-      console.error("Moonii authentication or sync error:", error);
-
-      setStatusType("error");
-      setStatusMessage(
-        error?.message || t("genericError")
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
   return (
     <View style={[styles.screen, rtl ? { direction: "rtl" } : null]}>
       <View style={styles.header}>
@@ -598,6 +449,10 @@ export default function Onboarding({
                   rtl ? { writingDirection: "ltr", textAlign: "left" } : null,
                 ]}
                 keyboardType="default"
+                inputMode="numeric"
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 maxLength={10}
               />
 
@@ -840,7 +695,7 @@ export default function Onboarding({
           ]}>{statusMessage}</Text>
         ) : null}
         <TouchableOpacity style={[styles.primaryButton, isSubmitting && { opacity: 0.6 }]} onPress={next} disabled={isSubmitting}>
-          <Text style={styles.primaryButtonText}>{isSubmitting ? t("creating") : t("continue")}</Text>
+          <Text style={styles.primaryButtonText}>{isSubmitting ? t("creating") : step === total - 1 ? t("finish") : t("continue")}</Text>
         </TouchableOpacity>
       </View>
     </View>

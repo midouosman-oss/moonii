@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import Onboarding from "@/components/Onboarding";
 import AuthLanding from "@/components/AuthLanding";
@@ -12,6 +12,7 @@ export default function OnboardingScreen() {
   const restore = params.restore === "1";
   const { completeOnboarding, settings, updateSettings } = useCycle();
   const [restoring, setRestoring] = useState(restore);
+  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     if (!restore) return;
@@ -54,6 +55,22 @@ export default function OnboardingScreen() {
     return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
   }
 
+  if (completed) {
+    return (
+      <View style={styles.screen}>
+        <View style={styles.content}>
+          <Text style={styles.title}>Your Moonii is ready</Text>
+          <Text style={styles.body}>
+            Your profile has been saved. Tap below to go to your Home screen.
+          </Text>
+          <TouchableOpacity style={styles.button} onPress={() => router.replace("/")}>
+            <Text style={styles.buttonText}>Go to Home</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <Onboarding
       language={settings.language}
@@ -64,7 +81,7 @@ export default function OnboardingScreen() {
           region: data.region ?? "",
           language: settings.language,
         });
-        router.replace("/");
+        setCompleted(true);
       }}
     />
   );
@@ -72,4 +89,10 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   loading: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+  screen: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center", padding: 28 },
+  content: { alignItems: "center", textAlign: "center", maxWidth: 320 },
+  title: { color: "#2E1A24", fontSize: 28, fontFamily: "CormorantGaramond_300Light_Italic", marginBottom: 12 },
+  body: { color: "#8F7180", fontSize: 15, lineHeight: 24, marginBottom: 28 },
+  button: { backgroundColor: "#C97B96", borderRadius: 30, paddingVertical: 16, paddingHorizontal: 32 },
+  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
