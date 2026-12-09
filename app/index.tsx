@@ -20,7 +20,8 @@ import { Image, PanResponder } from "react-native";
 import MoodFace from "@/components/MoodFace";
 import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
-import TipLibrary from "@/components/TipLibrary";
+import TipLibrary, { TipCard } from "@/components/TipLibrary";
+import { getTipsForPhase } from "@/data/tipLibrary";
 import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
@@ -78,18 +79,7 @@ const MOODS = [
   { id: "withdrawn", label: "Withdrawn", icon: "cloud" as const },
 ];
 
-const MOOD_FACE: Record<string, string> = {
-  energised: "⚡",
-  happy: "😊",
-  calm: "😌",
-  tired: "😴",
-  anxious: "😰",
-  irritable: "😤",
-  confident: "😎",
-  withdrawn: "🫥",
-};
-
-const ENERGY_LEVELS = ["Very low", "Low", "Medium", "High", "Very high"];
+export const ENERGY_LEVELS = ["Very low", "Low", "Medium", "High", "Very high"];
 const SLEEP_OPTIONS = ["Poor", "Broken", "OK", "Good", "Great"];
 
 const MOVEMENT_OPTIONS = [
@@ -332,49 +322,6 @@ function DraggableSlider({
               style={styles.sliderPoint}
               activeOpacity={0.75}
             >
-              <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: "DMSans_700Bold" }]}>
-                {translateOption(language, option)}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
-function SliderChoice({
-  options,
-  selected,
-  phaseColor,
-  language,
-  onChange,
-}: {
-  options: string[];
-  selected: string;
-  phaseColor: string;
-  language: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <View style={styles.sliderWrap}>
-      <View style={styles.sliderTrack} />
-      <View style={[styles.sliderPoints, isRTL(language) && { flexDirection: "row-reverse" }]}>
-        {options.map((option) => {
-          const active = selected === option;
-          return (
-            <TouchableOpacity
-              key={option}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => {
-                onChange(option);
-                Haptics.selectionAsync();
-              }}
-              style={styles.sliderPoint}
-              activeOpacity={0.75}
-            >
-              <View style={[styles.sliderDot, active && { backgroundColor: phaseColor, borderColor: phaseColor, width: 14, height: 14, borderRadius: 7 }]} />
               <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: "DMSans_700Bold" }]}>
                 {translateOption(language, option)}
               </Text>
@@ -670,6 +617,15 @@ export default function HomeScreen() {
 
   const phaseColor = PHASE_COLORS[currentPhase];
 
+  // One rotating tip per day, drawn from the phase-aware tip library so the
+  // daily tip always matches the current phase and region.
+  const phaseTips = getTipsForPhase(currentPhase, settings.region);
+  const dayOfYear = Math.floor(
+    (Date.UTC(nowLocal.getFullYear(), nowLocal.getMonth(), nowLocal.getDate()) -
+      Date.UTC(nowLocal.getFullYear(), 0, 0)) / 86400000,
+  );
+  const dailyTip = phaseTips.length ? phaseTips[dayOfYear % phaseTips.length] : undefined;
+
   const greeting = (() => {
     const h = new Date().getHours();
     return h < 12 ? translate(settings.language, "greeting_morning") : h < 17 ? translate(settings.language, "greeting_afternoon") : translate(settings.language, "greeting_evening");
@@ -773,17 +729,21 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={220}>
-          <TouchableOpacity style={{ padding: 12, backgroundColor: "#fff", borderRadius: 14, alignItems: "center" }} onPress={() => router.push("/report")}>
-            <Text style={{ color: "#C97B96", fontFamily: "DMSans_700Bold", fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button">
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
+              <Feather name="bar-chart-2" size={17} color="#C97B96" />
+            </View>
+            <Text style={{ flex: 1, color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+            <Feather name="chevron-right" size={18} color="#C97B96" />
           </TouchableOpacity>
         </AnimatedCard>
 
         <AnimatedCard delay={240}>
-          <Text style={styles.sectionLabel}>{translate(settings.language, "your_pillars")}</Text>
+          <Text style={styles.sectionLabel}>{translate(settings.language, "nav_tips")}</Text>
           <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
-            {["Movement", "Mind", "Nourishment"].map((pillar) => (
-              <TouchableOpacity key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/tips")}>
-                <Text style={{ color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{pillar}</Text>
+            {(["Movement", "Mind", "Nourishment"] as const).map((pillar) => (
+              <TouchableOpacity key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/pillars")}>
+                <Text style={{ color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{translate(settings.language, pillar.toLowerCase()).toUpperCase()}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -794,12 +754,19 @@ export default function HomeScreen() {
           <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>Community</Text>
-              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>Articles coming soon</Text>
+              <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
+              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>{translate(settings.language, "articles_coming_soon")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </TouchableOpacity>
         </AnimatedCard>
+
+        {dailyTip ? (
+          <AnimatedCard delay={300}>
+            <Text style={styles.sectionLabel}>{translate(settings.language, "daily_care")}</Text>
+            <TipCard tip={dailyTip} language={settings.language} compact phase={currentPhase} />
+          </AnimatedCard>
+        ) : null}
 
         <AnimatedCard delay={320}>
           <Text style={styles.sectionLabel}>{translate(settings.language, "daily_log")}</Text>
