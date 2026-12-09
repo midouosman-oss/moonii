@@ -25,8 +25,16 @@ const DARK = "#1a0e14";
 const MUTED = "#a8788c";
 const BORDER = "#eddde5";
 
-const STORAGE_KEY = "moonii:onboarding";
-const PENDING_KEY = "moonii:pending-onboarding";
+const STORAGE_KEY_PREFIX = "moonii:onboarding:";
+const PENDING_KEY_PREFIX = "moonii:pending-onboarding:";
+
+function storageKey(userId: string): string {
+  return `${STORAGE_KEY_PREFIX}${userId}`;
+}
+
+function pendingKey(userId: string): string {
+  return `${PENDING_KEY_PREFIX}${userId}`;
+}
 
 const HELP_OPTIONS = [
   "Managing symptoms e.g. cramps",
@@ -247,23 +255,31 @@ export default function Onboarding({
   // The user is authenticated before this questionnaire is mounted.
   // Do not restore a pending pre-authentication form or jump to its last step.
   useEffect(() => {
-    void AsyncStorage.removeItem(PENDING_KEY);
+    // Pending key cleanup is handled in the auth effect below once userId is known.
   }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
     let active = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (active && data.user?.email) {
-        setAccountEmail(data.user.email);
-        const method = detectSignUpMethod(data.user);
-        setData((prev) => ({
-          ...prev,
-          email: data.user!.email ?? prev.email,
-          signUpMethod: method,
-        }));
+    const sb = supabase;
+    async function init() {
+      const { data: authData } = await sb.auth.getUser();
+      if (active && authData?.user) {
+        const userId = authData.user.id;
+        // Clear any stale pending onboarding for this user on mount.
+        await AsyncStorage.removeItem(pendingKey(userId));
+        if (authData.user.email) {
+          setAccountEmail(authData.user.email);
+          const method = detectSignUpMethod(authData.user);
+          setData((prev) => ({
+            ...prev,
+            email: authData.user!.email ?? prev.email,
+            signUpMethod: method,
+          }));
+        }
       }
-    });
+    }
+    void init();
     return () => { active = false; };
   }, []);
 
@@ -372,10 +388,11 @@ export default function Onboarding({
   }
 
   async function finish(finalData: OnboardingData) {
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(finalData));
-    await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(finalData));
-
-    if (!supabase) throw new Error(t("signinRequired"));
+    if (!supabase) {
+      // Local-only mode: no Supabase configured, complete onboarding locally
+      await onComplete?.(finalData);
+      return;
+    }
     const { data: authData, error: authError } =
       await supabase.auth.getUser();
 
@@ -385,10 +402,15 @@ export default function Onboarding({
       throw new Error(t("signinRequired"));
     }
 
-    await submitToBackend(finalData, authData.user.id);
+    const userId = authData.user.id;
+
+    await AsyncStorage.setItem(storageKey(userId), JSON.stringify(finalData));
+    await AsyncStorage.setItem(pendingKey(userId), JSON.stringify(finalData));
+
+    await submitToBackend(finalData, userId);
 
     await onComplete?.(finalData);
-    await AsyncStorage.removeItem(PENDING_KEY);
+    await AsyncStorage.removeItem(pendingKey(userId));
   }
  
 

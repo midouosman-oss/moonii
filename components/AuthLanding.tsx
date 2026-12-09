@@ -3,8 +3,13 @@ import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TextInput, Touc
 import { router } from "expo-router";
 import BrandLockup from "@/components/BrandLockup";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { useCycle } from "@/context/CycleContext";
+import { translate } from "@/lib/i18n";
 
 export default function AuthLanding() {
+  const { settings } = useCycle();
+  const language = settings.language;
+  const t = (key: string) => translate(language, key);
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,7 +37,7 @@ export default function AuthLanding() {
           router.replace(saved.lastPeriodStart ? "/" : "/welcome?authenticated=1");
         }
       } catch (caught: any) {
-        if (active) setError(caught?.message || "Could not load your account. Please try again.");
+        if (active) setError(caught?.message || t("authErrorLoad"));
       }
     }
     void continueExistingSession();
@@ -50,7 +55,7 @@ export default function AuthLanding() {
       .select("responses")
       .eq("user_id", userId)
       .maybeSingle();
-    if (profileError) { setError(profileError.message || "Could not load your profile. Please try again."); return; }
+    if (profileError) { setError(profileError.message || t("authErrorLoad")); return; }
     const responses = (profile?.responses ?? {}) as Record<string, any>;
     const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
     router.replace(saved.lastPeriodStart ? "/" : "/welcome?authenticated=1");
@@ -62,15 +67,15 @@ export default function AuthLanding() {
     setInfo("");
     const trimmed = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError("Please enter a valid email address.");
+      setError(t("authEmailInvalid"));
       return;
     }
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("authPasswordShort"));
       return;
     }
     if (!isSupabaseConfigured || !supabase) {
-      setError("Account service is not configured. Please set Supabase environment variables.");
+      setError(t("authNotConfigured"));
       return;
     }
     setLoading(true);
@@ -81,14 +86,14 @@ export default function AuthLanding() {
           const msg = signUpError.message.toLowerCase();
           if (msg.includes("already registered") || msg.includes("already exists")) {
             setMode("login");
-            setError("This email is already registered. Please sign in.");
+            setError(t("authAlreadyRegistered"));
             setLoading(false);
             return;
           }
           throw signUpError;
         }
         if (!data.session) {
-          setInfo("Please check your email to confirm your account, then sign in.");
+          setInfo(t("authConfirmEmail"));
           setLoading(false);
           return;
         }
@@ -99,7 +104,7 @@ export default function AuthLanding() {
         await routeAfterAuth();
       }
     } catch (caught: any) {
-      setError(caught?.message || "Authentication failed. Please try again.");
+      setError(caught?.message || t("authFailed"));
     } finally {
       setLoading(false);
     }
@@ -108,7 +113,7 @@ export default function AuthLanding() {
   async function continueWithGoogle() {
     if (loading) return;
     if (!isSupabaseConfigured || !supabase) {
-      setError("Sign-in is temporarily unavailable. Please try again later.");
+      setError(t("authTempUnavailable"));
       return;
     }
     setLoading(true);
@@ -123,11 +128,11 @@ export default function AuthLanding() {
       });
       if (authError) throw authError;
       if (Platform.OS !== "web") {
-        if (!data.url) throw new Error("Could not open Google sign-in.");
+        if (!data.url) throw new Error(t("authGoogleOpenFailed"));
         await Linking.openURL(data.url);
       }
     } catch (caught: any) {
-      setError(caught?.message || "Google sign-in failed. Please try again.");
+      setError(caught?.message || t("authGoogleFailed"));
       setLoading(false);
     }
   }
@@ -136,21 +141,21 @@ export default function AuthLanding() {
     <View style={styles.screen}>
       <View style={styles.brand}><BrandLockup large /></View>
       <View style={styles.content}>
-        <Text style={styles.title}>Understand your cycle. Feel more like you.</Text>
-        <Text style={styles.subtitle}>Your personal space for cycle insights, daily support and wellbeing.</Text>
+        <Text style={styles.title}>{t("authTitle")}</Text>
+        <Text style={styles.subtitle}>{t("authSubtitle")}</Text>
 
         <View style={styles.toggleRow}>
           <TouchableOpacity style={[styles.toggle, mode === "signup" && styles.toggleActive]} onPress={() => setMode("signup")}>
-            <Text style={[styles.toggleText, mode === "signup" && styles.toggleTextActive]}>Create account</Text>
+            <Text style={[styles.toggleText, mode === "signup" && styles.toggleTextActive]}>{t("authCreateAccount")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.toggle, mode === "login" && styles.toggleActive]} onPress={() => setMode("login")}>
-            <Text style={[styles.toggleText, mode === "login" && styles.toggleTextActive]}>Sign in</Text>
+            <Text style={[styles.toggleText, mode === "login" && styles.toggleTextActive]}>{t("authSignIn")}</Text>
           </TouchableOpacity>
         </View>
 
         <TextInput
           style={styles.input}
-          placeholder="Email"
+          placeholder={t("authEmailPlaceholder")}
           placeholderTextColor="#A78C99"
           autoCapitalize="none"
           keyboardType="email-address"
@@ -160,30 +165,30 @@ export default function AuthLanding() {
         <View style={styles.passwordRow}>
           <TextInput
             style={[styles.input, styles.passwordInput]}
-            placeholder="Password (min 8 characters)"
+            placeholder={t("authPasswordPlaceholder")}
             placeholderTextColor="#A78C99"
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
           />
           <TouchableOpacity style={styles.eye} onPress={() => setShowPassword((v) => !v)}>
-            <Text style={styles.eyeText}>{showPassword ? "Hide" : "Show"}</Text>
+            <Text style={styles.eyeText}>{showPassword ? t("authHidePassword") : t("authShowPassword")}</Text>
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity style={[styles.button, loading && styles.disabled]} onPress={handleEmailAuth} disabled={loading}>
           {loading ? <ActivityIndicator color="#2E1A24" /> : null}
-          <Text style={styles.buttonText}>{loading ? "Connecting…" : mode === "signup" ? "Create account" : "Sign in"}</Text>
+          <Text style={styles.buttonText}>{loading ? t("authConnecting") : mode === "signup" ? t("authButtonCreate") : t("authButtonSignIn")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={[styles.googleButton, loading && styles.disabled]} onPress={continueWithGoogle} disabled={loading}>
           <Text style={styles.google}>G</Text>
-          <Text style={styles.googleButtonText}>Continue with Google</Text>
+          <Text style={styles.googleButtonText}>{t("authButtonGoogle")}</Text>
         </TouchableOpacity>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {info ? <Text style={styles.info}>{info}</Text> : null}
-        <Text style={styles.footnote}>Your account keeps your profile and cycle information in sync.</Text>
+        <Text style={styles.footnote}>{t("authFootnote")}</Text>
       </View>
     </View>
   );

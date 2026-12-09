@@ -11,11 +11,13 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ authenticated?: string }>();
   const { ready, hasOnboarded, settings } = useCycle();
+  const language = settings.language;
+  const t = (key: string) => translate(language, key);
   if (!ready) {
     return (
       <View style={styles.screen}>
         <ActivityIndicator color="#C97B96" size="large" />
-        <Text style={styles.body}>Loading Moonii…</Text>
+        <Text style={styles.body}>{t("loading")}</Text>
       </View>
     );
   }
@@ -23,12 +25,10 @@ export default function WelcomeScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 40, paddingHorizontal: 28, paddingBottom: 40 }}>
       <BrandLockup large />
-      <Text style={styles.title}>Welcome to Moonii</Text>
-      <Text style={styles.body}>
-        A warm, cycle-aware space for understanding your body and feeling more like yourself.
-      </Text>
+      <Text style={styles.title}>{t("welcomeTitle")}</Text>
+      <Text style={styles.body}>{t("welcomeBody")}</Text>
       <TouchableOpacity style={styles.cta} onPress={() => router.replace("/onboarding?authenticated=1")}>
-        <Text style={styles.ctaText}>Let's begin</Text>
+        <Text style={styles.ctaText}>{t("welcomeBegin")}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

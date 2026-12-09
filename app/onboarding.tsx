@@ -5,12 +5,15 @@ import Onboarding from "@/components/Onboarding";
 import AuthLanding from "@/components/AuthLanding";
 import { useCycle } from "@/context/CycleContext";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { translate } from "@/lib/i18n";
 
 export default function OnboardingScreen() {
   const params = useLocalSearchParams<{ authenticated?: string; restore?: string }>();
   const authenticated = params.authenticated === "1" || params.restore === "1";
   const restore = params.restore === "1";
   const { completeOnboarding, settings, updateSettings } = useCycle();
+  const language = settings.language;
+  const t = (key: string) => translate(language, key);
   const [restoring, setRestoring] = useState(restore);
   const [completed, setCompleted] = useState(false);
 
@@ -59,12 +62,10 @@ export default function OnboardingScreen() {
     return (
       <View style={styles.screen}>
         <View style={styles.content}>
-          <Text style={styles.title}>Your Moonii is ready</Text>
-          <Text style={styles.body}>
-            Your profile has been saved. Tap below to go to your Home screen.
-          </Text>
+          <Text style={styles.title}>{t("completionTitle")}</Text>
+          <Text style={styles.body}>{t("completionBody")}</Text>
           <TouchableOpacity style={styles.button} onPress={() => router.replace("/")}>
-            <Text style={styles.buttonText}>Go to Home</Text>
+            <Text style={styles.buttonText}>{t("completionButton")}</Text>
           </TouchableOpacity>
         </View>
       </View>
