@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { LANGUAGES, isRTL } from "@/lib/i18n";
+import { formatDateInput, parseDateInput, validateDateInput } from "@/lib/dateValidation";
 import { onboardingText as ot } from "@/lib/onboardingI18n";
 
 const ACCENT = "#C97B96";
@@ -89,54 +90,6 @@ function toggleInArray<T>(arr: T[], value: T): T[] {
   return arr.includes(value)
     ? arr.filter((v) => v !== value)
     : [...arr, value];
-}
-
-// Format entered digits as DD/MM/YYYY.
-function formatDateInput(value: string): string {
-  const digits = value.replace(/\D/g, "").slice(0, 8);
-
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 4) {
-    return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  }
-
-  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-}
-
-function formatISODateInput(value: string): string {
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : "";
-}
-
-// Convert DD/MM/YYYY to YYYY-MM-DD after validating the real calendar date.
-function parseDateInput(value: string): string | null {
-  const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (!match) return null;
-
-  const day = Number(match[1]);
-  const month = Number(match[2]);
-  const year = Number(match[3]);
-
-  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1) {
-    return null;
-  }
-
-  const date = new Date(Date.UTC(year, month - 1, day));
-
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-
-  const selectedDate = new Date(year, month - 1, day);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (selectedDate > today) return null;
-
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 function detectSignUpMethod(user: any): "google" | "apple" | "email" {
@@ -254,10 +207,7 @@ export default function Onboarding({
 
   // The user is authenticated before this questionnaire is mounted.
   // Do not restore a pending pre-authentication form or jump to its last step.
-  useEffect(() => {
-    // Pending key cleanup is handled in the auth effect below once userId is known.
-  }, []);
-
+  // Pending key cleanup is handled in the auth effect below once userId is known.
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
     let active = true;
@@ -268,6 +218,7 @@ export default function Onboarding({
         const userId = authData.user.id;
         // Clear any stale pending onboarding for this user on mount.
         await AsyncStorage.removeItem(pendingKey(userId));
+        if (!active) return;
         if (authData.user.email) {
           setAccountEmail(authData.user.email);
           const method = detectSignUpMethod(authData.user);
@@ -304,11 +255,14 @@ export default function Onboarding({
 
   async function next() {
     if (current === "period") {
-      const isoDate = parseDateInput(dateInput);
+      // validateDateInput distinguishes "required" from other failures so
+      // the right localized error is shown; "invalid" and "future" both
+      // map to dateInvalid, exactly as before.
+      const validation = validateDateInput(dateInput);
 
-      if (!isoDate) {
+      if (!validation.ok || !validation.iso) {
         setDateError(
-          dateInput.length === 0
+          validation.reason === "required"
             ? t("dateRequired")
             : t("dateInvalid")
         );
@@ -316,7 +270,7 @@ export default function Onboarding({
       }
 
       setDateError("");
-      update("lastPeriodStart", isoDate);
+      update("lastPeriodStart", validation.iso);
     }
 
     if (step < total - 1) {
@@ -408,6 +362,16 @@ export default function Onboarding({
     await AsyncStorage.setItem(pendingKey(userId), JSON.stringify(finalData));
 
     await submitToBackend(finalData, userId);
+
+    // Re-validate the session immediately before handing off: an account
+    // switch between the remote save and onComplete must not save A's
+    // answers under B.
+    const { data: rechecked, error: recheckError } =
+      await supabase.auth.getUser();
+    if (recheckError) throw recheckError;
+    if (!rechecked.user || rechecked.user.id !== userId) {
+      throw new Error(t("sessionInvalid"));
+    }
 
     await onComplete?.(finalData);
     await AsyncStorage.removeItem(pendingKey(userId));
@@ -680,7 +644,7 @@ export default function Onboarding({
 
               {accountEmail ? (
                 <Text style={[styles.hint, { marginTop: 12 }]}>
-                  Signed in as {accountEmail}
+                  {t("signedInAs").replace("{email}", accountEmail)}
                 </Text>
               ) : null}
 
@@ -858,30 +822,6 @@ const styles = StyleSheet.create({
   passwordToggle: {
     padding: 4,
     marginLeft: 8,
-  },
-  googleMark: { color: "#4285F4", fontFamily: "DMSans_700Bold", fontSize: 18, width: 18, textAlign: "center" },
-  authButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    backgroundColor: CARD,
-    borderWidth: 1,
-    borderColor: BORDER,
-    borderRadius: 50,
-    paddingVertical: 14,
-    marginBottom: 10,
-  },
-  authButtonText: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: DARK,
-  },
-  orDivider: {
-    textAlign: "center",
-    color: MUTED,
-    fontSize: 12,
-    marginVertical: 12,
   },
   statusMessage: {
     fontSize: 12,
