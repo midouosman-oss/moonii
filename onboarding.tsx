@@ -1,0 +1,132 @@
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import Onboarding from "@/components/Onboarding";
+import AuthLanding from "@/components/AuthLanding";
+import { useCycle } from "@/context/CycleContext";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { translate } from "@/lib/i18n";
+
+export default function OnboardingScreen() {
+  const params = useLocalSearchParams<{ restore?: string }>();
+  const restore = params.restore === "1";
+  const { completeOnboarding, settings, updateSettings, currentUserId, ready } = useCycle();
+  const language = settings.language;
+  const t = (key: string) => translate(language, key);
+  const [restoring, setRestoring] = useState(restore);
+  const [completed, setCompleted] = useState(false);
+
+  // The questionnaire is gated on a real Supabase session, never on a URL
+  // parameter: a query flag is not proof of a session and must not
+  // unlock this screen. When Supabase is not configured the app runs in
+  // local-only mode and the questionnaire is available without an account.
+  // `ready` is false while CycleProvider is still restoring the session,
+  // so no decision is made on a not-yet-loaded identity.
+  const authenticated = !isSupabaseConfigured || currentUserId !== null;
+
+  useEffect(() => {
+    if (!restore || !authenticated) return;
+    let active = true;
+    async function restoreProfile() {
+      try {
+        if (!isSupabaseConfigured || !supabase) throw new Error("Supabase is not configured.");
+        const { data: auth } = await supabase.auth.getUser();
+        if (!auth.user) throw new Error("No signed-in user");
+        const { data, error } = await supabase
+          .from("user_onboarding")
+          .select("responses")
+          .eq("user_id", auth.user.id)
+          .maybeSingle();
+        if (error) throw error;
+        const responses = (data?.responses ?? {}) as Record<string, any>;
+        const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
+        if (saved.lastPeriodStart) {
+          // Re-verify the live session right before writing: the account
+          // may have changed while the remote profile was loading. Never
+          // restore one account's profile into another account's state.
+          const { data: current } = await supabase.auth.getUser();
+          if (!current.user || current.user.id !== auth.user.id) {
+            throw new Error("Moonii: session changed while restoring account profile.");
+          }
+          await completeOnboarding({
+            lastPeriodStart: saved.lastPeriodStart,
+            region: saved.region ?? "",
+            language: saved.language ?? responses.language ?? settings.language,
+            cycleLength: saved.cycleLength ?? 28,
+            periodLength: saved.periodLength ?? 5,
+          });
+          // Re-verify again after the write: a sign-out during
+          // completeOnboarding must not route a signed-out user home.
+          const { data: after } = await supabase.auth.getUser();
+          if (!after.user || after.user.id !== auth.user.id) {
+            throw new Error("Moonii: session changed while restoring account profile.");
+          }
+          if (active) router.replace("/");
+          return;
+        }
+      } catch (error) {
+        console.warn("Moonii: could not restore account profile", error);
+      }
+      if (active) setRestoring(false);
+    }
+    void restoreProfile();
+    return () => { active = false; };
+  }, [restore, authenticated]);
+
+  if (!ready || (restore && restoring && authenticated)) {
+    return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
+  }
+  if (!authenticated) return <AuthLanding />;
+  if (restoring) {
+    return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
+  }
+
+  if (completed) {
+    return (
+      <View style={styles.screen}>
+        <View style={styles.content}>
+          <Text style={styles.title}>{t("completionTitle")}</Text>
+          <Text style={styles.body}>{t("completionBody")}</Text>
+          <TouchableOpacity style={styles.button} onPress={() => router.replace("/")}>
+            <Text style={styles.buttonText}>{t("completionButton")}</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <Onboarding
+      language={settings.language}
+      onLanguageChange={(language) => { void updateSettings({ language }); }}
+      onComplete={async (data) => {
+        // Re-verify the live session immediately before persisting: the
+        // account may have changed between the questionnaire's own
+        // submit and this completion step. Never save one account's
+        // answers under another account.
+        if (isSupabaseConfigured && supabase) {
+          const { data: auth } = await supabase.auth.getUser();
+          if (!auth.user || auth.user.id !== currentUserId) {
+            throw new Error(t("authErrorLoad"));
+          }
+        }
+        await completeOnboarding({
+          lastPeriodStart: data.lastPeriodStart,
+          region: data.region ?? "",
+          language: settings.language,
+        });
+        setCompleted(true);
+      }}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+  screen: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center", padding: 28 },
+  content: { alignItems: "center", textAlign: "center", maxWidth: 320 },
+  title: { color: "#2E1A24", fontSize: 28, fontFamily: "CormorantGaramond_300Light_Italic", marginBottom: 12 },
+  body: { color: "#8F7180", fontSize: 15, lineHeight: 24, marginBottom: 28 },
+  button: { backgroundColor: "#C97B96", borderRadius: 30, paddingVertical: 16, paddingHorizontal: 32 },
+  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+});
