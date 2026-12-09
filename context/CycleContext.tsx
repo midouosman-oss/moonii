@@ -38,16 +38,26 @@ interface CycleContextValue {
   settings: CycleSettings;
   currentPhase: Phase;
   cycleDay: number;
+  currentUserId: string | null;
   updateSettings: (partial: Partial<CycleSettings>) => Promise<void>;
   completeOnboarding: (partial: Partial<CycleSettings>) => Promise<void>;
   saveLog: (dateKey: string, data: DailyLog) => Promise<void>;
   getLog: (dateKey: string) => DailyLog | undefined;
   getAllLogs: () => Record<string, DailyLog>;
   deleteLog: (dateKey: string) => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
-const SETTINGS_KEY = "moonii:settings";
-const LOGS_KEY = "moonii:logs";
+const SETTINGS_KEY_PREFIX = "moonii:settings:";
+const LOGS_KEY_PREFIX = "moonii:logs:";
+
+function settingsKey(userId: string): string {
+  return `${SETTINGS_KEY_PREFIX}${userId}`;
+}
+
+function logsKey(userId: string): string {
+  return `${LOGS_KEY_PREFIX}${userId}`;
+}
 
 const DEFAULT_SETTINGS: CycleSettings = {
   name: "",
@@ -217,15 +227,22 @@ export function CycleProvider({
   const [settings, setSettings] =
     useState<CycleSettings>(DEFAULT_SETTINGS);
   const [logs, setLogs] = useState<Record<string, DailyLog>>({});
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
     async function loadData() {
       try {
+        const userId = currentUserId;
+        if (!userId) {
+          if (mounted) setReady(true);
+          return;
+        }
+
         const [rawSettings, rawLogs] = await Promise.all([
-          AsyncStorage.getItem(SETTINGS_KEY),
-          AsyncStorage.getItem(LOGS_KEY),
+          AsyncStorage.getItem(settingsKey(userId)),
+          AsyncStorage.getItem(logsKey(userId)),
         ]);
 
         if (!mounted) return;
@@ -239,7 +256,7 @@ export function CycleProvider({
 
           if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
             await AsyncStorage.setItem(
-              SETTINGS_KEY,
+              settingsKey(userId),
               JSON.stringify(normalized)
             );
           }
@@ -265,12 +282,12 @@ export function CycleProvider({
 
             if (sessionError) throw sessionError;
 
-            const userId = authData.session?.user?.id;
-            if (userId) {
+            const sessionUserId = authData.session?.user?.id;
+            if (sessionUserId && sessionUserId === userId) {
               const { data: remoteProfile, error: profileError } = await supabase
                 .from("user_onboarding")
                 .select("responses")
-                .eq("user_id", userId)
+                .eq("user_id", sessionUserId)
                 .maybeSingle();
 
               if (profileError) throw profileError;
@@ -289,7 +306,10 @@ export function CycleProvider({
                 const restored = normalizeSettings(remoteSettings);
                 setSettings(restored);
                 setHasOnboarded(!!restored.lastPeriodStart);
-                await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(restored));
+                await AsyncStorage.setItem(
+                  settingsKey(sessionUserId),
+                  JSON.stringify(restored)
+                );
               }
 
               const remoteLogs = responses?.dailyLogs;
@@ -301,7 +321,10 @@ export function CycleProvider({
               ) {
                 const restoredLogs = remoteLogs as Record<string, DailyLog>;
                 setLogs(restoredLogs);
-                await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(restoredLogs));
+                await AsyncStorage.setItem(
+                  logsKey(sessionUserId),
+                  JSON.stringify(restoredLogs)
+                );
               }
             }
           } catch (error) {
@@ -315,15 +338,67 @@ export function CycleProvider({
       }
     }
 
-    loadData();
+    async function handleAuthChange(
+      event: string,
+      session: { user?: { id: string } | null } | null
+    ) {
+      const newUserId = session?.user?.id ?? null;
+
+      // If the user changed, reset all in-memory state before loading new data
+      if (newUserId !== currentUserId) {
+        setSettings(DEFAULT_SETTINGS);
+        setHasOnboarded(false);
+        setLogs({});
+        setCurrentUserId(newUserId);
+      } else if (currentUserId === null && newUserId === null) {
+        // No user before and after - just mark ready
+        if (mounted) setReady(true);
+        return;
+      }
+
+      if (newUserId) {
+        await loadData();
+      } else {
+        if (mounted) setReady(true);
+      }
+    }
+
+    let authSubscription: { unsubscribe: () => void } | null = null;
+
+    (async () => {
+      if (isSupabaseConfigured && supabase) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const initialUserId = sessionData.session?.user?.id ?? null;
+        setCurrentUserId(initialUserId);
+
+        // Listen for auth state changes (sign-in, sign-out, token refresh)
+        const { data: authData } = await supabase.auth.onAuthStateChange(handleAuthChange);
+        authSubscription = authData?.subscription ?? null;
+      }
+
+      await loadData();
+    })();
 
     return () => {
       mounted = false;
+      authSubscription?.unsubscribe();
     };
   }, []);
 
   const updateSettings = useCallback(
     async (partial: Partial<CycleSettings>) => {
+      const userId = currentUserId;
+      if (!userId) {
+        // Local-only mode: no authenticated user, update state only
+        const next = normalizeSettings({
+          ...settings,
+          ...partial,
+        });
+        setSettings(next);
+        setHasOnboarded(!!next.lastPeriodStart);
+        return;
+      }
+
       const next = normalizeSettings({
         ...settings,
         ...partial,
@@ -332,7 +407,7 @@ export function CycleProvider({
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
-      await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+      await AsyncStorage.setItem(settingsKey(userId), JSON.stringify(next));
       try {
         await syncRemoteState({ cycleSettings: next });
       } catch (error) {
@@ -340,11 +415,23 @@ export function CycleProvider({
         throw error;
       }
     },
-    [settings]
+    [settings, currentUserId]
   );
 
   const completeOnboarding = useCallback(
     async (partial: Partial<CycleSettings>) => {
+      const userId = currentUserId;
+      if (!userId) {
+        // Local-only mode: no authenticated user, update state only
+        const next = normalizeSettings({
+          ...settings,
+          ...partial,
+        });
+        setSettings(next);
+        setHasOnboarded(!!next.lastPeriodStart);
+        return;
+      }
+
       const next = normalizeSettings({
         ...settings,
         ...partial,
@@ -353,7 +440,7 @@ export function CycleProvider({
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
-      await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+      await AsyncStorage.setItem(settingsKey(userId), JSON.stringify(next));
       try {
         await syncRemoteState({ cycleSettings: next });
       } catch (error) {
@@ -361,11 +448,14 @@ export function CycleProvider({
         throw error;
       }
     },
-    [settings]
+    [settings, currentUserId]
   );
 
   const saveLog = useCallback(
     async (dateKey: string, data: DailyLog) => {
+      const userId = currentUserId;
+      if (!userId) throw new Error("No authenticated user.");
+
       const next = {
         ...logs,
         [dateKey]: {
@@ -376,12 +466,12 @@ export function CycleProvider({
 
       setLogs(next);
 
-      await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(next));
+      await AsyncStorage.setItem(logsKey(userId), JSON.stringify(next));
       void syncRemoteState({ dailyLogs: next }).catch((error) => {
         console.warn("Moonii: could not sync daily logs to Supabase", error);
       });
     },
-    [logs]
+    [logs, currentUserId]
   );
 
   const getLog = useCallback(
@@ -393,17 +483,37 @@ export function CycleProvider({
 
   const deleteLog = useCallback(
     async (dateKey: string) => {
+      const userId = currentUserId;
+      if (!userId) throw new Error("No authenticated user.");
       if (!dateKey || !(dateKey in logs)) return;
       const next = { ...logs };
       delete next[dateKey];
       setLogs(next);
-      await AsyncStorage.setItem(LOGS_KEY, JSON.stringify(next));
+      await AsyncStorage.setItem(logsKey(userId), JSON.stringify(next));
       void syncRemoteState({ dailyLogs: next }).catch((error) => {
         console.warn("Moonii: could not sync daily logs to Supabase", error);
       });
     },
-    [logs]
+    [logs, currentUserId]
   );
+
+  const signOut = useCallback(async () => {
+    const userId = currentUserId;
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
+    // Clear local storage for the signing-out user
+    if (userId) {
+      await AsyncStorage.removeItem(settingsKey(userId));
+      await AsyncStorage.removeItem(logsKey(userId));
+    }
+    // Reset in-memory state
+    setSettings(DEFAULT_SETTINGS);
+    setHasOnboarded(false);
+    setLogs({});
+    setCurrentUserId(null);
+    setReady(false);
+  }, [currentUserId]);
 
   const cycleDay = useMemo(
     () =>
@@ -430,12 +540,14 @@ export function CycleProvider({
     settings,
     currentPhase,
     cycleDay,
+    currentUserId,
     updateSettings,
     completeOnboarding,
     saveLog,
     getLog,
     getAllLogs,
     deleteLog,
+    signOut,
   };
 
   return (
