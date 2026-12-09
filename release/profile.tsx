@@ -1,0 +1,107 @@
+import React, { useState } from "react";
+import BrandLockup from "@/components/BrandLockup";
+import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Redirect, useRouter } from "expo-router";
+import { Feather } from "@expo/vector-icons";
+import { useCycle } from "@/context/CycleContext";
+import { COUNTRIES, LANGUAGES, translate, isRTL } from "@/lib/i18n";
+import { translateCountry } from "@/data/localizedCountries";
+
+export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { ready, hasOnboarded, settings, updateSettings, signOut } = useCycle();
+  const [picker, setPicker] = useState<"language" | "country" | null>(null);
+
+  if (!ready) return null;
+  if (!hasOnboarded) return <Redirect href="/onboarding" />;
+
+  const options = picker === "language"
+    ? LANGUAGES.map((item) => ({ value: item.code, label: item.label }))
+    : COUNTRIES.map((item) => ({ value: item, label: translateCountry(settings.language, item) }));
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
+      <BrandLockup />
+      <Text style={styles.heading}>{translate(settings.language, "nav_profile")}</Text>
+      <View style={styles.profileCard}>
+        <View style={styles.avatar}><Feather name="user" size={25} color="#C97B96" /></View>
+        <Text style={styles.name}>{settings.name || translate(settings.language, "your_profile")}</Text>
+        <Text style={styles.subtitle}>{translate(settings.language, "profile_subtitle")}</Text>
+      </View>
+      <Text style={styles.section}>{translate(settings.language, "preferences")}</Text>
+      <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
+        <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "profile_language")}</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
+        <Feather name="chevron-right" size={18} color="#b09aa5" />
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.row} onPress={() => setPicker("country")}>
+        <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
+        <Feather name="chevron-right" size={18} color="#b09aa5" />
+      </TouchableOpacity>
+      <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
+      <View style={styles.settingCard}>
+        <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {translate(settings.language, "days_unit")}</Text>
+        <View style={styles.settingDivider} />
+        <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {translate(settings.language, "period_unit")}</Text>
+        <View style={styles.settingDivider} />
+        <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{settings.lastPeriodStart || translate(settings.language, "not_set")}</Text>
+      </View>
+      <TouchableOpacity style={styles.row} onPress={async () => { await signOut(); router.replace("/"); }}>
+        <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
+        <Feather name="chevron-right" size={18} color="#b09aa5" />
+      </TouchableOpacity>
+      <Modal visible={!!picker} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
+        <View style={styles.backdrop}>
+          <View style={[styles.sheet, isRTL(settings.language) ? { direction: "rtl" } : null]}>
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>{picker === "language" ? translate(settings.language, "choose_language") : translate(settings.language, "choose_country")}</Text>
+              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color="#a8788c" /></TouchableOpacity>
+            </View>
+            <ScrollView>
+              {options.map((item) => (
+                <TouchableOpacity key={item.value} style={styles.option} onPress={() => {
+                  if (picker === "language") void updateSettings({ language: item.value });
+                  else void updateSettings({ country: item.value, region: item.value });
+                  setPicker(null);
+                }}>
+                  <Text style={styles.optionText}>{item.label}</Text>
+                  {(picker === "language" ? settings.language === item.value : settings.country === item.value)
+                    ? <Feather name="check" size={17} color="#C97B96" />
+                    : null}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  profileCard: { backgroundColor: "#fff", borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
+  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  name: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 17 },
+  subtitle: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 4 },
+  section: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2, marginBottom: 10, marginLeft: 2 },
+  row: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", padding: 15, borderRadius: 16, marginBottom: 9 },
+  rowIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  rowText: { flex: 1 },
+  rowTitle: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 13 },
+  rowValue: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 4 },
+  settingCard: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 20 },
+  settingDivider: { height: 1, backgroundColor: "#F5E8EE", marginVertical: 12 },
+  backdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.4)", justifyContent: "center", padding: 18 },
+  sheet: { maxHeight: "82%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
+  sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+  sheetTitle: { color: "#1A0E14", fontFamily: "DMSans_700Bold", fontSize: 17 },
+  option: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 8 },
+  optionText: { color: "#5b4550", fontFamily: "DMSans_400Regular", fontSize: 13 },
+});
