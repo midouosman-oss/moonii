@@ -63,6 +63,9 @@ test('Date input formats DD/MM/YYYY with automatic slashes', async ({ page }) =>
   console.log(`DATE TEST: future date → "${futureValue}"`);
   expect(futureValue).toBe(futureDate);
 
+  await page.locator('text=Continue').first().click();
+  await expect(page.locator('text=Enter a valid date in DD/MM/YYYY format. It cannot be in the future.').first()).toBeVisible();
+  await expect(page.locator('text=1/7').first()).toBeVisible();
   console.log('Console errors:', errors.length > 0 ? errors.join('\n') : 'None');
 });
 
@@ -166,9 +169,8 @@ test('Invalid date rejected on Next (31/02/2026)', async ({ page }) => {
   await page.waitForTimeout(500);
 
   // Check we're still on step 1 (date error shown)
-  const dateErrorVisible = await page.locator('text=Enter a valid date').first().isVisible().catch(() => false);
-  const stepCount = await page.locator('text=1/7').first().isVisible().catch(() => false);
-  console.log(`INVALID DATE: error visible = ${dateErrorVisible}, still on step 1 = ${stepCount}`);
+  await expect(page.locator('text=Enter a valid date in DD/MM/YYYY format. It cannot be in the future.').first()).toBeVisible();
+  await expect(page.locator('text=1/7').first()).toBeVisible();
 
   console.log('Console errors:', errors.length > 0 ? errors.join('\n') : 'None');
 });

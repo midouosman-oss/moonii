@@ -13,3 +13,5 @@ moonii-diagnostic.txt
 *.ps1
 EXPO_PUBLIC_SUPABASE_URL=*
 app/app_backup/_layout.tsx.txt
+test-results/
+playwright-report/
