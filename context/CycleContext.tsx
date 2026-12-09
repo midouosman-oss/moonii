@@ -237,6 +237,13 @@ export function CycleProvider({
   const [logs, setLogs] = useState<Record<string, DailyLog>>({});
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
+  // Mirrors of settings/logs kept in sync with state. Mutations read these
+  // (and currentUserIdRef) instead of render-time closures, so a stale
+  // callback captured before an account switch can never write one
+  // account's data under another account's key or base a write on
+  // superseded settings/logs.
+  const settingsRef = useRef<CycleSettings>(DEFAULT_SETTINGS);
+  const logsRef = useRef<Record<string, DailyLog>>({});
 
   useEffect(() => {
     let mounted = true;
@@ -247,14 +254,24 @@ export function CycleProvider({
       request === loadRequest &&
       currentUserIdRef.current === userId;
 
+    // Keep the refs authoritative alongside state for every load path.
+    const applySettings = (next: CycleSettings) => {
+      settingsRef.current = next;
+      setSettings(next);
+      setHasOnboarded(!!next.lastPeriodStart);
+    };
+    const applyLogs = (next: Record<string, DailyLog>) => {
+      logsRef.current = next;
+      setLogs(next);
+    };
+
     async function loadData(userId: string | null) {
       const request = ++loadRequest;
       setReady(false);
 
       if (!userId) {
-        setSettings(DEFAULT_SETTINGS);
-        setHasOnboarded(false);
-        setLogs({});
+        applySettings(DEFAULT_SETTINGS);
+        applyLogs({});
         if (isCurrentLoad(request, userId)) setReady(true);
         return;
       }
@@ -271,8 +288,7 @@ export function CycleProvider({
           const parsed = JSON.parse(rawSettings);
           const normalized = normalizeSettings(parsed);
 
-          setSettings(normalized);
-          setHasOnboarded(!!normalized.lastPeriodStart);
+          applySettings(normalized);
 
           if (JSON.stringify(parsed) !== JSON.stringify(normalized)) {
             await AsyncStorage.setItem(
@@ -282,8 +298,7 @@ export function CycleProvider({
             if (!isCurrentLoad(request, userId)) return;
           }
         } else {
-          setSettings(DEFAULT_SETTINGS);
-          setHasOnboarded(false);
+          applySettings(DEFAULT_SETTINGS);
         }
 
         if (rawLogs) {
@@ -293,12 +308,12 @@ export function CycleProvider({
             typeof parsedLogs === "object" &&
             !Array.isArray(parsedLogs)
           ) {
-            setLogs(parsedLogs);
+            applyLogs(parsedLogs);
           } else {
-            setLogs({});
+            applyLogs({});
           }
         } else {
-          setLogs({});
+          applyLogs({});
         }
 
         // Restore only this authenticated account's remote profile when its
@@ -333,8 +348,7 @@ export function CycleProvider({
 
           if (!rawSettings && remoteSettings?.lastPeriodStart) {
             const restored = normalizeSettings(remoteSettings);
-            setSettings(restored);
-            setHasOnboarded(!!restored.lastPeriodStart);
+            applySettings(restored);
             await AsyncStorage.setItem(
               settingsKey(userId),
               JSON.stringify(restored)
@@ -350,7 +364,7 @@ export function CycleProvider({
             !Array.isArray(remoteLogs)
           ) {
             const restoredLogs = remoteLogs as Record<string, DailyLog>;
-            setLogs(restoredLogs);
+            applyLogs(restoredLogs);
             await AsyncStorage.setItem(
               logsKey(userId),
               JSON.stringify(restoredLogs)
@@ -381,9 +395,8 @@ export function CycleProvider({
       // can no longer write into or render as the newly active account.
       currentUserIdRef.current = newUserId;
       setCurrentUserId(newUserId);
-      setSettings(DEFAULT_SETTINGS);
-      setHasOnboarded(false);
-      setLogs({});
+      applySettings(DEFAULT_SETTINGS);
+      applyLogs({});
       void loadData(newUserId);
     }
 
@@ -428,27 +441,37 @@ export function CycleProvider({
 
   const updateSettings = useCallback(
     async (partial: Partial<CycleSettings>) => {
-      const userId = currentUserId;
-      if (!userId) {
-        // Local-only mode: no authenticated user, update state only
-        const next = normalizeSettings({
-          ...settings,
-          ...partial,
-        });
-        setSettings(next);
-        setHasOnboarded(!!next.lastPeriodStart);
-        return;
+      // Identity and base state come from refs, not render-time closures:
+      // a callback captured before an account switch must never write to
+      // the previous account's key or clobber newer settings.
+      const userId = currentUserIdRef.current;
+      if (!userId && isSupabaseConfigured) {
+        // Supabase is configured, so a null identity means signed out, not
+        // local-only mode: never apply settings to in-memory state while
+        // signed out (a sign-out racing this call must not leave another
+        // account's settings in memory). Local-only state updates are only
+        // for the unconfigured build, where there is no account at all.
+        throw new Error("No authenticated user.");
       }
-
       const next = normalizeSettings({
-        ...settings,
+        ...settingsRef.current,
         ...partial,
       });
 
+      settingsRef.current = next;
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
+      if (!userId) {
+        // Local-only mode: no authenticated user, update state only
+        return;
+      }
+
       await AsyncStorage.setItem(settingsKey(userId), JSON.stringify(next));
+      // Re-check identity after the async boundary: a sign-out (or
+      // account switch) during the write must not sync this account's
+      // settings to the remote record of a session that no longer exists.
+      if (currentUserIdRef.current !== userId) return;
       try {
         await syncRemoteState(userId, { cycleSettings: next });
       } catch (error) {
@@ -456,32 +479,40 @@ export function CycleProvider({
         throw error;
       }
     },
-    [settings, currentUserId]
+    []
   );
 
   const completeOnboarding = useCallback(
     async (partial: Partial<CycleSettings>) => {
-      const userId = currentUserId;
-      if (!userId) {
-        // Local-only mode: no authenticated user, update state only
-        const next = normalizeSettings({
-          ...settings,
-          ...partial,
-        });
-        setSettings(next);
-        setHasOnboarded(!!next.lastPeriodStart);
-        return;
+      const userId = currentUserIdRef.current;
+      if (!userId && isSupabaseConfigured) {
+        // Supabase is configured, so a null identity means signed out, not
+        // local-only mode: never apply restored answers to in-memory state
+        // while signed out. This closes the ?restore=1 race where a
+        // sign-out between the session re-check and this call left the
+        // previous account's restored settings in memory. Local-only
+        // completion is only for the unconfigured build.
+        throw new Error("No authenticated user.");
       }
-
       const next = normalizeSettings({
-        ...settings,
+        ...settingsRef.current,
         ...partial,
       });
 
+      settingsRef.current = next;
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
 
+      if (!userId) {
+        // Local-only mode: no authenticated user, update state only
+        return;
+      }
+
       await AsyncStorage.setItem(settingsKey(userId), JSON.stringify(next));
+      // Re-check identity after the async boundary: a sign-out (or
+      // account switch) during the write must not sync this account's
+      // settings to the remote record of a session that no longer exists.
+      if (currentUserIdRef.current !== userId) return;
       try {
         await syncRemoteState(userId, { cycleSettings: next });
       } catch (error) {
@@ -489,22 +520,24 @@ export function CycleProvider({
         throw error;
       }
     },
-    [settings, currentUserId]
+    []
   );
 
   const saveLog = useCallback(
     async (dateKey: string, data: DailyLog) => {
-      const userId = currentUserId;
+      const userId = currentUserIdRef.current;
       if (!userId) throw new Error("No authenticated user.");
 
+      const currentLogs = logsRef.current;
       const next = {
-        ...logs,
+        ...currentLogs,
         [dateKey]: {
-          ...logs[dateKey],
+          ...currentLogs[dateKey],
           ...data,
         },
       };
 
+      logsRef.current = next;
       setLogs(next);
 
       await AsyncStorage.setItem(logsKey(userId), JSON.stringify(next));
@@ -512,7 +545,7 @@ export function CycleProvider({
         console.warn("Moonii: could not sync daily logs to Supabase", error);
       });
     },
-    [logs, currentUserId]
+    []
   );
 
   const getLog = useCallback(
@@ -524,18 +557,20 @@ export function CycleProvider({
 
   const deleteLog = useCallback(
     async (dateKey: string) => {
-      const userId = currentUserId;
+      const userId = currentUserIdRef.current;
       if (!userId) throw new Error("No authenticated user.");
-      if (!dateKey || !(dateKey in logs)) return;
-      const next = { ...logs };
+      const currentLogs = logsRef.current;
+      if (!dateKey || !(dateKey in currentLogs)) return;
+      const next = { ...currentLogs };
       delete next[dateKey];
+      logsRef.current = next;
       setLogs(next);
       await AsyncStorage.setItem(logsKey(userId), JSON.stringify(next));
       void syncRemoteState(userId, { dailyLogs: next }).catch((error) => {
         console.warn("Moonii: could not sync daily logs to Supabase", error);
       });
     },
-    [logs, currentUserId]
+    []
   );
 
   const signOut = useCallback(async () => {
@@ -545,6 +580,8 @@ export function CycleProvider({
 
     // Keep the account-scoped cache for its next sign-in; clear only memory.
     currentUserIdRef.current = null;
+    settingsRef.current = DEFAULT_SETTINGS;
+    logsRef.current = {};
     setSettings(DEFAULT_SETTINGS);
     setHasOnboarded(false);
     setLogs({});
