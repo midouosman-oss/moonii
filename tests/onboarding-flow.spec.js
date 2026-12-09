@@ -13,7 +13,7 @@ test('Date input formats DD/MM/YYYY with automatic slashes', async ({ page }) =>
     errors.push(`PAGE ERROR: ${err.message}`);
   });
 
-  await page.goto(`${BASE_URL}/onboarding?authenticated=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(`${BASE_URL}/onboarding`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
   const dateInput = page.locator('input[placeholder="DD/MM/YYYY"]').first();
   await dateInput.waitFor({ state: 'visible', timeout: 10000 });
@@ -78,7 +78,7 @@ test('Full onboarding flow: all 7 steps → Finish → completion screen', async
     errors.push(`PAGE ERROR: ${err.message}`);
   });
 
-  await page.goto(`${BASE_URL}/onboarding?authenticated=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(`${BASE_URL}/onboarding`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
   // Step 1: Period - enter date
   const dateInput = page.locator('input[placeholder="DD/MM/YYYY"]').first();
@@ -152,7 +152,7 @@ test('Invalid date rejected on Next (31/02/2026)', async ({ page }) => {
     errors.push(`PAGE ERROR: ${err.message}`);
   });
 
-  await page.goto(`${BASE_URL}/onboarding?authenticated=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(`${BASE_URL}/onboarding`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
   const dateInput = page.locator('input[placeholder="DD/MM/YYYY"]').first();
   await dateInput.waitFor({ state: 'visible', timeout: 10000 });
