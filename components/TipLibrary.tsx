@@ -86,18 +86,31 @@ const PILLAR_KEYS: Record<Tip["pillar"], string> = {
   Mind: "mind",
 };
 
-function TipCard({ tip, language, compact = false }: { tip: Tip; language: string; compact?: boolean }) {
+const PHASE_COLORS: Record<Phase, string> = {
+  menstrual: "#C97B96",
+  follicular: "#D4906A",
+  ovulatory: "#72AA5A",
+  luteal: "#9272C4",
+};
+
+export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; language: string; compact?: boolean; phase: Phase }) {
   const localized = (language === "ru" ? RU_TIPS[tip.id] : undefined) ?? getLocalizedTip(language, tip.id);
   const pillar = translate(language, PILLAR_KEYS[tip.pillar]);
-  const energy = translate(language, `energy_${tip.energy.toLowerCase()}`);
-  const color = "#2E1A24";
+  // Tip energy values include ranges ("Low - Medium") and "All", none of which
+  // are i18n keys. Normalise to the first level so the label never renders a
+  // raw key; "All" means no energy qualifier, so the label is omitted.
+  const energyLevel = tip.energy.toLowerCase().split(/[^a-z]+/)[0];
+  const energy = ["low", "medium", "high"].includes(energyLevel)
+    ? translate(language, `energy_${energyLevel}`)
+    : "";
+  const color = PHASE_COLORS[phase];
   const rtl = isRTL(language);
 
   return (
     <View style={[styles.card, compact && styles.compactCard]}>
       <View style={[styles.topRow, rtl && styles.rtlRow]}>
         <Text style={[styles.pillar, { color }, rtl && styles.rtlText]}>{pillar.toUpperCase()}</Text>
-        <Text style={[styles.energy, rtl && styles.rtlText]}>{energy.toUpperCase()}</Text>
+        {energy ? <Text style={[styles.energy, rtl && styles.rtlText]}>{energy.toUpperCase()}</Text> : null}
       </View>
       <Text style={[styles.nudge, rtl && styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text>
       {!compact ? <>
@@ -115,18 +128,19 @@ function TipCard({ tip, language, compact = false }: { tip: Tip; language: strin
   );
 }
 
-export default function TipLibrary({ phase, region, language = "en", compact = false }: { phase: Phase; region?: string; language?: string; compact?: boolean }) {
-  const tips = getTipsForPhase(phase, region);
+export default function TipLibrary({ phase, region, language = "en", compact = false, pillar }: { phase: Phase; region?: string; language?: string; compact?: boolean; pillar?: Tip["pillar"] }) {
+  const allTips = getTipsForPhase(phase, region);
+  const tips = pillar ? allTips.filter((tip) => tip.pillar === pillar) : allTips;
   const visibleTips = compact
     ? tips.filter((tip, index, all) => all.findIndex((item) => item.pillar === tip.pillar) === index)
     : tips;
   const rtl = isRTL(language);
   return (
     <View style={styles.section}>
-      <Text style={[styles.eyebrow, rtl && styles.rtlText]}>{translate(language, "daily_care")}</Text>
-      <Text style={[styles.heading, rtl && styles.rtlText]}>{compact ? translate(language, "today_plan") : translate(language, "care_heading", { phase: translate(language, phase) })}</Text>
-      <Text style={[styles.subheading, rtl && styles.rtlText]}>{translate(language, "care_subheading")}</Text>
-      {visibleTips.map((tip) => <TipCard key={tip.id} tip={tip} language={language} compact={compact} />)}
+      {pillar ? null : <Text style={[styles.eyebrow, rtl && styles.rtlText]}>{translate(language, "daily_care")}</Text>}
+      <Text style={[styles.heading, rtl && styles.rtlText]}>{pillar ? translate(language, PILLAR_KEYS[pillar]) : compact ? translate(language, "today_plan") : translate(language, "care_heading", { phase: translate(language, phase) })}</Text>
+      {pillar ? null : <Text style={[styles.subheading, rtl && styles.rtlText]}>{translate(language, "care_subheading")}</Text>}
+      {visibleTips.map((tip) => <TipCard key={tip.id} tip={tip} language={language} compact={compact} phase={phase} />)}
       <Text style={[styles.disclaimer, rtl && styles.rtlText]}>{translate(language, "disclaimer")}</Text>
     </View>
   );
