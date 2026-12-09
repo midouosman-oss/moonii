@@ -180,4 +180,176 @@ for (const locale of locales) {
   console.log(`${locale}: tips ${uniqueTipIds.length - missing.length}/${uniqueTipIds.length}; onboarding ${onboardingEnglish.length - missingOnboarding.length}/${onboardingEnglish.length}; missing tips ${missing.length}`);
 }
 
+const failures = [];
+const fail = (msg) => { failures.push(msg); console.log("FAIL: " + msg); };
+const LATIN_ALLOW = new Set(["Moonii", "moonii", "Google", "Apple", "Email", "email", "PCOS", "Gym", "Yoga", "Pilates", "OK", "DD", "MM", "YYYY", "Supabase", "PMS"]);
+const REPORT_KEYS = [...Array(12)].map((_, i) => "month_" + i).concat(["weekday_mon", "weekday_tue", "weekday_wed", "weekday_thu", "weekday_fri", "weekday_sat", "weekday_sun", "logged_days", "no_mood_data", "phase_colours", "mood_map"]);
+const APP_NEW_KEYS = ["delete_log_title", "delete_log_message", "cancel", "delete", "articles_coming_soon"];
+
+function extractObject(text, openIdx) {
+  let depth = 0, inStr = false, esc = false, i = openIdx;
+  for (; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') { inStr = true; continue; }
+    if (c === "{") depth++;
+    else if (c === "}") { depth--; if (depth === 0) return text.slice(openIdx, i + 1); }
+  }
+  return null;
+}
+function parseFlatKeys(objText) {
+  const keys = new Set();
+  let i = 1;
+  const n = objText.length;
+  while (i < n) {
+    while (i < n && /[\s,}]/.test(objText[i])) i++;
+    if (i >= n || objText[i] === "}") break;
+    let key;
+    if (objText[i] === '"') { const end = objText.indexOf('"', i + 1); key = objText.slice(i + 1, end); i = end + 1; }
+    else { const m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(objText.slice(i)); if (!m) { i++; continue; } key = m[0]; i += m[0].length; }
+    while (i < n && /\s/.test(objText[i])) i++;
+    if (objText[i] !== ":") continue;
+    i++;
+    while (i < n && /\s/.test(objText[i])) i++;
+    if (objText[i] === '"') {
+      let j = i + 1;
+      while (j < n) { if (objText[j] === "\\") { j += 2; continue; } if (objText[j] === '"') break; j++; }
+      keys.add(key); i = j + 1;
+    } else if (objText[i] === "{") {
+      const sub = extractObject(objText, i);
+      keys.add(key); i += sub.length;
+    } else {
+      const m = /^[^,}]*/.exec(objText.slice(i));
+      keys.add(key); i += (m ? m[0] : "").length;
+    }
+  }
+  return keys;
+}
+function tableLocaleKeys(srcText, tableName, locale) {
+  const re = new RegExp("const " + tableName + "[^=]*=\\s*\\{");
+  const m = re.exec(srcText);
+  if (!m) return null;
+  const objText = extractObject(srcText, srcText.indexOf("{", m.index));
+  if (!objText) return null;
+  if (tableName === "en") return parseFlatKeys(objText);
+  const lm = new RegExp("^  " + locale + ": \\{", "m").exec(objText);
+  if (!lm) return new Set();
+  const block = extractObject(objText, objText.indexOf("{", lm.index));
+  return block ? parseFlatKeys(block) : new Set();
+}
+
+console.log("--- lib/i18n.ts screen-key coverage (translate() lookup) ---");
+const i18nSrc = read("../lib/i18n.ts");
+const baseEnKeys = tableLocaleKeys(i18nSrc, "en", "en");
+for (const locale of locales) {
+  if (locale === "en") continue;
+  const dictKeys = tableLocaleKeys(i18nSrc, "dictionaries", locale) || new Set();
+  const sharedKeys = tableLocaleKeys(i18nSrc, "sharedLabels", locale) || new Set();
+  const extKeys = tableLocaleKeys(i18nSrc, "extendedTranslations", locale) || new Set();
+  const navKeys = tableLocaleKeys(i18nSrc, "navigationLabels", locale) || new Set();
+  const scrKeys = tableLocaleKeys(i18nSrc, "screenLabels", locale) || new Set();
+  const appKeys = tableLocaleKeys(i18nSrc, "appLabels", locale) || new Set();
+  const have = new Set([...dictKeys, ...sharedKeys, ...extKeys, ...navKeys, ...scrKeys, ...appKeys]);
+  const missingLive = [...baseEnKeys].filter((k) => !have.has(k));
+  const missingReport = REPORT_KEYS.filter((k) => !extKeys.has(k));
+  const missingAppNew = APP_NEW_KEYS.filter((k) => !appKeys.has(k));
+  const enNav = tableLocaleKeys(i18nSrc, "navigationLabels", "en") || new Set();
+  const enScr = tableLocaleKeys(i18nSrc, "screenLabels", "en") || new Set();
+  const enApp = tableLocaleKeys(i18nSrc, "appLabels", "en") || new Set();
+  const missingNav = [...enNav].filter((k) => !navKeys.has(k));
+  const missingScr = [...enScr].filter((k) => !scrKeys.has(k));
+  const missingApp = [...enApp].filter((k) => !appKeys.has(k));
+  const problems = [];
+  if (missingLive.length) problems.push("base keys missing: " + missingLive.join(", "));
+  if (missingReport.length) problems.push("Report keys missing: " + missingReport.join(", "));
+  if (missingAppNew.length) problems.push("new app keys missing: " + missingAppNew.join(", "));
+  if (missingNav.length) problems.push("nav keys missing: " + missingNav.join(", "));
+  if (missingScr.length) problems.push("screen keys missing: " + missingScr.join(", "));
+  if (missingApp.length) problems.push("app keys missing: " + missingApp.join(", "));
+  if (problems.length) fail(locale + " lib/i18n.ts — " + problems.join(" | "));
+  else console.log(locale + ": lib/i18n.ts OK");
+}
+
+console.log("--- localized countries (26 countries x 17 locales) ---");
+const countriesSrc = read("../data/localizedCountries.ts");
+const countriesMatch = i18nSrc.match(/export const COUNTRIES = \[([\s\S]*?)\];/);
+const countryNames = [...countriesMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+for (const locale of locales) {
+  if (locale === "en") continue;
+  const block = localeBlock(countriesSrc, locale, countriesSrc.indexOf("COUNTRY_NAMES"));
+  const missing = countryNames.filter((c) => !block.includes("'" + c + "':"));
+  if (missing.length) fail(locale + " countries missing: " + missing.join(", "));
+  else console.log(locale + ": countries OK (" + countryNames.length + "/" + countryNames.length + ")");
+}
+
+console.log("--- tip field completeness (topic/nudge/explanation non-empty) ---");
+const tipSources = [localized, mandeepLocalized, mandeepLocalizedExtra, mandeepLocalizedBatch3, mandeepLocalizedBatch4, mandeepLocalizedBatch5, mandeepLocalizedBatch6, mandeepLocalizedBatch7, mandeepLocalizedBatch8, mandeepLocalizedBatch9, mandeepLocalizedBatch10, mandeepLocalizedBatch11, mandeepLocalizedBatch12, mandeepLocalizedBatch13, mandeepLocalizedBatch14, mandeepLocalizedBatch15, mandeepLocalizedBatch16, mandeepLocalizedBatch17, mandeepLocalizedBatch18, mandeepLocalizedBatch19, mandeepLocalizedBatch20, mandeepLocalizedBatch21, mandeepLocalizedBatch22, mandeepLocalizedBatch23, mandeepLocalizedBatch24, mandeepLocalizedBatch25, mandeepLocalizedBatch26, mandeepLocalizedBatch27, mandeepLocalizedBatch28, mandeepLocalizedBatch29, mandeepLocalizedBatch30, mandeepLocalizedBatch31, mandeepLocalizedBatch32, mandeepLocalizedBatch33, mandeepLocalizedBatch34, mandeepLocalizedBatch35, mandeepLocalizedBatch36, mandeepLocalizedBatch37, mandeepLocalizedBatch38, mandeepLocalizedBatch39, mandeepLocalizedBatch40, mandeepLocalizedBatch41, mandeepLocalizedBatch42];
+for (const locale of locales) {
+  if (locale === "en") continue;
+  const incomplete = [];
+  for (const srcText of tipSources) {
+    const block = localeBlock(srcText, locale, 0);
+    if (!block) continue;
+    const entryRe = /"([A-Z]{2}-[A-Z]-\d{3})"\s*:\s*\{([^}]*)\}/g;
+    let em;
+    while ((em = entryRe.exec(block))) {
+      const body = em[2];
+      const bad = [];
+      for (const field of ["topic", "nudge", "explanation"]) {
+        const fm = body.match(new RegExp(field + ':\\s*"((?:[^"\\\\]|\\\\.)*)"'));
+        if (!fm || !fm[1].trim()) bad.push(field);
+      }
+      if (bad.length) incomplete.push(em[1] + ":" + bad.join(","));
+    }
+  }
+  if (incomplete.length) fail(locale + " tips with empty fields: " + incomplete.join("; "));
+  else console.log(locale + ": tip fields OK");
+}
+
+console.log("--- onboarding EXTRA keys (language/google/apple) ---");
+const extraStart = onboarding.indexOf("const EXTRA");
+for (const locale of locales) {
+  const block = localeBlock(onboarding, locale, extraStart);
+  const missing = ["language", "google", "apple"].filter((k) => !new RegExp("\\b" + k + "\\s*:").test(block));
+  if (missing.length) fail(locale + " onboarding EXTRA missing: " + missing.join(", "));
+  else console.log(locale + ": onboarding EXTRA OK");
+}
+
+console.log("--- stray Latin fragments in non-Latin locales (lib/i18n.ts, lib/onboardingI18n.ts) ---");
+const nonLatin = ["ar", "hi", "bn", "th", "zh", "ja", "ko", "ru", "uk"];
+for (const [fileName, fileSrc] of [["lib/i18n.ts", i18nSrc], ["lib/onboardingI18n.ts", onboarding]]) {
+  const perLocaleWords = {};
+  let currentLocale = null;
+  for (const line of fileSrc.split("\n")) {
+    const lm = line.match(/^  ([a-z]{2}): \{/);
+    if (lm) currentLocale = lm[1];
+    if (/^};/.test(line) || /^const /.test(line) || /^export /.test(line)) currentLocale = null;
+    if (!currentLocale || !nonLatin.includes(currentLocale)) continue;
+    // Scan only value strings: a "..." string followed by `:` is a key.
+    const strRe = /"([^"]*)"/g;
+    let sm;
+    while ((sm = strRe.exec(line))) {
+      const after = line.slice(sm.index + sm[0].length).trimStart();
+      if (after.startsWith(":")) continue;
+      const noPlaceholders = sm[1].replace(/\{[^}]+\}/g, "");
+      const words = noPlaceholders.match(/[A-Za-z][A-Za-z]+/g) || [];
+      for (const w of words) {
+        if (LATIN_ALLOW.has(w)) continue;
+        (perLocaleWords[currentLocale] = perLocaleWords[currentLocale] || new Set()).add(w);
+      }
+    }
+  }
+  for (const locale of nonLatin) {
+    const bad = perLocaleWords[locale] ? [...perLocaleWords[locale]] : [];
+    if (bad.length) fail(fileName + " " + locale + " stray Latin words: " + bad.join(", "));
+  }
+}
+console.log("Latin-fragment scan done (placeholders and brand/acronym allowlist excluded).");
+
 console.log("This audit reports coverage; missing translations remain visible and are not silently counted as complete.");
+if (failures.length) {
+  console.log(`LOCALIZATION AUDIT: ${failures.length} FAILURE(S)`);
+  process.exitCode = 1;
+} else {
+  console.log("LOCALIZATION AUDIT: PASS");
+}
