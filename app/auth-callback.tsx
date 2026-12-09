@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { router, useLocalSearchParams } from "expo-router";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { useCycle } from "@/context/CycleContext";
-import { translate } from "@/lib/i18n";
+import { translate, isRTL } from "@/lib/i18n";
 
 export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<{
@@ -14,6 +14,7 @@ export default function AuthCallbackScreen() {
   const { settings } = useCycle();
   const language = settings.language;
   const t = (key: string) => translate(language, key);
+  const rtl = isRTL(language);
   const [message, setMessage] = useState(t("callbackLoading"));
   const [failed, setFailed] = useState(false);
 
@@ -52,9 +53,15 @@ export default function AuthCallbackScreen() {
             .eq("user_id", data.session.user.id)
             .maybeSingle();
           if (profileError) throw profileError;
+          // Re-verify the session before routing: route only the account
+          // this code exchange actually signed in.
+          const { data: current } = await supabase.auth.getUser();
+          if (!current.user || current.user.id !== data.session.user.id) {
+            throw new Error("Google sign-in did not create a session.");
+          }
           const responses = (profile?.responses ?? {}) as Record<string, any>;
           const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
-          router.replace(saved.lastPeriodStart ? "/" : "/welcome?authenticated=1");
+          router.replace(saved.lastPeriodStart ? "/" : "/welcome");
         }
       } catch (caught: any) {
         if (active) {
@@ -71,12 +78,12 @@ export default function AuthCallbackScreen() {
   }, [code, error, errorDescription]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, rtl && { direction: "rtl" }]}>
       <ActivityIndicator color="#C97B96" size="large" />
-      <Text style={styles.message}>{message}</Text>
+      <Text style={[styles.message, rtl && { writingDirection: "rtl" }]}>{message}</Text>
       {failed ? (
         <TouchableOpacity style={styles.button} onPress={() => router.replace("/onboarding")}>
-          <Text style={styles.buttonText}>{t("callbackReturnButton")}</Text>
+          <Text style={[styles.buttonText, rtl && { writingDirection: "rtl" }]}>{t("callbackReturnButton")}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
