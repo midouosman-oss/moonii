@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { useCycle } from "@/context/CycleContext";
 import { COUNTRIES, LANGUAGES, translate, isRTL } from "@/lib/i18n";
@@ -10,7 +10,8 @@ import { translateCountry } from "@/data/localizedCountries";
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { ready, hasOnboarded, settings, updateSettings } = useCycle();
+  const router = useRouter();
+  const { ready, hasOnboarded, settings, updateSettings, signOut } = useCycle();
   const [picker, setPicker] = useState<"language" | "country" | null>(null);
 
   if (!ready) return null;
@@ -48,6 +49,11 @@ export default function ProfileScreen() {
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{settings.lastPeriodStart || translate(settings.language, "not_set")}</Text>
       </View>
+      <TouchableOpacity style={styles.row} onPress={async () => { await signOut(); router.replace("/"); }}>
+        <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
+        <Feather name="chevron-right" size={18} color="#b09aa5" />
+      </TouchableOpacity>
       <Modal visible={!!picker} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
         <View style={styles.backdrop}>
           <View style={[styles.sheet, isRTL(settings.language) ? { direction: "rtl" } : null]}>

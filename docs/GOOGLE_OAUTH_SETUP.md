@@ -25,7 +25,7 @@ Use the actual Supabase project ref in the Google redirect URI. The Supabase pro
 ## End-to-end test checklist
 
 - [ ] Open the production or preview build with Supabase environment variables configured.
-- [ ] Complete the onboarding questions and choose **Continue with Google**.
+- [ ] Sign in with Google first (auth-first flow), then complete the onboarding questions.
 - [ ] Confirm Google consent returns to `/auth-callback` without a redirect URI error.
 - [ ] Confirm the app returns to Moonii with a valid Supabase session.
 - [ ] Confirm one user appears in Supabase Auth and their onboarding JSON is saved to `public.user_onboarding`.

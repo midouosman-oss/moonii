@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { useCycle } from "@/context/CycleContext";
+import { translate, isRTL } from "@/lib/i18n";
 
 export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<{
@@ -9,7 +11,11 @@ export default function AuthCallbackScreen() {
     error?: string | string[];
     error_description?: string | string[];
   }>();
-  const [message, setMessage] = useState("Completing secure Google sign-in…");
+  const { settings } = useCycle();
+  const language = settings.language;
+  const t = (key: string) => translate(language, key);
+  const rtl = isRTL(language);
+  const [message, setMessage] = useState(t("callbackLoading"));
   const [failed, setFailed] = useState(false);
 
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
@@ -24,13 +30,13 @@ export default function AuthCallbackScreen() {
     async function completeSignIn() {
       try {
         if (!isSupabaseConfigured || !supabase) {
-          throw new Error("Supabase is not configured.");
+          throw new Error(t("authNotConfigured"));
         }
         if (error) {
           throw new Error(errorDescription || error);
         }
         if (!code) {
-          throw new Error("Google did not return an authentication code. Please try again.");
+          throw new Error(t("callbackErrorNoCode"));
         }
 
         const { data, error: exchangeError } =
@@ -40,21 +46,27 @@ export default function AuthCallbackScreen() {
         if (!data.session) throw new Error("Google sign-in did not create a session.");
 
         if (active) {
-          setMessage("Signed in. Checking your Moonii profile…");
+          setMessage(t("callbackChecking"));
           const { data: profile, error: profileError } = await supabase
             .from("user_onboarding")
             .select("responses")
             .eq("user_id", data.session.user.id)
             .maybeSingle();
           if (profileError) throw profileError;
+          // Re-verify the session before routing: route only the account
+          // this code exchange actually signed in.
+          const { data: current } = await supabase.auth.getUser();
+          if (!current.user || current.user.id !== data.session.user.id) {
+            throw new Error("Google sign-in did not create a session.");
+          }
           const responses = (profile?.responses ?? {}) as Record<string, any>;
           const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
-          router.replace(saved.lastPeriodStart ? "/" : "/welcome?authenticated=1");
+          router.replace(saved.lastPeriodStart ? "/" : "/welcome");
         }
       } catch (caught: any) {
         if (active) {
           setFailed(true);
-          setMessage(caught?.message || "Google sign-in failed. Please try again.");
+          setMessage(caught?.message || t("callbackErrorFailed"));
         }
       }
     }
@@ -66,12 +78,12 @@ export default function AuthCallbackScreen() {
   }, [code, error, errorDescription]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, rtl && { direction: "rtl" }]}>
       <ActivityIndicator color="#C97B96" size="large" />
-      <Text style={styles.message}>{message}</Text>
+      <Text style={[styles.message, rtl && { writingDirection: "rtl" }]}>{message}</Text>
       {failed ? (
         <TouchableOpacity style={styles.button} onPress={() => router.replace("/onboarding")}>
-          <Text style={styles.buttonText}>Return to Moonii</Text>
+          <Text style={[styles.buttonText, rtl && { writingDirection: "rtl" }]}>{t("callbackReturnButton")}</Text>
         </TouchableOpacity>
       ) : null}
     </View>

@@ -4,8 +4,18 @@ import { ScrollView, Text, View, StyleSheet, TouchableOpacity, Alert } from "rea
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useCycle, type Phase, type DailyLog } from "@/context/CycleContext";
-import { translate, translateOption } from "@/lib/i18n";
-import { LogModal } from "@/app/index";
+import { translate, translateOption, isRTL } from "@/lib/i18n";
+import { LogModal, ENERGY_LEVELS } from "@/app/index";
+
+function formatLogDate(date: string, language?: string): string {
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  try {
+    return parsed.toLocaleDateString(language || undefined, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+  } catch {
+    return date;
+  }
+}
 
 export default function LogScreen() {
   const insets = useSafeAreaInsets();
@@ -17,28 +27,29 @@ export default function LogScreen() {
   const handleSave = (data: DailyLog) => { void saveLog(today, data); };
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
+  const rtl = isRTL(settings.language);
   const logs = Object.entries(getAllLogs()).sort(([a], [b]) => b.localeCompare(a));
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, rtl && { direction: "rtl" }]}>
       <BrandLockup />
-      <Text style={styles.heading}>{translate(settings.language, "daily_log")}</Text>
-      <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={styles.addButtonText}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
+      <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "daily_log")}</Text>
+      <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
       {logs.length === 0 ? (
-        <View style={styles.card}><Text style={styles.body}>{translate(settings.language, 'log_empty')}</Text></View>
+        <View style={styles.card}><Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'log_empty')}</Text></View>
       ) : logs.map(([date, entry]) => (
         <View key={date} style={styles.card}>
-          <Text style={styles.date}>{date}</Text>
-          {entry.moods?.length ? <Text style={styles.body}>{translate(settings.language, 'feeling')}: {entry.moods.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.energy ? <Text style={styles.body}>{translate(settings.language, 'energy')}: {entry.energy}/5</Text> : null}
-          {entry.sleep ? <Text style={styles.body}>{translate(settings.language, 'sleep')}: {translateOption(settings.language, entry.sleep)}</Text> : null}
-          {entry.movement?.length ? <Text style={styles.body}>{translate(settings.language, 'movement')}: {entry.movement.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.nourishment?.length ? <Text style={styles.body}>{translate(settings.language, 'nourishment')}: {entry.nourishment.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.symptoms?.length ? <Text style={styles.body}>{translate(settings.language, 'symptoms')}: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
-          {entry.notes ? <Text style={styles.body}>{translate(settings.language, 'notes')}: {entry.notes}</Text> : null}
-          <TouchableOpacity style={styles.deleteButton} onPress={() => Alert.alert(translate(settings.language, 'delete_log_title') || 'Delete entry', translate(settings.language, 'delete_log_message') || 'Delete this entry?', [
-            { text: translate(settings.language, 'cancel') || 'Cancel', style: 'cancel' },
-            { text: translate(settings.language, 'delete') || 'Delete', style: 'destructive', onPress: () => void deleteLog(date) },
-          ])}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete') || 'Delete'}</Text></TouchableOpacity>
+          <Text style={[styles.date, rtl && styles.rtlText]}>{formatLogDate(date, settings.language)}</Text>
+          {entry.moods?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'feeling')}: {entry.moods.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.energy ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'energy')}: {translateOption(settings.language, ENERGY_LEVELS[entry.energy - 1] ?? "")}</Text> : null}
+          {entry.sleep ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'sleep')}: {translateOption(settings.language, entry.sleep)}</Text> : null}
+          {entry.movement?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'movement')}: {entry.movement.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.nourishment?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'nourishment')}: {entry.nourishment.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.symptoms?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'symptoms')}: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.notes ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'notes')}: {entry.notes}</Text> : null}
+          <TouchableOpacity style={styles.deleteButton} onPress={() => Alert.alert(translate(settings.language, 'delete_log_title'), translate(settings.language, 'delete_log_message'), [
+            { text: translate(settings.language, 'cancel'), style: 'cancel' },
+            { text: translate(settings.language, 'delete'), style: 'destructive', onPress: () => void deleteLog(date) },
+          ])}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
         </View>
       ))}
       <LogModal visible={modalVisible} phaseColor={phaseColors[currentPhase]} phase={currentPhase} language={settings.language} onClose={() => setModalVisible(false)} onSave={handleSave} initialLog={getLog(today)} />
@@ -47,6 +58,7 @@ export default function LogScreen() {
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  rtlText: { textAlign: "right", writingDirection: "rtl" },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },

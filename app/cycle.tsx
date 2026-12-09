@@ -10,7 +10,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useCycle, type Phase } from "@/context/CycleContext";
-import { translate } from "@/lib/i18n";
+import { translate, isRTL } from "@/lib/i18n";
 
 const COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
@@ -62,6 +62,7 @@ export default function CycleScreen() {
 
   const cycleLength = settings.cycleLength;
   const periodLength = settings.periodLength;
+  const rtl = isRTL(settings.language);
   const activeDay = selectedDay ?? cycleDay;
   const activePhase = phaseForDay(activeDay, cycleLength, periodLength);
   const activeColor = COLORS[activePhase];
@@ -92,11 +93,12 @@ export default function CycleScreen() {
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: 36 },
+        rtl && { direction: "rtl" },
       ]}
       showsVerticalScrollIndicator={false}
     >
       <BrandLockup />
-      <Text style={styles.heading}>{translate(settings.language, "your_cycle")}</Text>
+      <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "your_cycle")}</Text>
 
       <View style={styles.wheelCard}>
         <View style={styles.wheel}>
@@ -119,8 +121,8 @@ export default function CycleScreen() {
             style={[
               styles.wheelMarker,
               {
-                left: 122 + 106 * Math.cos(((cycleDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
-                top: 122 + 106 * Math.sin(((cycleDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+                left: 122 + 106 * Math.cos(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+                top: 122 + 106 * Math.sin(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
               },
             ]}
           />
@@ -132,13 +134,13 @@ export default function CycleScreen() {
             </Text>
           </View>
         </View>
-        <Text style={styles.wheelDate}>{selectedDateLabel || translate(settings.language, "cycle_meta", { cycleLength, periodLength })}</Text>
-        <Text style={styles.wheelHint}>
+        <Text style={[styles.wheelDate, rtl && styles.rtlText]}>{selectedDateLabel || translate(settings.language, "cycle_meta", { cycleLength, periodLength })}</Text>
+        <Text style={[styles.wheelHint, rtl && styles.rtlText]}>
           {translate(settings.language, "cycle_day_description", { day: activeDay })}
         </Text>
       </View>
 
-      <Text style={styles.sectionLabel}>{translate(settings.language, "current_phase")}</Text>
+      <Text style={[styles.sectionLabel, rtl && styles.rtlText]}>{translate(settings.language, "current_phase")}</Text>
       <View style={styles.phaseTabs}>
         {PHASES.map((phase) => {
           const isActive = activePhase === phase;
@@ -165,10 +167,10 @@ export default function CycleScreen() {
 
       <View style={styles.daysCard}>
         <View style={styles.daysHeader}>
-          <Text style={styles.cardLabel}>{translate(settings.language, "cycle_history")}</Text>
-          <Text style={styles.daysCount}>{cycleLength} {translate(settings.language, "days_unit")}</Text>
+          <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
+          <Text style={[styles.daysCount, rtl && styles.rtlText]}>{cycleLength} {translate(settings.language, "days_unit")}</Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daysRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.daysRow, rtl && { direction: "rtl" }]}>
           {dayNumbers.map((day) => {
             const dayPhase = phaseForDay(day, cycleLength, periodLength);
             const isSelected = day === activeDay;
@@ -195,15 +197,15 @@ export default function CycleScreen() {
       </View>
 
       <View style={styles.infoCard}>
-        <Text style={styles.cardLabel}>{translate(settings.language, "next_period_estimate")}</Text>
-        <Text style={styles.cardTitle}>{nextPeriodLabel}</Text>
-        <Text style={styles.body}>{translate(settings.language, "next_period_description")}</Text>
+        <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "next_period_estimate")}</Text>
+        <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{nextPeriodLabel}</Text>
+        <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "next_period_description")}</Text>
       </View>
 
       <View style={styles.infoCard}>
-        <Text style={styles.cardLabel}>{translate(settings.language, "reports")}</Text>
-        <Text style={styles.cardTitle}>{translate(settings.language, "cycle_history")}</Text>
-        <Text style={styles.body}>{translate(settings.language, "report_summary", { days: reportDays, notes: reportNotes })}</Text>
+        <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
+        <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
+        <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "report_summary", { days: reportDays, notes: reportNotes })}</Text>
       </View>
     </ScrollView>
   );
@@ -211,6 +213,7 @@ export default function CycleScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  rtlText: { textAlign: "right", writingDirection: "rtl" },
   content: { paddingHorizontal: 22 },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },

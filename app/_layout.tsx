@@ -13,7 +13,7 @@ import {
   DMSans_700Bold,
 } from "@expo-google-fonts/dm-sans";
 import { CycleProvider, useCycle } from "@/context/CycleContext";
-import { translate } from "@/lib/i18n";
+import { translate, isRTL } from "@/lib/i18n";
 
 function AppTabs() {
   const { settings, hasOnboarded } = useCycle();
@@ -36,6 +36,7 @@ function AppTabs() {
           borderTopColor: "#f0e2e8",
           borderTopWidth: 1,
           elevation: 12,
+          ...(isRTL(settings.language) ? { direction: "rtl" } : null),
         },
         tabBarLabelStyle: {
           fontFamily: "DMSans_500Medium",
@@ -46,8 +47,8 @@ function AppTabs() {
           const icons: Record<string, keyof typeof Feather.glyphMap> = {
             index: "home",
             cycle: "calendar",
+            pillars: "layers",
             community: "users",
-            tips: "layers",
             log: "edit-3",
             profile: "user",
           };
@@ -57,8 +58,9 @@ function AppTabs() {
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarLabel: translate(settings.language, "nav_home") }} />
       <Tabs.Screen name="cycle" options={{ title: "Cycle", tabBarLabel: translate(settings.language, "nav_cycle") }} />
-      <Tabs.Screen name="tips" options={{ title: "Pillars", tabBarLabel: translate(settings.language, "nav_tips") }} />
+      <Tabs.Screen name="pillars" options={{ title: "Pillars", tabBarLabel: translate(settings.language, "nav_tips") }} />
       <Tabs.Screen name="community" options={{ href: null }} />
+      <Tabs.Screen name="tips" options={{ href: null }} />
       <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
       <Tabs.Screen name="app_backup" options={{ href: null }} />
