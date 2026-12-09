@@ -1,4 +1,0 @@
-git clone -b release/moonii-dec2026-hardening moonii-6368964.bundle moonii-push
-cd moonii-push
-git remote set-url origin https://github.com/midouosman-oss/moonii.git
-git push origin release/moonii-dec2026-hardening
