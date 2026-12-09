@@ -2,9 +2,9 @@ name: Moonii checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/moonii-dec2026-hardening]
   pull_request:
-    branches: [main]
+    branches: [main, release/moonii-dec2026-hardening]
 
 jobs:
   verify:
@@ -25,5 +25,15 @@ jobs:
         run: npm run typecheck
       - name: Expo diagnostics
         run: npx expo-doctor
+      - name: Date validation unit tests
+        run: node --test tests/date-validation.test.mjs
+      - name: Install Playwright browser
+        # @playwright/test is a devDependency (installed by `npm ci` above);
+        # only the browser binary + OS deps are missing on a fresh runner.
+        # No Supabase credentials are set here: the specs run in local-only
+        # mode against the Expo dev server started by playwright.config.js.
+        run: npx playwright install --with-deps chromium
+      - name: Playwright tests
+        run: npx playwright test
       - name: Web production export
         run: npx expo export -p web
