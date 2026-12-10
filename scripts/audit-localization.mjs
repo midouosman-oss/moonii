@@ -240,6 +240,7 @@ function tableLocaleKeys(srcText, tableName, locale) {
 
 console.log("--- lib/i18n.ts screen-key coverage (translate() lookup) ---");
 const i18nSrc = read("../lib/i18n.ts");
+const appLabelsSrc = read("../lib/i18nAppLabels.ts");
 const baseEnKeys = tableLocaleKeys(i18nSrc, "en", "en");
 for (const locale of locales) {
   if (locale === "en") continue;
@@ -248,14 +249,14 @@ for (const locale of locales) {
   const extKeys = tableLocaleKeys(i18nSrc, "extendedTranslations", locale) || new Set();
   const navKeys = tableLocaleKeys(i18nSrc, "navigationLabels", locale) || new Set();
   const scrKeys = tableLocaleKeys(i18nSrc, "screenLabels", locale) || new Set();
-  const appKeys = tableLocaleKeys(i18nSrc, "appLabels", locale) || new Set();
+  const appKeys = tableLocaleKeys(appLabelsSrc, "appLabels", locale) || new Set();
   const have = new Set([...dictKeys, ...sharedKeys, ...extKeys, ...navKeys, ...scrKeys, ...appKeys]);
   const missingLive = [...baseEnKeys].filter((k) => !have.has(k));
   const missingReport = REPORT_KEYS.filter((k) => !extKeys.has(k));
   const missingAppNew = APP_NEW_KEYS.filter((k) => !appKeys.has(k));
   const enNav = tableLocaleKeys(i18nSrc, "navigationLabels", "en") || new Set();
   const enScr = tableLocaleKeys(i18nSrc, "screenLabels", "en") || new Set();
-  const enApp = tableLocaleKeys(i18nSrc, "appLabels", "en") || new Set();
+  const enApp = tableLocaleKeys(appLabelsSrc, "appLabels", "en") || new Set();
   const missingNav = [...enNav].filter((k) => !navKeys.has(k));
   const missingScr = [...enScr].filter((k) => !scrKeys.has(k));
   const missingApp = [...enApp].filter((k) => !appKeys.has(k));
@@ -317,7 +318,7 @@ for (const locale of locales) {
 
 console.log("--- stray Latin fragments in non-Latin locales (lib/i18n.ts, lib/onboardingI18n.ts) ---");
 const nonLatin = ["ar", "hi", "bn", "th", "zh", "ja", "ko", "ru", "uk"];
-for (const [fileName, fileSrc] of [["lib/i18n.ts", i18nSrc], ["lib/onboardingI18n.ts", onboarding]]) {
+for (const [fileName, fileSrc] of [["lib/i18n.ts", i18nSrc], ["lib/i18nAppLabels.ts", appLabelsSrc], ["lib/onboardingI18n.ts", onboarding]]) {
   const perLocaleWords = {};
   let currentLocale = null;
   for (const line of fileSrc.split("\n")) {
