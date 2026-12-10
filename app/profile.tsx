@@ -8,6 +8,13 @@ import { useCycle } from "@/context/CycleContext";
 import { COUNTRIES, LANGUAGES, translate, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
 
+// Stored as ISO (YYYY-MM-DD); displayed the way the app asks for dates
+// everywhere else — DD/MM/YYYY.
+function displayDate(iso: string | null): string | null {
+  const match = iso?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : null;
+}
+
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -47,7 +54,7 @@ export default function ProfileScreen() {
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {translate(settings.language, "period_unit")}</Text>
         <View style={styles.settingDivider} />
-        <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{settings.lastPeriodStart || translate(settings.language, "not_set")}</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
       </View>
       <TouchableOpacity style={styles.row} onPress={async () => { await signOut(); router.replace("/"); }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
