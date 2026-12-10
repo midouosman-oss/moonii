@@ -25,6 +25,7 @@ import { getTipsForPhase } from "@/data/tipLibrary";
 import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
+import Svg, { Circle } from "react-native-svg";
 
 // ─── Haptics: safe for web and native ────────────────────────────────────────
 
@@ -55,6 +56,26 @@ const PHASE_COLORS: Record<Phase, string> = {
   follicular: "#D4906A",
   ovulatory: "#72AA5A",
   luteal: "#9272C4",
+};
+
+// ─── Cycle wheel ring (SVG) ──────────────────────────────────────────────────
+// The wheel is one real SVG ring: a pale track circle plus one quarter-arc
+// circle per phase. The old quadrant-clip technique (four bordered circles
+// clipped by overflow:hidden quadrants) rendered broken on web — the arcs
+// followed a larger, offset circle, never met at the joins, and the marker
+// floated off the ring — so it is gone. Ring centreline radius = 84
+// (track outer radius 92 minus half the 16px stroke). An SVG circle path
+// starts at 3 o'clock and runs clockwise, so each arc's strokeDashoffset
+// rotates its quarter to the right quadrant: ovulatory bottom-right (0°),
+// luteal bottom-left (90°), menstrual top-left (180°), follicular
+// top-right (270°). Butt caps make the arcs meet exactly at the joins.
+const WHEEL_R = 84;
+const WHEEL_C = 2 * Math.PI * WHEEL_R;
+const WHEEL_ARC_OFFSET: Record<Phase, number> = {
+  ovulatory: 0,
+  luteal: -WHEEL_C / 4,
+  menstrual: -WHEEL_C / 2,
+  follicular: (-3 * WHEEL_C) / 4,
 };
 
 const TODAYS_INSIGHT: Record<Phase, string> = {
@@ -670,27 +691,30 @@ export default function HomeScreen() {
             style={styles.cycleCard}
           >
             <View style={styles.homeWheel}>
-              <View style={styles.homeWheelTrack} />
-              {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase, index) => {
-                const quadrants = [
-                  styles.homeQuadrantTopLeft,
-                  styles.homeQuadrantTopRight,
-                  styles.homeQuadrantBottomRight,
-                  styles.homeQuadrantBottomLeft,
-                ];
-                return (
-                  <View key={phase} pointerEvents="none" style={[styles.homeWheelQuadrant, quadrants[index]]}>
-                    <View style={[styles.homeQuadrantCircle, { borderColor: PHASE_COLORS[phase] }]} />
-                  </View>
-                );
-              })}
+              <Svg width={210} height={210} style={styles.homeWheelSvg}>
+                <Circle cx={105} cy={105} r={WHEEL_R} fill="none" stroke="#F5E8EE" strokeWidth={16} />
+                {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
+                  <Circle
+                    key={phase}
+                    cx={105}
+                    cy={105}
+                    r={WHEEL_R}
+                    fill="none"
+                    stroke={PHASE_COLORS[phase]}
+                    strokeWidth={16}
+                    strokeLinecap="butt"
+                    strokeDasharray={`${WHEEL_C / 4} ${(3 * WHEEL_C) / 4}`}
+                    strokeDashoffset={WHEEL_ARC_OFFSET[phase]}
+                  />
+                ))}
+              </Svg>
               <View
                 pointerEvents="none"
                 style={[
                   styles.homeWheelMarker,
                   {
-                    left: 105 + 91 * Math.cos(wheelAngle) - 4,
-                    top: 105 + 91 * Math.sin(wheelAngle) - 4,
+                    left: 105 + WHEEL_R * Math.cos(wheelAngle) - 4,
+                    top: 105 + WHEEL_R * Math.sin(wheelAngle) - 4,
                   },
                 ]}
               />
@@ -984,13 +1008,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   homeWheel: { width: 210, height: 210, alignItems: "center", justifyContent: "center" },
-  homeWheelTrack: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16, borderColor: "#F5E8EE" },
-  homeWheelQuadrant: { position: "absolute", width: 92, height: 92, overflow: "hidden" },
-  homeQuadrantCircle: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16 },
-  homeQuadrantTopLeft: { left: 13, top: 13 },
-  homeQuadrantTopRight: { left: 105, top: 13 },
-  homeQuadrantBottomRight: { left: 105, top: 105 },
-  homeQuadrantBottomLeft: { left: 13, top: 105 },
+  homeWheelSvg: { position: "absolute" },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
   homeWheelDay: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 55, lineHeight: 59 },
@@ -1298,12 +1316,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
-  sliderTrack: { position: "absolute", left: 12, right: 12, top: 7, height: 4, backgroundColor: "#F5E8EE", borderRadius: 2 },
+  // The track spans exactly between the first and last label centres (10%
+  // insets), so the thumb sits above the active label at every step.
+  sliderTrack: { position: "absolute", left: "10%", right: "10%", top: 7, height: 4, backgroundColor: "#F5E8EE", borderRadius: 2 },
   sliderFill: { height: 4, borderRadius: 2, position: "absolute", left: 0, top: 0 },
   sliderThumb: { position: "absolute", top: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#fff", elevation: 2 },
-  sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  // Labels sit below the track: the track is absolutely positioned, so
+  // without this margin the labels rendered at the same height as the
+  // track and the thumb covered the first label ("Very low" read as
+  // "ery low", "Poor" lost its P).
+  sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginTop: 24 },
   sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
-  sliderDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#d8c6cf" },
   sliderLabel: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 8, textAlign: "center", lineHeight: 11 },
   chipsWrap: {
     flexDirection: "row",

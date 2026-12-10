@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { router } from "expo-router";
 import BrandLockup from "@/components/BrandLockup";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
@@ -244,7 +245,12 @@ export default function AuthLanding() {
         </TouchableOpacity>
 
         <TouchableOpacity style={[styles.googleButton, loading && styles.disabled]} onPress={continueWithGoogle} disabled={loading}>
-          <Text style={styles.google}>G</Text>
+          <Svg width={20} height={20} viewBox="0 0 24 24">
+            <Path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45c-.28 1.48-1.12 2.73-2.38 3.57v2.97h3.86c2.26-2.09 3.56-5.16 3.56-8.73z" />
+            <Path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-2.97c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07C3.26 21.3 7.31 24 12 24z" />
+            <Path fill="#FBBC05" d="M5.27 14.31c-.24-.72-.37-1.48-.37-2.31s.13-1.59.37-2.31V6.62H1.29C.47 8.24 0 10.05 0 12s.47 3.76 1.29 5.38l3.98-3.07z" />
+            <Path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z" />
+          </Svg>
           <Text style={[styles.googleButtonText, rtl && styles.rtlDir]}>{t("authButtonGoogle")}</Text>
         </TouchableOpacity>
 
@@ -291,7 +297,6 @@ const styles = StyleSheet.create({
   button: { minHeight: 54, borderRadius: 30, backgroundColor: "#C97B96", alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
   googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
   disabled: { opacity: 0.65 },
-  google: { fontSize: 19, fontWeight: "700", color: "#4285F4" },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   googleButtonText: { color: "#2E1A24", fontSize: 15, fontWeight: "600" },
   error: { color: "#B42318", fontSize: 12, textAlign: "center", marginTop: 14 },

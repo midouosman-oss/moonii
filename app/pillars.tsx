@@ -59,7 +59,7 @@ export default function PillarsScreen() {
           >
             <View style={[styles.pillarHeader, rtl && styles.rtlRow]}>
               <View style={[styles.pillarDot, { backgroundColor: phaseColor }]} />
-              <Text style={[styles.pillarName, rtl && styles.rtlText]}>{translate(settings.language, key)}</Text>
+              <Text style={[styles.pillarName, rtl && styles.rtlText]}>{translate(settings.language, key).toUpperCase()}</Text>
               <Feather name="chevron-right" size={16} color="#b09aa5" />
             </View>
             <TipCard tip={tip} language={settings.language} compact phase={currentPhase} />

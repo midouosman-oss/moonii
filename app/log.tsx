@@ -1,6 +1,6 @@
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
-import { ScrollView, Text, View, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useCycle, type Phase, type DailyLog } from "@/context/CycleContext";
@@ -21,6 +21,10 @@ export default function LogScreen() {
   const insets = useSafeAreaInsets();
   const { ready, hasOnboarded, settings, currentPhase, getAllLogs, getLog, saveLog, deleteLog } = useCycle();
   const [modalVisible, setModalVisible] = React.useState(false);
+  // Entry awaiting delete confirmation. Alert.alert is a no-op on web
+  // (react-native-web implements it as an empty function), so Delete did
+  // nothing at all in the web build — the confirmation lives in the card.
+  const [confirmingDate, setConfirmingDate] = React.useState<string | null>(null);
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#D4906A", ovulatory: "#72AA5A", luteal: "#9272C4" };
@@ -46,10 +50,16 @@ export default function LogScreen() {
           {entry.nourishment?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'nourishment')}: {entry.nourishment.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
           {entry.symptoms?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'symptoms')}: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
           {entry.notes ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'notes')}: {entry.notes}</Text> : null}
-          <TouchableOpacity style={styles.deleteButton} onPress={() => Alert.alert(translate(settings.language, 'delete_log_title'), translate(settings.language, 'delete_log_message'), [
-            { text: translate(settings.language, 'cancel'), style: 'cancel' },
-            { text: translate(settings.language, 'delete'), style: 'destructive', onPress: () => void deleteLog(date) },
-          ])}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDate(date)}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
+          {confirmingDate === date ? (
+            <View style={styles.deleteConfirm}>
+              <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'delete_log_message')}</Text>
+              <View style={styles.deleteConfirmRow}>
+                <TouchableOpacity style={styles.deleteCancelButton} onPress={() => setConfirmingDate(null)}><Text style={styles.deleteCancelText}>{translate(settings.language, 'cancel')}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.deleteButton, { marginTop: 0 }]} onPress={() => { void deleteLog(date); setConfirmingDate(null); }}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
         </View>
       ))}
       <LogModal visible={modalVisible} phaseColor={phaseColors[currentPhase]} phase={currentPhase} language={settings.language} onClose={() => setModalVisible(false)} onSave={handleSave} initialLog={getLog(today)} />
@@ -66,6 +76,10 @@ const styles = StyleSheet.create({
   addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
   deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#f0e2e8" },
   deleteButtonText: { color: "#C97B96", fontFamily: "DMSans_500Medium", fontSize: 12 },
+  deleteConfirm: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#f0e2e8" },
+  deleteConfirmRow: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 10 },
+  deleteCancelButton: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#F5E8EE" },
+  deleteCancelText: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 },
   date: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
   body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 3 },
 });

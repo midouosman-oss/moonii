@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
+import Svg, { Circle } from "react-native-svg";
 
 const COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
@@ -20,6 +21,20 @@ const COLORS: Record<Phase, string> = {
 };
 
 const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
+
+// ─── Cycle wheel ring (SVG) ──────────────────────────────────────────────────
+// Same real-SVG ring as the Home wheel (see app/index.tsx): a pale track
+// circle plus one quarter-arc per phase. Ring centreline radius = 98
+// (track outer radius 107 minus half the 18px stroke). The old
+// quadrant-clip technique rendered broken on web and is gone.
+const WHEEL_R = 98;
+const WHEEL_C = 2 * Math.PI * WHEEL_R;
+const WHEEL_ARC_OFFSET: Record<Phase, number> = {
+  ovulatory: 0,
+  luteal: -WHEEL_C / 4,
+  menstrual: -WHEEL_C / 2,
+  follicular: (-3 * WHEEL_C) / 4,
+};
 
 function phaseForDay(day: number, cycleLength: number, periodLength: number): Phase {
   const ovulationStart = Math.floor(cycleLength / 2);
@@ -102,27 +117,30 @@ export default function CycleScreen() {
 
       <View style={styles.wheelCard}>
         <View style={styles.wheel}>
-          <View style={styles.wheelTrack} />
-          {PHASES.map((phase, index) => {
-            const quadrantStyles = [
-              styles.quadrantTopLeft,
-              styles.quadrantTopRight,
-              styles.quadrantBottomRight,
-              styles.quadrantBottomLeft,
-            ];
-            return (
-              <View key={phase} pointerEvents="none" style={[styles.wheelQuadrant, quadrantStyles[index]]}>
-                <View style={[styles.quadrantCircle, { borderColor: COLORS[phase] }]} />
-              </View>
-            );
-          })}
+          <Svg width={244} height={244} style={styles.wheelSvg}>
+            <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke="#F5E8EE" strokeWidth={18} />
+            {PHASES.map((phase) => (
+              <Circle
+                key={phase}
+                cx={122}
+                cy={122}
+                r={WHEEL_R}
+                fill="none"
+                stroke={COLORS[phase]}
+                strokeWidth={18}
+                strokeLinecap="butt"
+                strokeDasharray={`${WHEEL_C / 4} ${(3 * WHEEL_C) / 4}`}
+                strokeDashoffset={WHEEL_ARC_OFFSET[phase]}
+              />
+            ))}
+          </Svg>
           <View
             pointerEvents="none"
             style={[
               styles.wheelMarker,
               {
-                left: 122 + 106 * Math.cos(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
-                top: 122 + 106 * Math.sin(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+                left: 122 + WHEEL_R * Math.cos(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+                top: 122 + WHEEL_R * Math.sin(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
               },
             ]}
           />
@@ -219,13 +237,7 @@ const styles = StyleSheet.create({
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
   wheelCard: { backgroundColor: "#fff", borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
-  wheelTrack: { position: "absolute", width: 214, height: 214, borderRadius: 107, borderWidth: 18, borderColor: "#F5E8EE" },
-  wheelQuadrant: { position: "absolute", width: 107, height: 107, overflow: "hidden" },
-  quadrantCircle: { position: "absolute", width: 214, height: 214, borderRadius: 107, borderWidth: 18 },
-  quadrantTopLeft: { left: 15, top: 15 },
-  quadrantTopRight: { left: 122, top: 15 },
-  quadrantBottomRight: { left: 122, top: 122 },
-  quadrantBottomLeft: { left: 15, top: 122 },
+  wheelSvg: { position: "absolute" },
   wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
   wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: "CormorantGaramond_300Light_Italic" },
