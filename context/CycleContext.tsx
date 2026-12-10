@@ -52,6 +52,13 @@ interface CycleContextValue {
 const SETTINGS_KEY_PREFIX = "moonii:settings:";
 const LOGS_KEY_PREFIX = "moonii:logs:";
 
+// Local-only mode (Supabase not configured) has no account, so its settings
+// and logs live under one stable anonymous key. It is deliberately distinct
+// from every account-scoped key: it is never read for a signed-in account,
+// never merged into one, and signing in leaves it alone on this device.
+const LOCAL_SETTINGS_KEY = "moonii:settings:local";
+const LOCAL_LOGS_KEY = "moonii:logs:local";
+
 function settingsKey(userId: string): string {
   return `${SETTINGS_KEY_PREFIX}${userId}`;
 }
@@ -270,8 +277,49 @@ export function CycleProvider({
       setReady(false);
 
       if (!userId) {
-        applySettings(DEFAULT_SETTINGS);
-        applyLogs({});
+        // Local-only mode (Supabase not configured) has no account, but the
+        // questionnaire and logs must still survive a reload — previously
+        // this branch always reset to defaults, so completing onboarding
+        // and then refreshing the page dropped the user back at step 1/7
+        // and saved logs vanished. Signed-out with Supabase configured
+        // keeps the old behaviour (defaults, no anonymous data in memory).
+        if (!isSupabaseConfigured) {
+          try {
+            const [rawSettings, rawLogs] = await Promise.all([
+              AsyncStorage.getItem(LOCAL_SETTINGS_KEY),
+              AsyncStorage.getItem(LOCAL_LOGS_KEY),
+            ]);
+            if (!isCurrentLoad(request, userId)) return;
+            if (rawSettings) {
+              applySettings(normalizeSettings(JSON.parse(rawSettings)));
+            } else {
+              applySettings(DEFAULT_SETTINGS);
+            }
+            if (rawLogs) {
+              const parsedLogs = JSON.parse(rawLogs);
+              if (
+                parsedLogs &&
+                typeof parsedLogs === "object" &&
+                !Array.isArray(parsedLogs)
+              ) {
+                applyLogs(parsedLogs);
+              } else {
+                applyLogs({});
+              }
+            } else {
+              applyLogs({});
+            }
+          } catch (error) {
+            if (isCurrentLoad(request, userId)) {
+              console.warn("Failed to load moonii data from storage", error);
+            }
+            applySettings(DEFAULT_SETTINGS);
+            applyLogs({});
+          }
+        } else {
+          applySettings(DEFAULT_SETTINGS);
+          applyLogs({});
+        }
         if (isCurrentLoad(request, userId)) setReady(true);
         return;
       }
@@ -463,7 +511,10 @@ export function CycleProvider({
       setHasOnboarded(!!next.lastPeriodStart);
 
       if (!userId) {
-        // Local-only mode: no authenticated user, update state only
+        // Local-only mode: no account, so persist under the anonymous key
+        // — otherwise a reload forgets the answers. Never written to a
+        // signed-in account's key and never synced remotely.
+        await AsyncStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(next));
         return;
       }
 
@@ -504,7 +555,9 @@ export function CycleProvider({
       setHasOnboarded(!!next.lastPeriodStart);
 
       if (!userId) {
-        // Local-only mode: no authenticated user, update state only
+        // Local-only mode: persist under the anonymous key so completing
+        // onboarding survives a reload. See updateSettings above.
+        await AsyncStorage.setItem(LOCAL_SETTINGS_KEY, JSON.stringify(next));
         return;
       }
 
@@ -526,7 +579,10 @@ export function CycleProvider({
   const saveLog = useCallback(
     async (dateKey: string, data: DailyLog) => {
       const userId = currentUserIdRef.current;
-      if (!userId) throw new Error("No authenticated user.");
+      // Signed out with Supabase configured: never save. Local-only mode
+      // (unconfigured build) has no account — previously this threw, so
+      // the Daily Log could never be saved at all without an account.
+      if (!userId && isSupabaseConfigured) throw new Error("No authenticated user.");
 
       const currentLogs = logsRef.current;
       const next = {
@@ -540,7 +596,11 @@ export function CycleProvider({
       logsRef.current = next;
       setLogs(next);
 
-      await AsyncStorage.setItem(logsKey(userId), JSON.stringify(next));
+      await AsyncStorage.setItem(
+        userId ? logsKey(userId) : LOCAL_LOGS_KEY,
+        JSON.stringify(next)
+      );
+      if (!userId) return;
       void syncRemoteState(userId, { dailyLogs: next }).catch((error) => {
         console.warn("Moonii: could not sync daily logs to Supabase", error);
       });
@@ -558,14 +618,18 @@ export function CycleProvider({
   const deleteLog = useCallback(
     async (dateKey: string) => {
       const userId = currentUserIdRef.current;
-      if (!userId) throw new Error("No authenticated user.");
+      if (!userId && isSupabaseConfigured) throw new Error("No authenticated user.");
       const currentLogs = logsRef.current;
       if (!dateKey || !(dateKey in currentLogs)) return;
       const next = { ...currentLogs };
       delete next[dateKey];
       logsRef.current = next;
       setLogs(next);
-      await AsyncStorage.setItem(logsKey(userId), JSON.stringify(next));
+      await AsyncStorage.setItem(
+        userId ? logsKey(userId) : LOCAL_LOGS_KEY,
+        JSON.stringify(next)
+      );
+      if (!userId) return;
       void syncRemoteState(userId, { dailyLogs: next }).catch((error) => {
         console.warn("Moonii: could not sync daily logs to Supabase", error);
       });
@@ -579,6 +643,12 @@ export function CycleProvider({
     }
 
     // Keep the account-scoped cache for its next sign-in; clear only memory.
+    // Local-only mode has no account to return to, so signing out also
+    // discards the anonymous device-local profile — otherwise Sign out
+    // would be a no-op: the next reload would restore everything.
+    if (!isSupabaseConfigured) {
+      await AsyncStorage.multiRemove([LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY]).catch(() => {});
+    }
     currentUserIdRef.current = null;
     settingsRef.current = DEFAULT_SETTINGS;
     logsRef.current = {};
