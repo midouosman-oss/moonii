@@ -18,6 +18,17 @@ export default function AuthLanding() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  // Email awaiting confirmation: shown the resend button until confirmed.
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  // 60s cooldown after a successful resend so the button can't spam mail.
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
 
   useEffect(() => {
     let active = true;
@@ -76,6 +87,7 @@ export default function AuthLanding() {
     if (loading) return;
     setError("");
     setInfo("");
+    setPendingEmail("");
     const trimmed = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setError(t("authEmailInvalid"));
@@ -97,6 +109,8 @@ export default function AuthLanding() {
           const msg = signUpError.message.toLowerCase();
           if (msg.includes("already registered") || msg.includes("already exists")) {
             setMode("login");
+            // The account exists but may still be unconfirmed — offer resend.
+            setPendingEmail(trimmed);
             setError(t("authAlreadyRegistered"));
             setLoading(false);
             return;
@@ -105,6 +119,7 @@ export default function AuthLanding() {
         }
         if (!data.session) {
           setInfo(t("authConfirmEmail"));
+          setPendingEmail(trimmed);
           setLoading(false);
           return;
         }
@@ -115,9 +130,38 @@ export default function AuthLanding() {
         await routeAfterAuth();
       }
     } catch (caught: any) {
-      setError(caught?.message || t("authFailed"));
+      const message = caught?.message || "";
+      // Sign-in before confirming the email: surface the resend button
+      // instead of a dead-end raw error.
+      if (mode === "login" && message.toLowerCase().includes("email not confirmed")) {
+        setPendingEmail(trimmed);
+        setInfo(t("authConfirmEmail"));
+        setError("");
+      } else {
+        setError(message || t("authFailed"));
+      }
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    if (resending || cooldown > 0 || !pendingEmail) return;
+    if (!isSupabaseConfigured || !supabase) {
+      setError(t("authNotConfigured"));
+      return;
+    }
+    setResending(true);
+    setError("");
+    try {
+      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: pendingEmail });
+      if (resendError) throw resendError;
+      setInfo(t("authResendSent"));
+      setCooldown(60);
+    } catch (caught: any) {
+      setError(caught?.message || t("authResendFailed"));
+    } finally {
+      setResending(false);
     }
   }
 
@@ -174,7 +218,11 @@ export default function AuthLanding() {
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(v) => {
+            setEmail(v);
+            // A different address is a different account — hide resend.
+            if (pendingEmail && v.trim().toLowerCase() !== pendingEmail) setPendingEmail("");
+          }}
         />
         <View style={styles.passwordRow}>
           <TextInput
@@ -202,6 +250,18 @@ export default function AuthLanding() {
 
         {error ? <Text style={[styles.error, rtl && styles.rtlDir]}>{error}</Text> : null}
         {info ? <Text style={[styles.info, rtl && styles.rtlDir]}>{info}</Text> : null}
+        {pendingEmail ? (
+          <TouchableOpacity
+            style={[styles.resendButton, (resending || cooldown > 0) && styles.disabled]}
+            onPress={resendConfirmation}
+            disabled={resending || cooldown > 0}
+          >
+            {resending ? <ActivityIndicator color="#2E1A24" /> : null}
+            <Text style={[styles.resendButtonText, rtl && styles.rtlDir]}>
+              {cooldown > 0 ? `${t("authResendConfirmation")} (${cooldown}s)` : t("authResendConfirmation")}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
         <Text style={[styles.footnote, rtl && styles.rtlDir]}>{t("authFootnote")}</Text>
       </View>
     </View>
@@ -236,5 +296,7 @@ const styles = StyleSheet.create({
   googleButtonText: { color: "#2E1A24", fontSize: 15, fontWeight: "600" },
   error: { color: "#B42318", fontSize: 12, textAlign: "center", marginTop: 14 },
   info: { color: "#72AA5A", fontSize: 12, textAlign: "center", marginTop: 14 },
+  resendButton: { minHeight: 48, borderRadius: 30, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14 },
+  resendButtonText: { color: "#2E1A24", fontSize: 14, fontWeight: "600" },
   footnote: { color: "#A78C99", fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
 });

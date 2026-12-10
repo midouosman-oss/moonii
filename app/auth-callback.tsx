@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { useCycle } from "@/context/CycleContext";
@@ -17,6 +17,8 @@ export default function AuthCallbackScreen() {
   const rtl = isRTL(language);
   const [message, setMessage] = useState(t("callbackLoading"));
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [retrying, setRetrying] = useState(false);
 
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
   const error = Array.isArray(params.error) ? params.error[0] : params.error;
@@ -65,8 +67,16 @@ export default function AuthCallbackScreen() {
         }
       } catch (caught: any) {
         if (active) {
+          // "invalid flow state" means the PKCE code verifier stored when
+          // Google sign-in started did not survive the round-trip (the
+          // browser was switched, storage was blocked, or the page was
+          // refreshed). Say so in plain language instead of showing the
+          // raw Supabase error, and offer a direct retry.
+          const raw = String(caught?.message || "");
+          const isFlowState = /invalid flow state|no valid flow state/i.test(raw);
           setFailed(true);
-          setMessage(caught?.message || t("callbackErrorFailed"));
+          setLoading(false);
+          setMessage(isFlowState ? t("callbackErrorFlowState") : raw || t("callbackErrorFailed"));
         }
       }
     }
@@ -77,14 +87,54 @@ export default function AuthCallbackScreen() {
     };
   }, [code, error, errorDescription]);
 
+  // Restart Google sign-in from here, in the same browser tab, so the
+  // PKCE verifier is stored and read back by the same storage.
+  async function retryWithGoogle() {
+    if (retrying) return;
+    if (!isSupabaseConfigured || !supabase) {
+      setMessage(t("authNotConfigured"));
+      return;
+    }
+    setRetrying(true);
+    try {
+      const redirectTo =
+        Platform.OS === "web" ? `${window.location.origin}/auth-callback` : "moonii://auth-callback";
+      const { data, error: authError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo, skipBrowserRedirect: Platform.OS !== "web" },
+      });
+      if (authError) throw authError;
+      if (Platform.OS !== "web") {
+        if (!data.url) throw new Error(t("authGoogleOpenFailed"));
+        await Linking.openURL(data.url);
+      }
+    } catch (caught: any) {
+      setMessage(caught?.message || t("authGoogleFailed"));
+      setRetrying(false);
+    }
+  }
+
   return (
     <View style={[styles.container, rtl && { direction: "rtl" }]}>
-      <ActivityIndicator color="#C97B96" size="large" />
+      {loading && !failed ? <ActivityIndicator color="#C97B96" size="large" /> : null}
       <Text style={[styles.message, rtl && { writingDirection: "rtl" }]}>{message}</Text>
       {failed ? (
-        <TouchableOpacity style={styles.button} onPress={() => router.replace("/onboarding")}>
-          <Text style={[styles.buttonText, rtl && { writingDirection: "rtl" }]}>{t("callbackReturnButton")}</Text>
-        </TouchableOpacity>
+        <>
+          <TouchableOpacity
+            style={[styles.button, retrying && styles.buttonDisabled]}
+            onPress={retryWithGoogle}
+            disabled={retrying}
+          >
+            {retrying ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={[styles.buttonText, rtl && { writingDirection: "rtl" }]}>{t("callbackRetryButton")}</Text>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.linkButton} onPress={() => router.replace("/onboarding")}>
+            <Text style={[styles.linkText, rtl && { writingDirection: "rtl" }]}>{t("callbackReturnButton")}</Text>
+          </TouchableOpacity>
+        </>
       ) : null}
     </View>
   );
@@ -113,5 +163,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 13,
   },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
   buttonText: { color: "#fff", fontWeight: "600" },
+  linkButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  linkText: { color: "#C97B96", fontWeight: "600", fontSize: 14 },
 });
