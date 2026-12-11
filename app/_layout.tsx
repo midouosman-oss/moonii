@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Font from "expo-font";
 import { useFonts } from "expo-font";
 // ─── Fonts are bundled from the project (assets/fonts), NOT from
 // node_modules. Expo exports package fonts (incl. @expo-google-fonts and
@@ -22,12 +23,46 @@ const BUNDLED_FONTS = {
   DMSans_700Bold: require("../assets/fonts/DMSans_700Bold.ttf"),
   feather: require("../assets/fonts/Feather.ttf"),
 };
+// Non-Latin script fonts (Arabic/Hindi/Bengali/Thai), bundled the same way.
+// They are NOT in the blocking useFonts set above: that would make every
+// user download ~1.3 MB before first paint. Instead AppTabs loads only the
+// current language's pair, non-blocking, and the font stacks in lib/fonts.ts
+// pick them up as soon as they arrive (system font until then — no tofu).
+const SCRIPT_FONTS: Record<string, number> = {
+  NotoNaskhArabic_400Regular: require("../assets/fonts/NotoNaskhArabic_400Regular.ttf"),
+  NotoNaskhArabic_700Bold: require("../assets/fonts/NotoNaskhArabic_700Bold.ttf"),
+  NotoSansDevanagari_400Regular: require("../assets/fonts/NotoSansDevanagari_400Regular.ttf"),
+  NotoSansDevanagari_700Bold: require("../assets/fonts/NotoSansDevanagari_700Bold.ttf"),
+  NotoSansBengali_400Regular: require("../assets/fonts/NotoSansBengali_400Regular.ttf"),
+  NotoSansBengali_700Bold: require("../assets/fonts/NotoSansBengali_700Bold.ttf"),
+  NotoSansThai_400Regular: require("../assets/fonts/NotoSansThai_400Regular.ttf"),
+  NotoSansThai_700Bold: require("../assets/fonts/NotoSansThai_700Bold.ttf"),
+};
 import { CycleProvider, useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
+import { FONT_MEDIUM, SCRIPT_FONT_FAMILIES } from "@/lib/fonts";
+import { useIsDesktop, DESKTOP_MAX_WIDTH } from "@/lib/layout";
 
 function AppTabs() {
   const { settings, hasOnboarded } = useCycle();
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
+
+  // Load the current language's script fonts (ar/hi/bn/th) in the
+  // background; other languages need none. Re-runs when the user switches
+  // language in Profile or the Home locale picker.
+  useEffect(() => {
+    const families = SCRIPT_FONT_FAMILIES[settings.language] ?? [];
+    const toLoad: Record<string, number> = {};
+    for (const family of families) {
+      if (!Font.isLoaded(family)) toLoad[family] = SCRIPT_FONTS[family];
+    }
+    if (Object.keys(toLoad).length) {
+      Font.loadAsync(toLoad).catch(() => {
+        // Non-fatal: text stays in the system script font.
+      });
+    }
+  }, [settings.language]);
 
   return (
     <Tabs
@@ -46,10 +81,15 @@ function AppTabs() {
           borderTopColor: "#f0e2e8",
           borderTopWidth: 1,
           elevation: 12,
+          // Desktop: keep the tab bar aligned with the centred content
+          // column instead of stretching the five tabs across the window.
+          ...(isDesktop
+            ? { width: "100%", maxWidth: DESKTOP_MAX_WIDTH, alignSelf: "center" as const }
+            : null),
           ...(isRTL(settings.language) ? { direction: "rtl" } : null),
         },
         tabBarLabelStyle: {
-          fontFamily: "DMSans_500Medium",
+          fontFamily: FONT_MEDIUM,
           fontSize: 10,
           marginTop: 1,
         },
