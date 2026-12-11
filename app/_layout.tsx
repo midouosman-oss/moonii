@@ -4,14 +4,24 @@ import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import {
-  CormorantGaramond_300Light_Italic,
-} from "@expo-google-fonts/cormorant-garamond";
-import {
-  DMSans_400Regular,
-  DMSans_500Medium,
-  DMSans_700Bold,
-} from "@expo-google-fonts/dm-sans";
+// ─── Fonts are bundled from the project (assets/fonts), NOT from
+// node_modules. Expo exports package fonts (incl. @expo-google-fonts and
+// @expo/vector-icons) to dist/assets/node_modules/<package>/…, and Cloudflare
+// Pages does not serve paths under node_modules — it answers the SPA fallback
+// (index.html, HTTP 200) instead of the font file. Font.loadAsync then gets
+// HTML instead of a font, so Feather icons rendered as empty ☐ boxes and
+// Cormorant/DM Sans fell back to system fonts on the live site. Loading the
+// same files from assets/fonts puts them under /assets/assets/fonts/…, which
+// production serves correctly. Family names stay identical, so no other file
+// changes. "feather" (lowercase) is the family @expo/vector-icons registers,
+// so loading it here also means every Feather icon is ready on first paint.
+const BUNDLED_FONTS = {
+  CormorantGaramond_300Light_Italic: require("../assets/fonts/CormorantGaramond_300Light_Italic.ttf"),
+  DMSans_400Regular: require("../assets/fonts/DMSans_400Regular.ttf"),
+  DMSans_500Medium: require("../assets/fonts/DMSans_500Medium.ttf"),
+  DMSans_700Bold: require("../assets/fonts/DMSans_700Bold.ttf"),
+  feather: require("../assets/fonts/Feather.ttf"),
+};
 import { CycleProvider, useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 
@@ -58,7 +68,7 @@ function AppTabs() {
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarLabel: translate(settings.language, "nav_home") }} />
       <Tabs.Screen name="cycle" options={{ title: "Cycle", tabBarLabel: translate(settings.language, "nav_cycle") }} />
-      <Tabs.Screen name="pillars" options={{ title: "Pillars", tabBarLabel: translate(settings.language, "nav_tips") }} />
+      <Tabs.Screen name="pillars" options={{ title: "Pillars", tabBarLabel: translate(settings.language, "nav_pillars") }} />
       <Tabs.Screen name="community" options={{ href: null }} />
       <Tabs.Screen name="tips" options={{ href: null }} />
       <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
@@ -73,12 +83,7 @@ function AppTabs() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    CormorantGaramond_300Light_Italic,
-    DMSans_400Regular,
-    DMSans_500Medium,
-    DMSans_700Bold,
-  });
+  const [fontsLoaded, fontError] = useFonts(BUNDLED_FONTS);
 
   if (!fontsLoaded && !fontError) {
     return (
