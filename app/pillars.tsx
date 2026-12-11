@@ -39,7 +39,7 @@ export default function PillarsScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
       <BrandLockup />
-      <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "nav_tips")}</Text>
+      <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
       <Text style={[styles.subheading, rtl && styles.rtlText]}>
         {translate(settings.language, "care_heading", { phase: translate(settings.language, currentPhase) })}
       </Text>
