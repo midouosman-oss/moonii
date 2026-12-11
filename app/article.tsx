@@ -1,0 +1,269 @@
+import React, { useState } from "react";
+import BrandLockup from "@/components/BrandLockup";
+import { ScrollView, Text, StyleSheet, View, Pressable } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { Feather } from "@expo/vector-icons";
+import { useCycle } from "@/context/CycleContext";
+import { translate, isRTL } from "@/lib/i18n";
+import { ARTICLES } from "@/data/articles";
+import {
+  ArticleTagChip,
+  RichText,
+  TAG_COLORS,
+  articleTextFor,
+  articlesUseFallback,
+} from "@/components/ArticleShared";
+
+/** Article reading view (inner destination, not a tab), opened from the
+ * Community article list as /article?id=<slug>. English + Russian texts;
+ * other languages read English with a notice. Every article ends with its
+ * medical disclaimer from the editorial draft. */
+export default function ArticleScreen() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const { ready, hasOnboarded, settings } = useCycle();
+  if (!ready) return null;
+  if (!hasOnboarded) return <Redirect href="/onboarding" />;
+
+  const rtl = isRTL(settings.language);
+  const index = ARTICLES.findIndex((a) => a.slug === params.id);
+  const article = index >= 0 ? ARTICLES[index] : undefined;
+  const next = article ? ARTICLES[(index + 1) % ARTICLES.length] : undefined;
+
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/community");
+  };
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + 24 },
+        rtl && { direction: "rtl" },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.column}>
+        <BrandLockup />
+        <Pressable
+          onPress={goBack}
+          accessibilityRole="button"
+          accessibilityLabel={translate(settings.language, "article_back")}
+          style={({ pressed }) => [styles.backRow, pressed && { opacity: 0.7 }]}
+        >
+          <Feather name={rtl ? "chevron-right" : "chevron-left"} size={20} color="#C97B96" />
+          <Text style={styles.backText}>
+            {translate(settings.language, "articles_title")}
+          </Text>
+        </Pressable>
+
+        {!article ? (
+          <Text style={[styles.notFound, rtl && styles.rtlText]}>
+            {translate(settings.language, "articles_title")}
+          </Text>
+        ) : (
+          <ArticleBody
+            key={article.slug}
+            article={article}
+            next={next}
+            language={settings.language}
+            rtl={rtl}
+            onNext={(slug) =>
+              router.push({ pathname: "/article", params: { id: slug } })
+            }
+          />
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+function ArticleBody({
+  article,
+  next,
+  language,
+  rtl,
+  onNext,
+}: {
+  article: (typeof ARTICLES)[number];
+  next?: (typeof ARTICLES)[number];
+  language?: string;
+  rtl: boolean;
+  onNext: (slug: string) => void;
+}) {
+  const text = articleTextFor(article, language);
+  const nextText = next ? articleTextFor(next, language) : undefined;
+  const [nextHovered, setNextHovered] = useState(false);
+
+  return (
+    <View>
+      <View style={styles.metaRow}>
+        <ArticleTagChip tag={article.tag} language={language} />
+        <Text style={styles.readTime}>
+          {translate(language, "article_min_read", { minutes: article.minutes })}
+        </Text>
+      </View>
+
+      {/* Article body is English or Russian: always LTR, even in an RTL UI. */}
+      <View style={styles.body}>
+        <Text style={styles.title}>{text.title}</Text>
+        <View style={[styles.rule, { backgroundColor: TAG_COLORS[article.tag] }]} />
+        {articlesUseFallback(language) ? (
+          <Text style={[styles.languageNote, rtl && styles.rtlText]}>
+            {translate(language, "articles_language_note")}
+          </Text>
+        ) : null}
+
+        {text.blocks.map((block, i) =>
+          block.type === "p" ? (
+            <RichText key={i} text={block.text} style={styles.paragraph} />
+          ) : (
+            <View key={i} style={styles.list}>
+              {block.items.map((item, j) => (
+                <View key={j} style={styles.listRow}>
+                  <View
+                    style={[styles.bullet, { backgroundColor: TAG_COLORS[article.tag] }]}
+                  />
+                  <RichText text={item} style={[styles.paragraph, styles.listText]} />
+                </View>
+              ))}
+            </View>
+          )
+        )}
+
+        <View style={styles.disclaimerBox}>
+          <Text style={styles.disclaimer}>{text.disclaimer}</Text>
+        </View>
+      </View>
+
+      {next && nextText ? (
+        <Pressable
+          onPress={() => onNext(next.slug)}
+          onHoverIn={() => setNextHovered(true)}
+          onHoverOut={() => setNextHovered(false)}
+          accessibilityRole="button"
+          accessibilityLabel={nextText.title}
+          style={({ pressed }) => [
+            styles.nextCard,
+            nextHovered && styles.nextCardHovered,
+            pressed && { opacity: 0.85 },
+          ]}
+        >
+          <Text style={[styles.nextLabel, rtl && styles.rtlText]}>
+            {translate(language, "articles_next").toUpperCase()}
+          </Text>
+          <View style={styles.nextRow}>
+            <Text style={[styles.nextTitle, rtl && styles.ltrText]}>{nextText.title}</Text>
+            <Feather
+              name={rtl ? "chevron-left" : "chevron-right"}
+              size={20}
+              color="#C97B96"
+            />
+          </View>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#FDF6F4" },
+  content: { paddingHorizontal: 22, paddingBottom: 44, alignItems: "center" },
+  column: { width: "100%", maxWidth: 680 },
+  rtlText: { textAlign: "right", writingDirection: "rtl" },
+  ltrText: { textAlign: "left", writingDirection: "ltr" },
+  backRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    alignSelf: "flex-start",
+    marginTop: 10,
+    marginBottom: 18,
+    paddingVertical: 4,
+  },
+  backText: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 14 },
+  notFound: {
+    color: "#8e7480",
+    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontSize: 24,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 14,
+  },
+  readTime: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 12 },
+  body: { direction: "ltr" },
+  title: {
+    color: "#1A0E14",
+    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontSize: 36,
+    lineHeight: 42,
+    textAlign: "left",
+  },
+  rule: { width: 56, height: 3, borderRadius: 2, marginTop: 16, marginBottom: 22 },
+  languageNote: {
+    color: "#8e7480",
+    fontFamily: "DMSans_400Regular",
+    fontSize: 13,
+    marginBottom: 18,
+  },
+  paragraph: {
+    color: "#2E1A24",
+    fontFamily: "DMSans_400Regular",
+    fontSize: 16.5,
+    lineHeight: 27,
+    marginBottom: 18,
+    textAlign: "left",
+  },
+  list: { gap: 4, marginBottom: 14 },
+  listRow: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  bullet: { width: 7, height: 7, borderRadius: 4, marginTop: 10 },
+  listText: { flex: 1, marginBottom: 10 },
+  disclaimerBox: {
+    backgroundColor: "#F5E8EE",
+    borderRadius: 16,
+    padding: 16,
+    marginTop: 10,
+  },
+  disclaimer: {
+    color: "#6d5560",
+    fontFamily: "DMSans_400Regular",
+    fontSize: 13,
+    lineHeight: 19,
+    fontStyle: "italic",
+    textAlign: "left",
+  },
+  nextCard: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 18,
+    marginTop: 26,
+    gap: 6,
+  },
+  nextCardHovered: { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
+  nextLabel: {
+    color: "#C97B96",
+    fontFamily: "DMSans_700Bold",
+    fontSize: 10,
+    letterSpacing: 1.2,
+  },
+  nextRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  nextTitle: {
+    flex: 1,
+    color: "#1A0E14",
+    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontSize: 23,
+    lineHeight: 28,
+  },
+});
