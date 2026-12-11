@@ -657,6 +657,7 @@ export default function HomeScreen() {
     currentPhase,
     cycleDay,
     settings,
+    currentUserId,
     saveLog,
     getLog,
     updateSettings,
@@ -691,7 +692,13 @@ export default function HomeScreen() {
   );
 
   if (!ready) return null;
-  if (!hasOnboarded) return <Redirect href="/onboarding" />;
+  if (!hasOnboarded) {
+    // Signed-out visitors meet the public onboarding site first; its CTAs
+    // lead into the existing /onboarding flow. A signed-in user who has
+    // not onboarded yet keeps today's exact behaviour (straight to the
+    // questionnaire), and onboarded users never reach this branch.
+    return <Redirect href={currentUserId ? "/onboarding" : "/discover"} />;
+  }
 
   const existingLog = getLog(today);
   const isLogged = !!(
