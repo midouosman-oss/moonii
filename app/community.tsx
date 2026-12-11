@@ -1,39 +1,205 @@
-import React from "react";
+import React, { useState } from "react";
 import BrandLockup from "@/components/BrandLockup";
-import { ScrollView, Text, StyleSheet, View, Image } from "react-native";
+import { ScrollView, Text, StyleSheet, View, Image, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
+import { Feather } from "@expo/vector-icons";
 import { useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
+import { ARTICLES } from "@/data/articles";
+import {
+  ArticleTagChip,
+  articleTextFor,
+  articlesUseFallback,
+} from "@/components/ArticleShared";
 
+/** Community (inner destination, not a tab): the approved three-women
+ * artwork, then the real article list — replacing "Articles coming soon".
+ * Articles are English + Russian; other languages see English with a notice. */
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { ready, hasOnboarded, settings } = useCycle();
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   const rtl = isRTL(settings.language);
+  const fallback = articlesUseFallback(settings.language);
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, rtl && { direction: "rtl" }]}>
-      <BrandLockup />
-      <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "nav_community")}</Text>
-      <View style={styles.empty}>
-        <Image
-          source={require("../assets/design-reference/community-three-women.png")}
-          style={styles.artwork}
-          resizeMode="contain"
-          accessibilityLabel={translate(settings.language, "nav_community")}
-        />
-        {/* No articles are invented here. */}
-        <Text style={[styles.title, rtl && styles.rtlText]}>{translate(settings.language, "articles_coming_soon")}</Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + 24 },
+        rtl && { direction: "rtl" },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.column}>
+        <BrandLockup />
+        <Text style={[styles.heading, rtl && styles.rtlText]}>
+          {translate(settings.language, "nav_community")}
+        </Text>
+
+        <View style={styles.artworkCard}>
+          <Image
+            source={require("../assets/design-reference/community-three-women.png")}
+            style={styles.artwork}
+            resizeMode="contain"
+            accessibilityLabel={translate(settings.language, "nav_community")}
+          />
+          <Text style={[styles.artworkText, rtl && styles.rtlText]}>
+            {translate(settings.language, "articles_intro")}
+          </Text>
+        </View>
+
+        <Text style={[styles.sectionHeading, rtl && styles.rtlText]}>
+          {translate(settings.language, "articles_title")}
+        </Text>
+        {fallback ? (
+          <Text style={[styles.languageNote, rtl && styles.rtlText]}>
+            {translate(settings.language, "articles_language_note")}
+          </Text>
+        ) : null}
+
+        <View style={styles.list}>
+          {ARTICLES.map((article) => {
+            const text = articleTextFor(article, settings.language);
+            const first = text.blocks.find((b) => b.type === "p");
+            const intro = first && first.type === "p" ? first.text.replace(/\*\*/g, "") : "";
+            return (
+              <ArticleCard
+                key={article.slug}
+                title={text.title}
+                intro={intro}
+                minutes={article.minutes}
+                tag={article.tag}
+                language={settings.language}
+                rtl={rtl}
+                onPress={() =>
+                  router.push({ pathname: "/article", params: { id: article.slug } })
+                }
+              />
+            );
+          })}
+        </View>
       </View>
     </ScrollView>
   );
 }
+
+function ArticleCard({
+  title,
+  intro,
+  minutes,
+  tag,
+  language,
+  rtl,
+  onPress,
+}: {
+  title: string;
+  intro: string;
+  minutes: number;
+  tag: (typeof ARTICLES)[number]["tag"];
+  language?: string;
+  rtl: boolean;
+  onPress: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Pressable
+      onPress={onPress}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={({ pressed }) => [
+        styles.card,
+        hovered && styles.cardHovered,
+        pressed && { opacity: 0.85 },
+      ]}
+    >
+      <ArticleTagChip tag={tag} language={language} />
+      <Text style={[styles.cardTitle, rtl && styles.ltrText]}>{title}</Text>
+      <Text numberOfLines={2} style={[styles.cardIntro, rtl && styles.ltrText]}>
+        {intro}
+      </Text>
+      <View style={styles.cardFooter}>
+        <Text style={styles.readTime}>
+          {translate(language, "article_min_read", { minutes })}
+        </Text>
+        <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color="#C97B96" />
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  screen: { flex: 1, backgroundColor: "#FDF6F4" },
+  content: { paddingHorizontal: 22, paddingBottom: 40, alignItems: "center" },
+  column: { width: "100%", maxWidth: 720 },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
-  empty: { backgroundColor: "#fff", borderRadius: 22, padding: 34, alignItems: "center", gap: 14, minHeight: 190, justifyContent: "center" },
-  title: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 15 },
-  artwork: { width: 180, height: 180, marginBottom: 8 },
+  // Article titles/intros are English or Russian (LTR) even in an RTL UI.
+  ltrText: { textAlign: "left", writingDirection: "ltr" },
+  heading: {
+    color: "#1A0E14",
+    fontSize: 32,
+    fontFamily: "CormorantGaramond_300Light_Italic",
+    marginTop: 5,
+    marginBottom: 18,
+  },
+  artworkCard: {
+    backgroundColor: "#F5E8EE",
+    borderRadius: 22,
+    padding: 24,
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 26,
+  },
+  artwork: { width: 168, height: 168 },
+  artworkText: {
+    color: "#2E1A24",
+    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontSize: 19,
+    textAlign: "center",
+  },
+  sectionHeading: {
+    color: "#1A0E14",
+    fontSize: 27,
+    fontFamily: "CormorantGaramond_300Light_Italic",
+    marginBottom: 6,
+  },
+  languageNote: {
+    color: "#8e7480",
+    fontFamily: "DMSans_400Regular",
+    fontSize: 13,
+    marginBottom: 14,
+  },
+  list: { gap: 14, marginTop: 8 },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 18,
+    gap: 8,
+  },
+  cardHovered: { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
+  cardTitle: {
+    color: "#1A0E14",
+    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontSize: 24,
+    lineHeight: 29,
+  },
+  cardIntro: {
+    color: "#6d5560",
+    fontFamily: "DMSans_400Regular",
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 2,
+  },
+  readTime: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 12 },
 });

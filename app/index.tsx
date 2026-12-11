@@ -871,7 +871,7 @@ export default function HomeScreen() {
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>{translate(settings.language, "articles_coming_soon")}</Text>
+              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>

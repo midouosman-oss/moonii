@@ -70,6 +70,7 @@ function AppTabs() {
       <Tabs.Screen name="cycle" options={{ title: "Cycle", tabBarLabel: translate(settings.language, "nav_cycle") }} />
       <Tabs.Screen name="pillars" options={{ title: "Pillars", tabBarLabel: translate(settings.language, "nav_pillars") }} />
       <Tabs.Screen name="community" options={{ href: null }} />
+      <Tabs.Screen name="article" options={{ href: null }} />
       <Tabs.Screen name="tips" options={{ href: null }} />
       <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
