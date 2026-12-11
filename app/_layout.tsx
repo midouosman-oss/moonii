@@ -75,6 +75,7 @@ function AppTabs() {
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
       <Tabs.Screen name="app_backup" options={{ href: null }} />
       <Tabs.Screen name="onboarding" options={{ href: null }} />
+      <Tabs.Screen name="discover" options={{ href: null }} />
       <Tabs.Screen name="welcome" options={{ href: null }} />
       <Tabs.Screen name="report" options={{ href: null }} />
       <Tabs.Screen name="auth-callback" options={{ href: null }} />
