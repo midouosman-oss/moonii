@@ -7,6 +7,9 @@ import { Feather } from "@expo/vector-icons";
 import { useCycle } from "@/context/CycleContext";
 import { COUNTRIES, LANGUAGES, translate, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
+import { daysUnit } from "@/lib/plural";
 
 // Stored as ISO (YYYY-MM-DD); displayed the way the app asks for dates
 // everywhere else — DD/MM/YYYY.
@@ -17,6 +20,7 @@ function displayDate(iso: string | null): string | null {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const router = useRouter();
   const { ready, hasOnboarded, settings, updateSettings, signOut } = useCycle();
   const [picker, setPicker] = useState<"language" | "country" | null>(null);
@@ -29,7 +33,7 @@ export default function ProfileScreen() {
     : COUNTRIES.map((item) => ({ value: item, label: translateCountry(settings.language, item) }));
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "nav_profile")}</Text>
       <View style={styles.profileCard}>
@@ -50,9 +54,9 @@ export default function ProfileScreen() {
       </TouchableOpacity>
       <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
       <View style={styles.settingCard}>
-        <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {translate(settings.language, "days_unit")}</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {daysUnit(settings.language, settings.cycleLength, translate(settings.language, "days_unit"))}</Text>
         <View style={styles.settingDivider} />
-        <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {translate(settings.language, "period_unit")}</Text>
+        <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {daysUnit(settings.language, settings.periodLength, translate(settings.language, "period_unit"))}</Text>
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
       </View>
@@ -91,24 +95,24 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
-  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
   profileCard: { backgroundColor: "#fff", borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center", marginBottom: 10 },
-  name: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 17 },
-  subtitle: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 4 },
-  section: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2, marginBottom: 10, marginLeft: 2 },
+  name: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 17 },
+  subtitle: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12, marginTop: 4 },
+  section: { color: "#c0a0b0", fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2, marginBottom: 10, marginLeft: 2 },
   row: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", padding: 15, borderRadius: 16, marginBottom: 9 },
   rowIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center", marginRight: 12 },
   rowText: { flex: 1 },
-  rowTitle: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 13 },
-  rowValue: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, marginTop: 4 },
+  rowTitle: { color: "#2E1A24", fontFamily: FONT_MEDIUM, fontSize: 13 },
+  rowValue: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12, marginTop: 4 },
   settingCard: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 20 },
   settingDivider: { height: 1, backgroundColor: "#F5E8EE", marginVertical: 12 },
   backdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.4)", justifyContent: "center", padding: 18 },
   sheet: { maxHeight: "82%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  sheetTitle: { color: "#1A0E14", fontFamily: "DMSans_700Bold", fontSize: 17 },
+  sheetTitle: { color: "#1A0E14", fontFamily: FONT_BOLD, fontSize: 17 },
   option: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 8 },
-  optionText: { color: "#5b4550", fontFamily: "DMSans_400Regular", fontSize: 13 },
+  optionText: { color: "#5b4550", fontFamily: FONT_BODY, fontSize: 13 },
 });

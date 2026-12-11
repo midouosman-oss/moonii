@@ -5,15 +5,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
+import { FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings } = useCycle();
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   const rtl = isRTL(settings.language);
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, rtl && { direction: "rtl" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { direction: "rtl" }]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "nav_community")}</Text>
       <View style={styles.empty}>
@@ -32,8 +35,8 @@ export default function CommunityScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 22 },
   empty: { backgroundColor: "#fff", borderRadius: 22, padding: 34, alignItems: "center", gap: 14, minHeight: 190, justifyContent: "center" },
-  title: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 15 },
+  title: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 15 },
   artwork: { width: 180, height: 180, marginBottom: 8 },
 });

@@ -6,6 +6,7 @@ import BrandLockup from "@/components/BrandLockup";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
+import { FONT_HEADING } from "@/lib/fonts";
 
 export default function AuthLanding() {
   const { settings } = useCycle();
@@ -279,7 +280,7 @@ const styles = StyleSheet.create({
   rtlDir: { writingDirection: "rtl" },
   brand: { alignItems: "center" },
   content: { width: "100%", maxWidth: 420, alignSelf: "center", marginBottom: 42 },
-  title: { color: "#2E1A24", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: "CormorantGaramond_300Light_Italic", marginBottom: 12 },
+  title: { color: "#2E1A24", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: FONT_HEADING, marginBottom: 12 },
   subtitle: { color: "#8F7180", fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
   toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "#EADBE2" },
   toggle: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#FFFFFF" },

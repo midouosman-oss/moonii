@@ -6,6 +6,8 @@ import { Redirect } from "expo-router";
 import { useCycle, type Phase, type DailyLog } from "@/context/CycleContext";
 import { translate, translateOption, isRTL } from "@/lib/i18n";
 import { LogModal, ENERGY_LEVELS } from "@/app/index";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 
 function formatLogDate(date: string, language?: string): string {
   const parsed = new Date(`${date}T00:00:00`);
@@ -19,6 +21,7 @@ function formatLogDate(date: string, language?: string): string {
 
 export default function LogScreen() {
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings, currentPhase, getAllLogs, getLog, saveLog, deleteLog } = useCycle();
   const [modalVisible, setModalVisible] = React.useState(false);
   // Entry awaiting delete confirmation. Alert.alert is a no-op on web
@@ -34,7 +37,7 @@ export default function LogScreen() {
   const rtl = isRTL(settings.language);
   const logs = Object.entries(getAllLogs()).sort(([a], [b]) => b.localeCompare(a));
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, rtl && { direction: "rtl" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { direction: "rtl" }]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "daily_log")}</Text>
       <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
@@ -69,17 +72,17 @@ export default function LogScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
-  addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
+  addButtonText: { color: "#fff", fontFamily: FONT_BOLD, fontSize: 13 },
   deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#f0e2e8" },
-  deleteButtonText: { color: "#C97B96", fontFamily: "DMSans_500Medium", fontSize: 12 },
+  deleteButtonText: { color: "#C97B96", fontFamily: FONT_MEDIUM, fontSize: 12 },
   deleteConfirm: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#f0e2e8" },
   deleteConfirmRow: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 10 },
   deleteCancelButton: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#F5E8EE" },
-  deleteCancelText: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 },
-  date: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
-  body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 3 },
+  deleteCancelText: { color: "#2E1A24", fontFamily: FONT_MEDIUM, fontSize: 12 },
+  date: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
+  body: { color: "#8e7480", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 3 },
 });
