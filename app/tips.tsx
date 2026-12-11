@@ -30,7 +30,7 @@ export default function TipsScreen() {
       <BrandLockup />
       {pillar ? null : (
         <Text style={[styles.heading, rtl && styles.rtlText]}>
-          {translate(settings.language, "nav_tips")}
+          {translate(settings.language, "tips_title")}
         </Text>
       )}
       <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} pillar={pillar} />
