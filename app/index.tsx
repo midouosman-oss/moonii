@@ -78,6 +78,24 @@ const WHEEL_ARC_OFFSET: Record<Phase, number> = {
   follicular: (-3 * WHEEL_C) / 4,
 };
 
+// Day ranges of each phase for the wheel preview (mirrors the phaseForDay
+// logic in app/cycle.tsx): menstrual = first periodLength days, follicular =
+// up to the day before ovulation, ovulatory = 3 days from mid-cycle,
+// luteal = the rest. Clamped so the range is never empty.
+function phaseDayRange(phase: Phase, cycleLength: number, periodLength: number): [number, number] {
+  const ovulationStart = Math.floor(cycleLength / 2);
+  switch (phase) {
+    case "menstrual":
+      return [1, Math.max(1, periodLength)];
+    case "follicular":
+      return [periodLength + 1, Math.max(periodLength + 1, ovulationStart - 1)];
+    case "ovulatory":
+      return [ovulationStart, Math.min(cycleLength, ovulationStart + 2)];
+    case "luteal":
+      return [Math.min(cycleLength, ovulationStart + 3), cycleLength];
+  }
+}
+
 const TODAYS_INSIGHT: Record<Phase, string> = {
   menstrual:
     "Your body is doing a lot right now. Keep things light today — gentle movement, warming food and early rest will go a long way.",
@@ -170,6 +188,42 @@ function AnimatedCard({
     <Animated.View style={{ opacity, transform: [{ translateY }] }}>
       {children}
     </Animated.View>
+  );
+}
+
+// ─── Hoverable row/button ───────────────────────────────────────────────────
+// Web hover feedback (Pressable onHoverIn/onHoverOut) with the same tap
+// behaviour on touch. Deliberately subtle — a blush tint plus a 1% grow —
+// so the app feels alive without leaving Mandeep's calm palette.
+function Hoverable({
+  children,
+  style,
+  onPress,
+  accessibilityRole,
+  accessibilityLabel,
+}: {
+  children: React.ReactNode;
+  style?: any;
+  onPress?: () => void;
+  accessibilityRole?: "button";
+  accessibilityLabel?: string;
+}) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Pressable
+      onPress={onPress}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [
+        style,
+        hovered && { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
+        pressed && { opacity: 0.85 },
+      ]}
+    >
+      {children}
+    </Pressable>
   );
 }
 
@@ -611,6 +665,20 @@ export default function HomeScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [localeVisible, setLocaleVisible] = useState(false);
 
+  // Wheel interactivity: hovering the wheel grows it slightly; hovering or
+  // tapping a phase tab previews that phase (its arc thickens, the others
+  // dim, the centre shows its name and day range). Tap toggles the preview.
+  const [previewPhase, setPreviewPhase] = useState<Phase | null>(null);
+  const wheelScale = useRef(new Animated.Value(1)).current;
+  const animateWheel = useCallback((to: number) => {
+    Animated.timing(wheelScale, {
+      toValue: to,
+      duration: 180,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [wheelScale]);
+
   // Все Hooks вызываются до условных return
   const nowLocal = new Date();
   const today = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, "0")}-${String(nowLocal.getDate()).padStart(2, "0")}`;
@@ -637,6 +705,12 @@ export default function HomeScreen() {
   );
 
   const phaseColor = PHASE_COLORS[currentPhase];
+  // Phase shown on the wheel: the previewed one while hovering/tapping a
+  // phase tab, otherwise the current phase.
+  const shownPhase = previewPhase ?? currentPhase;
+  const previewRange = previewPhase
+    ? phaseDayRange(previewPhase, settings.cycleLength, settings.periodLength)
+    : null;
 
   // One rotating tip per day, drawn from the phase-aware tip library so the
   // daily tip always matches the current phase and region.
@@ -683,60 +757,78 @@ export default function HomeScreen() {
         <AnimatedCard delay={80}>
           <Text style={styles.sectionLabel}>{translate(settings.language, "your_cycle")}</Text>
 
-          <TouchableOpacity
-            activeOpacity={0.94}
-            accessibilityRole="button"
-            accessibilityLabel={translate(settings.language, "your_cycle")}
-            onPress={() => router.push("/cycle")}
-            style={styles.cycleCard}
-          >
-            <View style={styles.homeWheel}>
-              <Svg width={210} height={210} style={styles.homeWheelSvg}>
-                <Circle cx={105} cy={105} r={WHEEL_R} fill="none" stroke="#F5E8EE" strokeWidth={16} />
-                {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
-                  <Circle
-                    key={phase}
-                    cx={105}
-                    cy={105}
-                    r={WHEEL_R}
-                    fill="none"
-                    stroke={PHASE_COLORS[phase]}
-                    strokeWidth={16}
-                    strokeLinecap="butt"
-                    strokeDasharray={`${WHEEL_C / 4} ${(3 * WHEEL_C) / 4}`}
-                    strokeDashoffset={WHEEL_ARC_OFFSET[phase]}
-                  />
-                ))}
-              </Svg>
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.homeWheelMarker,
-                  {
-                    left: 105 + WHEEL_R * Math.cos(wheelAngle) - 4,
-                    top: 105 + WHEEL_R * Math.sin(wheelAngle) - 4,
-                  },
-                ]}
-              />
-              <View style={styles.homeWheelCenter}>
-                <Text style={[styles.homeWheelDay, { color: phaseColor }]}>{cycleDay}</Text>
-                <Text style={styles.homeWheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
-                <Text style={[styles.homeWheelPhase, { color: phaseColor }]}>{translate(settings.language, currentPhase)}</Text>
-                <Text style={styles.homeWheelLength}>{settings.cycleLength} {translate(settings.language, "cycle")}</Text>
-              </View>
-            </View>
-            <View style={styles.homePhaseTabs}>
-              {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
-                <View key={phase} style={[styles.homePhaseTab, currentPhase === phase && { backgroundColor: PHASE_COLORS[phase] + "18", borderColor: PHASE_COLORS[phase] }]}>
-                  <View style={[styles.homePhaseDot, { backgroundColor: PHASE_COLORS[phase] }]} />
-                  <Text style={[styles.homePhaseText, currentPhase === phase && { color: PHASE_COLORS[phase] }]} numberOfLines={1}>
-                    {translate(settings.language, phase)}
+          <View style={styles.cycleCard}>
+            <Pressable
+              testID="home-wheel"
+              accessibilityRole="button"
+              accessibilityLabel={translate(settings.language, "your_cycle")}
+              onPress={() => router.push("/cycle")}
+              onHoverIn={() => animateWheel(1.05)}
+              onHoverOut={() => animateWheel(1)}
+              style={({ pressed }) => [styles.homeWheelPress, pressed && { opacity: 0.94 }]}
+            >
+              <Animated.View style={[styles.homeWheel, { transform: [{ scale: wheelScale }] }]}>
+                <Svg width={210} height={210} style={styles.homeWheelSvg}>
+                  <Circle cx={105} cy={105} r={WHEEL_R} fill="none" stroke="#F5E8EE" strokeWidth={16} />
+                  {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
+                    <Circle
+                      key={phase}
+                      cx={105}
+                      cy={105}
+                      r={WHEEL_R}
+                      fill="none"
+                      stroke={PHASE_COLORS[phase]}
+                      strokeWidth={phase === shownPhase ? 21 : 16}
+                      strokeLinecap="butt"
+                      strokeDasharray={`${WHEEL_C / 4} ${(3 * WHEEL_C) / 4}`}
+                      strokeDashoffset={WHEEL_ARC_OFFSET[phase]}
+                      opacity={previewPhase && phase !== previewPhase ? 0.4 : 1}
+                    />
+                  ))}
+                </Svg>
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.homeWheelMarker,
+                    {
+                      left: 105 + WHEEL_R * Math.cos(wheelAngle) - 4,
+                      top: 105 + WHEEL_R * Math.sin(wheelAngle) - 4,
+                    },
+                  ]}
+                />
+                <View style={styles.homeWheelCenter}>
+                  <Text style={[styles.homeWheelDay, { color: PHASE_COLORS[shownPhase] }]}>{cycleDay}</Text>
+                  <Text style={styles.homeWheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
+                  <Text style={[styles.homeWheelPhase, { color: PHASE_COLORS[shownPhase] }]}>{translate(settings.language, shownPhase)}</Text>
+                  <Text style={styles.homeWheelLength}>
+                    {previewRange
+                      ? `${previewRange[0]}–${previewRange[1]} ${translate(settings.language, "days_unit")}`
+                      : `${settings.cycleLength} ${translate(settings.language, "cycle")}`}
                   </Text>
                 </View>
+              </Animated.View>
+            </Pressable>
+            <View style={styles.homePhaseTabs}>
+              {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
+                <Pressable
+                  key={phase}
+                  testID={`phase-tab-${phase}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: shownPhase === phase }}
+                  onHoverIn={() => setPreviewPhase(phase)}
+                  onHoverOut={() => setPreviewPhase(null)}
+                  onPress={() => setPreviewPhase((p) => (p === phase ? null : phase))}
+                  style={[styles.homePhaseTab, shownPhase === phase && { backgroundColor: PHASE_COLORS[phase] + "18", borderColor: PHASE_COLORS[phase] }]}
+                >
+                  <View style={[styles.homePhaseDot, { backgroundColor: PHASE_COLORS[phase] }]} />
+                  <Text style={[styles.homePhaseText, shownPhase === phase && { color: PHASE_COLORS[phase] }]} numberOfLines={1}>
+                    {translate(settings.language, phase)}
+                  </Text>
+                </Pressable>
               ))}
             </View>
             <Text style={styles.homeWheelHint}>{translate(settings.language, "cycle_day_description", { day: cycleDay })}</Text>
-          </TouchableOpacity>
+          </View>
         </AnimatedCard>
 
         <AnimatedCard delay={160}>
@@ -753,36 +845,36 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={220}>
-          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button">
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button">
             <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color="#C97B96" />
             </View>
             <Text style={{ flex: 1, color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
             <Feather name="chevron-right" size={18} color="#C97B96" />
-          </TouchableOpacity>
+          </Hoverable>
         </AnimatedCard>
 
         <AnimatedCard delay={240}>
-          <Text style={styles.sectionLabel}>{translate(settings.language, "nav_tips")}</Text>
+          <Text style={styles.sectionLabel}>{translate(settings.language, "nav_pillars")}</Text>
           <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
             {(["Movement", "Mind", "Nourishment"] as const).map((pillar) => (
-              <TouchableOpacity key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/pillars")}>
+              <Hoverable key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/pillars")}>
                 <Text style={{ color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{translate(settings.language, pillar.toLowerCase()).toUpperCase()}</Text>
-              </TouchableOpacity>
+              </Hoverable>
             ))}
           </View>
           <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact />
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
-          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
               <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>{translate(settings.language, "articles_coming_soon")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
-          </TouchableOpacity>
+          </Hoverable>
         </AnimatedCard>
 
         {dailyTip ? (
@@ -1008,6 +1100,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   homeWheel: { width: 210, height: 210, alignItems: "center", justifyContent: "center" },
+  homeWheelPress: { width: 210, height: 210 },
   homeWheelSvg: { position: "absolute" },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
