@@ -28,11 +28,18 @@ test('Signed-out root shows the onboarding site; Begin leads into the existing o
   await page.getByTestId('landing-phase-luteal').click();
   await expect(page.locator('text=Days 17–28 · Wind-down').first()).toBeVisible();
 
-  // Language toggle: full Russian copy.
+  // Language selector: all 17 app locales, full translated copy.
+  await page.getByTestId('landing-lang-menu').click();
   await page.getByTestId('landing-lang-ru').click();
   await expect(
     page.locator('text=Четыре фазы, один ритм').first(),
   ).toBeVisible({ timeout: 10000 });
+  await page.getByTestId('landing-lang-menu').click();
+  await page.getByTestId('landing-lang-es').click();
+  await expect(
+    page.locator('text=Cuatro fases, un mismo ritmo').first(),
+  ).toBeVisible({ timeout: 10000 });
+  await page.getByTestId('landing-lang-menu').click();
   await page.getByTestId('landing-lang-en').click();
   await expect(
     page.locator('text=Four phases, one rhythm').first(),

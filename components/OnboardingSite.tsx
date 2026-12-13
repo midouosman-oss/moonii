@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import Svg, { Circle } from "react-native-svg";
 import BrandLockup from "@/components/BrandLockup";
-import { translate, isRTL } from "@/lib/i18n";
+import { LANGUAGES, translate, isRTL } from "@/lib/i18n";
 import { landingText } from "@/lib/landingI18n";
 import type { Phase } from "@/context/CycleContext";
 
@@ -162,6 +162,9 @@ export default function OnboardingSite({
   const app = (key: string) => translate(language, key);
 
   const [previewPhase, setPreviewPhase] = useState<Phase>("follicular");
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const currentLanguage =
+    LANGUAGES.find((item) => item.code === language) ?? LANGUAGES[0];
   const wheelScale = useRef(new Animated.Value(1)).current;
   const animateWheel = useCallback(
     (to: number) => {
@@ -215,30 +218,63 @@ export default function OnboardingSite({
       <View style={styles.header}>
         <BrandLockup large />
         <View style={styles.headerActions}>
-          <View style={styles.langToggle}>
-            {(["en", "ru"] as const).map((code) => (
-              <Pressable
-                key={code}
-                testID={`landing-lang-${code}`}
-                accessibilityRole="button"
-                accessibilityLabel={code === "en" ? "English" : "Русский"}
-                accessibilityState={{ selected: language === code }}
-                onPress={() => onLanguageChange(code)}
-                style={[
-                  styles.langOption,
-                  language === code && styles.langOptionActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.langOptionText,
-                    language === code && styles.langOptionTextActive,
-                  ]}
-                >
-                  {code.toUpperCase()}
-                </Text>
-              </Pressable>
-            ))}
+          <View style={styles.langMenuWrap}>
+            <Pressable
+              testID="landing-lang-menu"
+              accessibilityRole="button"
+              accessibilityLabel={app("choose_language")}
+              accessibilityState={{ expanded: langMenuOpen }}
+              onPress={() => setLangMenuOpen((open) => !open)}
+              style={({ pressed }) => [
+                styles.langMenuButton,
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Feather name="globe" size={15} color="#8F7180" />
+              <Text style={styles.langMenuButtonText}>
+                {currentLanguage.label}
+              </Text>
+              <Feather
+                name={langMenuOpen ? "chevron-up" : "chevron-down"}
+                size={15}
+                color="#8F7180"
+              />
+            </Pressable>
+            {langMenuOpen ? (
+              <View style={styles.langMenu}>
+                {LANGUAGES.map((item) => (
+                  <Pressable
+                    key={item.code}
+                    testID={`landing-lang-${item.code}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={item.label}
+                    accessibilityState={{ selected: language === item.code }}
+                    onPress={() => {
+                      onLanguageChange(item.code);
+                      setLangMenuOpen(false);
+                    }}
+                    style={({ pressed }) => [
+                      styles.langMenuItem,
+                      language === item.code && styles.langMenuItemActive,
+                      pressed && { opacity: 0.8 },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.langMenuItemText,
+                        language === item.code &&
+                          styles.langMenuItemTextActive,
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                    {language === item.code ? (
+                      <Feather name="check" size={15} color="#C97B96" />
+                    ) : null}
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
           </View>
           <Pressable
             testID="landing-sign-in"
@@ -504,6 +540,8 @@ const styles = StyleSheet.create({
     paddingBottom: 56,
   },
   header: {
+    position: "relative",
+    zIndex: 100,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -512,22 +550,57 @@ const styles = StyleSheet.create({
     marginBottom: 36,
   },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 16 },
-  langToggle: {
+  langMenuWrap: { position: "relative", zIndex: 50 },
+  langMenuButton: {
     flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
     borderRadius: 20,
-    overflow: "hidden",
     borderWidth: 1,
     borderColor: "#EADBE2",
     backgroundColor: "#FFFFFF",
+    paddingVertical: 8,
+    paddingHorizontal: 14,
   },
-  langOption: { paddingVertical: 7, paddingHorizontal: 14 },
-  langOptionActive: { backgroundColor: "#F5E8EE" },
-  langOptionText: {
+  langMenuButtonText: {
     fontFamily: "DMSans_500Medium",
-    fontSize: 12,
-    color: "#8F7180",
+    fontSize: 13,
+    color: "#2E1A24",
   },
-  langOptionTextActive: { color: "#2E1A24", fontFamily: "DMSans_700Bold" },
+  langMenu: {
+    position: "absolute",
+    zIndex: 100,
+    top: 44,
+    right: 0,
+    width: 300,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#EADBE2",
+    backgroundColor: "#FFFFFF",
+    paddingVertical: 6,
+    shadowColor: "#2E1A24",
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  langMenuItem: {
+    flexBasis: "50%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  langMenuItemActive: { backgroundColor: "#F5E8EE" },
+  langMenuItemText: {
+    fontFamily: "DMSans_500Medium",
+    fontSize: 14,
+    color: "#5B4550",
+  },
+  langMenuItemTextActive: { color: "#2E1A24", fontFamily: "DMSans_700Bold" },
   signInLink: { paddingVertical: 8, paddingHorizontal: 4 },
   signInLinkText: {
     fontFamily: "DMSans_700Bold",
