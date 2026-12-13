@@ -16,6 +16,9 @@ import { Redirect } from "expo-router";
 import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import Svg, { Circle } from "react-native-svg";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, labelTracking } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
+import { daysUnit } from "@/lib/plural";
 
 const COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
@@ -74,6 +77,7 @@ function nextPeriodDate(cycleDay: number, cycleLength: number): Date {
 
 export default function CycleScreen() {
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings, currentPhase, cycleDay, getAllLogs } = useCycle();
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
@@ -172,6 +176,7 @@ export default function CycleScreen() {
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: 36 },
+        desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH),
         rtl && { direction: "rtl" },
       ]}
       showsVerticalScrollIndicator={false}
@@ -236,7 +241,7 @@ export default function CycleScreen() {
         </Text>
       </View>
 
-      <Text style={[styles.sectionLabel, rtl && styles.rtlText]}>{translate(settings.language, "current_phase")}</Text>
+      <Text style={[styles.sectionLabel, labelTracking(settings.language), rtl && styles.rtlText]}>{translate(settings.language, "current_phase")}</Text>
       <View style={styles.phaseTabs}>
         {PHASES.map((phase) => {
           const isActive = activePhase === phase;
@@ -267,7 +272,7 @@ export default function CycleScreen() {
       <View style={styles.daysCard}>
         <View style={styles.daysHeader}>
           <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
-          <Text style={[styles.daysCount, rtl && styles.rtlText]}>{cycleLength} {translate(settings.language, "days_unit")}</Text>
+          <Text style={[styles.daysCount, rtl && styles.rtlText]}>{cycleLength} {daysUnit(settings.language, cycleLength, translate(settings.language, "days_unit"))}</Text>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.daysRow, rtl && { direction: "rtl" }]}>
           {dayNumbers.map((day) => {
@@ -314,35 +319,35 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   content: { paddingHorizontal: 22 },
-  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
+  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 22 },
   wheelCard: { backgroundColor: "#fff", borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
   wheelPress: { width: 244, height: 244 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
   wheelSvg: { position: "absolute" },
   wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: "CormorantGaramond_300Light_Italic" },
-  wheelDayLabel: { color: "#b09aa5", fontSize: 9, letterSpacing: 1.5, fontFamily: "DMSans_700Bold", textAlign: "center" },
-  wheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 13, marginTop: 7 },
-  wheelDate: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 13, marginTop: 14, textAlign: "center" },
-  wheelHint: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 7 },
-  sectionLabel: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 2, marginBottom: 10 },
+  wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: FONT_HEADING },
+  wheelDayLabel: { color: "#b09aa5", fontSize: 9, letterSpacing: 1.5, fontFamily: FONT_BOLD, textAlign: "center" },
+  wheelPhase: { fontFamily: FONT_BOLD, fontSize: 13, marginTop: 7 },
+  wheelDate: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13, marginTop: 14, textAlign: "center" },
+  wheelHint: { color: "#8e7480", fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 7 },
+  sectionLabel: { color: "#c0a0b0", fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2, marginBottom: 10 },
   phaseTabs: { flexDirection: "row", gap: 6, marginBottom: 20 },
   phaseTab: { flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 13, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 3, paddingVertical: 10 },
   phaseDot: { width: 7, height: 7, borderRadius: 4 },
-  phaseTabText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 9, textAlign: "center" },
+  phaseTabText: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
   phaseTabDisabled: { opacity: 0.35 },
   daysCard: { backgroundColor: "#fff", borderRadius: 20, paddingVertical: 17, marginBottom: 15 },
   daysHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, marginBottom: 13 },
-  cardLabel: { color: "#c0a0b0", fontFamily: "DMSans_700Bold", fontSize: 9, letterSpacing: 1.5 },
-  daysCount: { color: "#a8788c", fontFamily: "DMSans_500Medium", fontSize: 11 },
+  cardLabel: { color: "#c0a0b0", fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.5 },
+  daysCount: { color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 11 },
   daysRow: { paddingHorizontal: 14, gap: 7 },
   dayButton: { width: 34, height: 46, borderRadius: 17, borderWidth: 1, borderColor: "transparent", backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  dayNumber: { color: "#6f5964", fontFamily: "DMSans_500Medium", fontSize: 12 },
-  dayNumberSelected: { color: "#fff", fontFamily: "DMSans_700Bold" },
+  dayNumber: { color: "#6f5964", fontFamily: FONT_MEDIUM, fontSize: 12 },
+  dayNumberSelected: { color: "#fff", fontFamily: FONT_BOLD },
   dayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 5 },
   infoCard: { backgroundColor: "#fff", borderRadius: 20, padding: 20, marginBottom: 14 },
-  cardTitle: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 18, marginTop: 9 },
-  body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 8 },
+  cardTitle: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 18, marginTop: 9 },
+  body: { color: "#8e7480", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 8 },
 });

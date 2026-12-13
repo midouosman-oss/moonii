@@ -7,6 +7,8 @@ import { useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import TipLibrary from "@/components/TipLibrary";
 import type { Tip } from "@/data/tipLibrary";
+import { FONT_HEADING } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 
 const PILLAR_PARAMS: Tip["pillar"][] = ["Movement", "Mind", "Nourishment"];
 
@@ -14,6 +16,7 @@ const PILLAR_PARAMS: Tip["pillar"][] = ["Movement", "Mind", "Nourishment"];
  * one pillar's tips when opened from the Pillars screen. */
 export default function TipsScreen() {
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings, currentPhase } = useCycle();
   const params = useLocalSearchParams<{ pillar?: string }>();
 
@@ -26,7 +29,7 @@ export default function TipsScreen() {
   const rtl = isRTL(settings.language);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       {pillar ? null : (
         <Text style={[styles.heading, rtl && styles.rtlText]}>
@@ -41,5 +44,5 @@ export default function TipsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
 });

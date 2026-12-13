@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { FONT_HEADING } from "@/lib/fonts";
 
 /** Original Moonii signature: lowercase Cormorant italic wordmark + three interlocking circles. */
 export default function BrandLockup({ large = false }: { large?: boolean }) {
@@ -24,6 +25,6 @@ const styles = StyleSheet.create({
   rightCircle: { left: 11, top: 9 },
   lockupLarge: { gap: 10 },
   markLarge: { transform: [{ scale: 1.15 }] },
-  wordmark: { color: "#1A0E14", fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 22, lineHeight: 25 },
+  wordmark: { color: "#1A0E14", fontFamily: FONT_HEADING, fontSize: 22, lineHeight: 25 },
   wordmarkLarge: { fontSize: 34, lineHeight: 38, letterSpacing: 1 },
 });

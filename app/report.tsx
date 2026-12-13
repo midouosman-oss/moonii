@@ -5,6 +5,9 @@ import { Redirect } from "expo-router";
 import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, translateOption, isRTL } from "@/lib/i18n";
 import BrandLockup from "@/components/BrandLockup";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
+import { loggedDaysLabel } from "@/lib/plural";
 
 const PHASE_COLORS: Record<string, string> = {
   menstrual: "#C97B96",
@@ -39,6 +42,7 @@ function phaseColorForDate(dateKey: string, lastPeriodStart: string | null, cycl
 
 export default function ReportScreen() {
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings, getAllLogs } = useCycle();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
@@ -63,7 +67,7 @@ export default function ReportScreen() {
   const monthName = translate(settings.language, `month_${month}`);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, rtl && { direction: "rtl" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { direction: "rtl" }]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
 
@@ -101,7 +105,7 @@ export default function ReportScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={[styles.sub, rtl && styles.rtlText]}>{monthLogs.length} {translate(settings.language, "logged_days")}</Text>
+        <Text style={[styles.sub, rtl && styles.rtlText]}>{monthLogs.length} {loggedDaysLabel(settings.language, monthLogs.length, translate(settings.language, "logged_days"))}</Text>
         {moodList.length === 0 ? (
           <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "no_mood_data")}</Text>
         ) : (
@@ -133,19 +137,19 @@ export default function ReportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
   navRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   navBtn: { fontSize: 24, color: "#C97B96", paddingHorizontal: 12 },
-  monthLabel: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 16 },
+  monthLabel: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 16 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
   weekRow: { flexDirection: "row", marginBottom: 6 },
-  weekDay: { flex: 1, textAlign: "center", color: "#a8788c", fontFamily: "DMSans_500Medium", fontSize: 11 },
+  weekDay: { flex: 1, textAlign: "center", color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 11 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   cell: { width: "14.28%", aspectRatio: 1, alignItems: "center", justifyContent: "center" },
-  dayNum: { color: "#2E1A24", fontFamily: "DMSans_400Regular", fontSize: 12 },
+  dayNum: { color: "#2E1A24", fontFamily: FONT_BODY, fontSize: 12 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
-  sub: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
-  body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21 },
+  sub: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
+  body: { color: "#8e7480", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   bar: { height: 8, borderRadius: 4 },
 });

@@ -12,6 +12,8 @@ import {
   articleTextFor,
   articlesUseFallback,
 } from "@/components/ArticleShared";
+import { FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 
 /** Community (inner destination, not a tab): the approved three-women
  * artwork, then the real article list — replacing "Articles coming soon".
@@ -19,6 +21,7 @@ import {
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings } = useCycle();
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
@@ -32,6 +35,7 @@ export default function CommunityScreen() {
         styles.content,
         { paddingTop: insets.top + 24 },
         rtl && { direction: "rtl" },
+        desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH),
       ]}
       showsVerticalScrollIndicator={false}
     >
@@ -144,7 +148,7 @@ const styles = StyleSheet.create({
   heading: {
     color: "#1A0E14",
     fontSize: 32,
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     marginTop: 5,
     marginBottom: 18,
   },
@@ -159,14 +163,14 @@ const styles = StyleSheet.create({
   artwork: { width: 168, height: 168 },
   artworkText: {
     color: "#2E1A24",
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     fontSize: 19,
     textAlign: "center",
   },
   sectionHeading: {
     color: "#1A0E14",
     fontSize: 27,
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     marginBottom: 6,
   },
   languageNote: {
@@ -185,7 +189,7 @@ const styles = StyleSheet.create({
   cardHovered: { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
   cardTitle: {
     color: "#1A0E14",
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     fontSize: 24,
     lineHeight: 29,
   },
@@ -201,5 +205,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 2,
   },
-  readTime: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 12 },
+  readTime: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 12 },
 });
