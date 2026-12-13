@@ -8,6 +8,8 @@ import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import { getTipsForPhase, type Tip } from "@/data/tipLibrary";
 import { TipCard } from "@/components/TipLibrary";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING } from "@/lib/fonts";
+import { useIsDesktop, desktopContentStyle } from "@/lib/layout";
 
 const PHASE_COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
@@ -26,6 +28,7 @@ const PILLARS: { name: Tip["pillar"]; key: string }[] = [
 
 export default function PillarsScreen() {
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktop();
   const router = useRouter();
   const { ready, hasOnboarded, settings, currentPhase } = useCycle();
 
@@ -37,7 +40,7 @@ export default function PillarsScreen() {
   const phaseTips = getTipsForPhase(currentPhase, settings.region);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }, desktopContentStyle(isDesktop)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
       <Text style={[styles.subheading, rtl && styles.rtlText]}>
@@ -76,12 +79,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   rtlRow: { flexDirection: "row-reverse" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 6 },
-  subheading: { color: "#1A0E14", fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 20, lineHeight: 26, marginBottom: 6 },
-  intro: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12, lineHeight: 19, marginBottom: 18 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 6 },
+  subheading: { color: "#1A0E14", fontFamily: FONT_HEADING, fontSize: 20, lineHeight: 26, marginBottom: 6 },
+  intro: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, marginBottom: 18 },
   pillarBlock: { marginBottom: 18 },
   pillarHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8, marginLeft: 2 },
   pillarDot: { width: 8, height: 8, borderRadius: 4 },
-  pillarName: { flex: 1, color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 11, letterSpacing: 2 },
-  disclaimer: { fontFamily: "DMSans_400Regular", fontSize: 10, lineHeight: 16, color: "#a8788c", marginTop: 2 },
+  pillarName: { flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 11, letterSpacing: 2 },
+  disclaimer: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 16, color: "#a8788c", marginTop: 2 },
 });

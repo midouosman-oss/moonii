@@ -12,6 +12,7 @@ import {
   Modal,
   Pressable,
   Easing,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoHaptics from "expo-haptics";
@@ -26,6 +27,8 @@ import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
 import Svg, { Circle } from "react-native-svg";
+import { useIsDesktop, desktopContentStyle, DESKTOP_MAX_WIDTH } from "@/lib/layout";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, labelTracking } from "@/lib/fonts";
 
 // ─── Haptics: safe for web and native ────────────────────────────────────────
 
@@ -201,12 +204,14 @@ function Hoverable({
   onPress,
   accessibilityRole,
   accessibilityLabel,
+  testID,
 }: {
   children: React.ReactNode;
   style?: any;
   onPress?: () => void;
   accessibilityRole?: "button";
   accessibilityLabel?: string;
+  testID?: string;
 }) {
   const [hovered, setHovered] = useState(false);
   return (
@@ -216,6 +221,7 @@ function Hoverable({
       onHoverOut={() => setHovered(false)}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
+      testID={testID}
       style={({ pressed }) => [
         style,
         hovered && { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
@@ -314,7 +320,7 @@ function ChipRow({
                 styles.chipText,
                 isSelected && {
                   color: "#1A0E14",
-                  fontFamily: "DMSans_500Medium" as const,
+                  fontFamily: FONT_MEDIUM,
                 },
               ]}
             >
@@ -397,7 +403,7 @@ function DraggableSlider({
               style={styles.sliderPoint}
               activeOpacity={0.75}
             >
-              <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: "DMSans_700Bold" }]}>
+              <Text numberOfLines={2} style={[styles.sliderLabel, active && { color: phaseColor, fontFamily: FONT_BOLD }]}>
                 {translateOption(language, option)}
               </Text>
             </TouchableOpacity>
@@ -650,6 +656,8 @@ export function LogModal({
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const isDesktop = useIsDesktop();
+  const { width: windowWidth } = useWindowDimensions();
 
   const {
     ready,
@@ -733,11 +741,14 @@ export default function HomeScreen() {
     <View style={[styles.container, isRTL(settings.language) ? { direction: "rtl" } : null]}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: topPad,
-          paddingBottom: 120,
-        }}
+        contentContainerStyle={[
+          {
+            paddingHorizontal: 20,
+            paddingTop: topPad,
+            paddingBottom: 120,
+          },
+          desktopContentStyle(isDesktop),
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <AnimatedCard delay={0}>
@@ -754,8 +765,10 @@ export default function HomeScreen() {
           </Text>
         </AnimatedCard>
 
+        <View style={{ flexDirection: isDesktop ? "row" : "column", gap: isDesktop ? 24 : 0, alignItems: "flex-start" }}>
+        <View style={{ flex: isDesktop ? 1.05 : undefined, width: "100%" }}>
         <AnimatedCard delay={80}>
-          <Text style={styles.sectionLabel}>{translate(settings.language, "your_cycle")}</Text>
+          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "your_cycle")}</Text>
 
           <View style={styles.cycleCard}>
             <Pressable
@@ -832,7 +845,7 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={160}>
-          <Text style={styles.sectionLabel}>{translate(settings.language, "today_insight")}</Text>
+          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "today_insight")}</Text>
 
           <View style={styles.insightCard}>
             <View
@@ -844,22 +857,24 @@ export default function HomeScreen() {
           </View>
         </AnimatedCard>
 
+        </View>
+        <View style={{ flex: isDesktop ? 1 : undefined, width: "100%" }}>
         <AnimatedCard delay={220}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button">
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20, marginRight: !isLogged ? 64 : 0 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
             <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color="#C97B96" />
             </View>
-            <Text style={{ flex: 1, color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+            <Text style={{ flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
         </AnimatedCard>
 
         <AnimatedCard delay={240}>
-          <Text style={styles.sectionLabel}>{translate(settings.language, "nav_pillars")}</Text>
+          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "nav_pillars")}</Text>
           <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
             {(["Movement", "Mind", "Nourishment"] as const).map((pillar) => (
               <Hoverable key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/pillars")}>
-                <Text style={{ color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{translate(settings.language, pillar.toLowerCase()).toUpperCase()}</Text>
+                <Text style={{ color: "#2E1A24", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, pillar.toLowerCase()).toUpperCase()}</Text>
               </Hoverable>
             ))}
           </View>
@@ -867,11 +882,11 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12, marginRight: !isLogged ? 64 : 0 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>{translate(settings.language, "articles_coming_soon")}</Text>
+              <Text style={{ color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
+              <Text style={{ color: "#8e7480", fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_coming_soon")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
@@ -879,13 +894,13 @@ export default function HomeScreen() {
 
         {dailyTip ? (
           <AnimatedCard delay={300}>
-            <Text style={styles.sectionLabel}>{translate(settings.language, "daily_care")}</Text>
+            <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_care")}</Text>
             <TipCard tip={dailyTip} language={settings.language} compact phase={currentPhase} />
           </AnimatedCard>
         ) : null}
 
         <AnimatedCard delay={320}>
-          <Text style={styles.sectionLabel}>{translate(settings.language, "daily_log")}</Text>
+          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_log")}</Text>
 
           <View style={styles.logCard}>
             {isLogged ? (
@@ -980,16 +995,22 @@ export default function HomeScreen() {
             )}
           </View>
         </AnimatedCard>
+        </View>
+        </View>
       </ScrollView>
 
       {!isLogged && (
         <View
           style={[
             styles.fabWrap,
-            { bottom: Platform.OS === "web" ? 88 : 68 + insets.bottom },
+            {
+              bottom: Platform.OS === "web" ? 88 : 68 + insets.bottom,
+              right: isDesktop ? Math.max(20, (windowWidth - DESKTOP_MAX_WIDTH) / 2 + 20) : 20,
+            },
           ]}
         >
           <TouchableOpacity
+            testID="home-fab"
             style={[styles.fab, { backgroundColor: phaseColor }]}
             onPress={() => {
               setModalVisible(true);
@@ -1047,21 +1068,21 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   localeButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 20, backgroundColor: "#fff", marginBottom: 7 },
-  localeButtonText: { fontFamily: "DMSans_500Medium", fontSize: 9, color: "#a8788c", maxWidth: 125 },
+  localeButtonText: { fontFamily: FONT_MEDIUM, fontSize: 9, color: "#a8788c", maxWidth: 125 },
   localeBackdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.35)", justifyContent: "center", padding: 18 },
   localeSheet: { maxHeight: "85%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  localeTitle: { fontFamily: "DMSans_700Bold", fontSize: 17, color: "#1A0E14" },
-  localeSection: { fontFamily: "DMSans_700Bold", fontSize: 10, letterSpacing: 1.4, color: "#a8788c", marginTop: 14, marginBottom: 5 },
+  localeTitle: { fontFamily: FONT_BOLD, fontSize: 17, color: "#1A0E14" },
+  localeSection: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.4, color: "#a8788c", marginTop: 14, marginBottom: 5 },
   localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 7 },
-  localeOptionText: { fontFamily: "DMSans_400Regular", fontSize: 13, color: "#5b4550" },
+  localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: "#5b4550" },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
-  localeDoneText: { fontFamily: "DMSans_700Bold", color: "#fff", fontSize: 13 },
+  localeDoneText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
   container: { flex: 1, backgroundColor: "#fdf6f4" },
   scroll: { flex: 1 },
 
   wordmark: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     fontSize: 34,
     color: "#1A0E14",
     letterSpacing: 2,
@@ -1069,14 +1090,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   greeting: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 14,
     color: "#a8788c",
     marginBottom: 24,
   },
 
   sectionLabel: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 2.5,
     color: "#c0a0b0",
@@ -1104,15 +1125,15 @@ const styles = StyleSheet.create({
   homeWheelSvg: { position: "absolute" },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  homeWheelDay: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 55, lineHeight: 59 },
-  homeWheelDayLabel: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
-  homeWheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 12, marginTop: 6 },
-  homeWheelLength: { fontFamily: "DMSans_400Regular", fontSize: 10, color: "#a8788c", marginTop: 2 },
+  homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 55, lineHeight: 59 },
+  homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
+  homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
+  homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: "#a8788c", marginTop: 2 },
   homePhaseTabs: { flexDirection: "row", width: "100%", gap: 5, marginTop: 12 },
   homePhaseTab: { flex: 1, minHeight: 34, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
   homePhaseDot: { width: 5, height: 5, borderRadius: 3 },
-  homePhaseText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 8, textAlign: "center" },
-  homeWheelHint: { fontFamily: "DMSans_400Regular", fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
+  homePhaseText: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 8, textAlign: "center" },
+  homeWheelHint: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
   cycleCardInner: {
     flexDirection: "row",
     alignItems: "center",
@@ -1121,12 +1142,12 @@ const styles = StyleSheet.create({
   },
   dayBlock: { alignItems: "center", minWidth: 80 },
   dayNumber: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     fontSize: 72,
     lineHeight: 78,
   },
   dayLabel: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 8,
     letterSpacing: 2,
     color: "#c0a0b0",
@@ -1135,9 +1156,9 @@ const styles = StyleSheet.create({
   },
   divider: { width: 1, height: 90, marginHorizontal: 20 },
   phaseBlock: { flex: 1, gap: 4 },
-  phaseName: { fontFamily: "DMSans_700Bold", fontSize: 18 },
+  phaseName: { fontFamily: FONT_BOLD, fontSize: 18 },
   cycleLength: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 11,
     color: "#a8788c",
   },
@@ -1149,18 +1170,18 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   phaseBadgeText: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 1,
   },
   phaseDescription: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     fontSize: 15,
     color: "#2E1A24",
     marginTop: 2,
   },
   phaseEnergy: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 12,
     color: "#a8788c",
   },
@@ -1180,7 +1201,7 @@ const styles = StyleSheet.create({
   },
   insightAccent: { width: 3, borderRadius: 2, flexShrink: 0 },
   insightText: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 14,
     color: "#2E1A24",
     lineHeight: 24,
@@ -1215,13 +1236,13 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   planLabel: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 8,
     letterSpacing: 2,
     marginBottom: 3,
   },
   planValue: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 13,
     color: "#2E1A24",
   },
@@ -1250,12 +1271,12 @@ const styles = StyleSheet.create({
   },
   logStatusDot: { width: 7, height: 7, borderRadius: 4 },
   logStatus: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 10,
     letterSpacing: 1.5,
   },
   logStatusEmpty: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 10,
     letterSpacing: 1.5,
     color: "#b09aa5",
@@ -1267,7 +1288,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
   checkInText: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 1.5,
   },
@@ -1284,18 +1305,18 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   logBtnText: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 15,
     color: "#fff",
   },
   logHint: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 11,
     color: "#c0a0b0",
     textAlign: "center",
   },
   logSummaryLine: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 14,
     color: "#2E1A24",
     marginBottom: 14,
@@ -1311,7 +1332,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   logUpdateText: {
-    fontFamily: "DMSans_500Medium",
+    fontFamily: FONT_MEDIUM,
     fontSize: 12,
   },
 
@@ -1364,7 +1385,7 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   sheetTitle: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 18,
     color: "#1A0E14",
   },
@@ -1378,7 +1399,7 @@ const styles = StyleSheet.create({
   },
 
   sheetSection: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 2.5,
     color: "#c0a0b0",
@@ -1405,7 +1426,7 @@ const styles = StyleSheet.create({
     borderColor: "#eddde5",
   },
   moodChipText: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 12,
   },
   sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
@@ -1420,7 +1441,7 @@ const styles = StyleSheet.create({
   // "ery low", "Poor" lost its P).
   sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginTop: 24 },
   sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
-  sliderLabel: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 8, textAlign: "center", lineHeight: 11 },
+  sliderLabel: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 8, textAlign: "center", lineHeight: 11 },
   chipsWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1437,7 +1458,7 @@ const styles = StyleSheet.create({
     borderColor: "#eddde5",
   },
   chipText: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 12,
     color: "#a8788c",
   },
@@ -1451,7 +1472,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   noteInput: {
-    fontFamily: "DMSans_400Regular",
+    fontFamily: FONT_BODY,
     fontSize: 14,
     color: "#1A0E14",
     minHeight: 80,
@@ -1471,7 +1492,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   saveBtnText: {
-    fontFamily: "DMSans_700Bold",
+    fontFamily: FONT_BOLD,
     fontSize: 15,
     color: "#fff",
   },
