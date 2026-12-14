@@ -5,14 +5,16 @@ import Onboarding from "@/components/Onboarding";
 import AuthLanding from "@/components/AuthLanding";
 import { useCycle } from "@/context/CycleContext";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { translate } from "@/lib/i18n";
+import { translate, LANGUAGES } from "@/lib/i18n";
 import { FONT_HEADING } from "@/lib/fonts";
 
 export default function OnboardingScreen() {
-  const params = useLocalSearchParams<{ restore?: string }>();
+  const params = useLocalSearchParams<{ restore?: string; lang?:string; mode?:string }>();
   const restore = params.restore === "1";
   const { completeOnboarding, settings, updateSettings, currentUserId, ready } = useCycle();
-  const language = settings.language;
+  const requestedLanguage=typeof params.lang==="string"&&LANGUAGES.some(l=>l.code===params.lang)?params.lang:undefined;
+  const [languageOverride,setLanguageOverride]=useState<string|undefined>(requestedLanguage);
+  const language=languageOverride??settings.language;
   const t = (key: string) => translate(language, key);
   const [restoring, setRestoring] = useState(restore);
   const [completed, setCompleted] = useState(false);
@@ -78,7 +80,7 @@ export default function OnboardingScreen() {
   if (!ready || (restore && restoring && authenticated)) {
     return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
   }
-  if (!authenticated) return <AuthLanding />;
+  if (!authenticated) return <AuthLanding initialMode={params.mode==="login"?"login":"signup"} languageOverride={language}/>;
   if (restoring) {
     return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
   }
@@ -101,8 +103,8 @@ export default function OnboardingScreen() {
     <Onboarding
       key={currentUserId ?? "local"}
       accountId={currentUserId}
-      language={settings.language}
-      onLanguageChange={(language) => { void updateSettings({ language }); }}
+      language={language}
+      onLanguageChange={(language) => { setLanguageOverride(language);void updateSettings({ language }).catch(()=>{}); }}
       onComplete={async (data) => {
         // Re-verify the live session immediately before persisting: the
         // account may have changed between the questionnaire's own
@@ -118,7 +120,7 @@ export default function OnboardingScreen() {
           lastPeriodStart: data.lastPeriodStart,
           region: data.region ?? "",
           notificationsEnabled: data.notificationsEnabled,
-          language: settings.language,
+          language,
         });
         setCompleted(true);
       }}

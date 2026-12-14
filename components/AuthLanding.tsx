@@ -8,12 +8,12 @@ import { useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import { FONT_HEADING } from "@/lib/fonts";
 
-export default function AuthLanding() {
+export default function AuthLanding({initialMode="signup",languageOverride}: {initialMode?:"signup"|"login";languageOverride?:string}={}) {
   const { settings } = useCycle();
-  const language = settings.language;
+  const language = languageOverride ?? settings.language;
   const t = (key: string) => translate(language, key);
   const rtl = isRTL(language);
-  const [mode, setMode] = useState<"signup" | "login">("signup");
+  const [mode, setMode] = useState<"signup" | "login">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);

@@ -415,7 +415,7 @@ export default function Onboarding({
     <View style={[styles.screen, null]}>
       <View style={styles.header}>
         {step > 0 ? (
-          <TouchableOpacity onPress={back} hitSlop={12}>
+          <TouchableOpacity testID="onboarding-back" accessibilityRole="button" onPress={back} hitSlop={12}>
             <Feather name="arrow-left" size={20} color={DARK} />
           </TouchableOpacity>
         ) : (

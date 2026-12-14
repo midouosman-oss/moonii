@@ -34,9 +34,12 @@ test('Date validation: leap years, future dates, and empty input', async ({ page
   await expect(page.locator('text=2/7').first()).toBeVisible();
   await expect(dateError).not.toBeVisible();
 
-  // Back to step 1 via browser navigation reset.
-  await page.goto('http://localhost:8081/onboarding', { waitUntil: 'networkidle', timeout: 30000 });
+  // Refresh must restore the questionnaire rather than discard the answers.
+  await page.reload({waitUntil:'networkidle'});
+  await expect(page.locator('text=2/7').first()).toBeVisible();
+  await page.getByTestId('onboarding-back').click();
   await dateInput.waitFor({ state: 'visible', timeout: 10000 });
+  await expect(dateInput).toHaveValue('29/02/2024');
 
   // 29/02/2025 is not a leap day: error shown, still on step 1.
   await typeDate('29022025');

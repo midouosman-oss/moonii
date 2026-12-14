@@ -22,7 +22,7 @@ import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
 import { getTipsForPhase } from "@/data/tipLibrary";
-import { PHASE_COLORS, phaseRange, phaseArc, phaseForCycleDay } from "@/lib/cycleCalendar";
+import { phaseRange, phaseArc, phaseForCycleDay } from "@/lib/cycleCalendar";
 import { PHASE_THEME } from "@/lib/phaseTheme";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
@@ -650,6 +650,8 @@ export default function HomeScreen() {
   const [selectedPhase, setSelectedPhase] = useState<Phase | null>(null);
   const [hoverPhase, setHoverPhase] = useState<Phase | null>(null);
   const previewPhase = hoverPhase ?? selectedPhase;
+  const [selectedDay,setSelectedDay]=useState<number|null>(null);
+  const wheelRef=useRef<View>(null);
   const wheelScale = useRef(new Animated.Value(1)).current;
   const animateWheel = useCallback((to: number) => {
     Animated.timing(wheelScale, {
@@ -740,7 +742,21 @@ export default function HomeScreen() {
   })();
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 8);
-  const shownDay=previewRange?.[0] ?? cycleDay;
+  const shownDay=hoverPhase ? previewRange?.[0] ?? cycleDay : Math.min(settings.cycleLength,selectedDay ?? previewRange?.[0] ?? cycleDay);
+  const handleWheelPress=(event:import("react-native").GestureResponderEvent)=>{
+    let x=event.nativeEvent.locationX,y=event.nativeEvent.locationY;
+    if(Platform.OS==="web"){
+      const evt=event.nativeEvent as unknown as {clientX?:number;clientY?:number};
+      const rect=(wheelRef.current as unknown as {getBoundingClientRect?:()=>{left:number;top:number}})?.getBoundingClientRect?.();
+      if(rect&&evt.clientX!=null&&evt.clientY!=null){x=evt.clientX-rect.left;y=evt.clientY-rect.top;}
+    }
+    if(!Number.isFinite(x)||!Number.isFinite(y))return;
+    const dx=x-WHEEL_CENTER,dy=y-WHEEL_CENTER,r=Math.hypot(dx,dy);
+    if(r<65){router.push("/cycle");return;}
+    if(r>133)return;
+    const day=Math.round(((Math.atan2(dy,dx)*180/Math.PI+450)%360)/360*settings.cycleLength)%settings.cycleLength+1;
+    setSelectedDay(day);setSelectedPhase(phaseForCycleDay(day,settings.cycleLength,settings.periodLength));
+  };
 
   return (
     <View style={[styles.container, {backgroundColor:theme.bg}]}>
@@ -774,10 +790,11 @@ export default function HomeScreen() {
           <View style={[styles.cycleCard,{backgroundColor:theme.card,shadowColor:theme.accent}]}>
             <View style={[styles.calendarHeader,rtl&&{flexDirection:"row-reverse"}]}><View style={{flex:1}}><Text style={[styles.calendarTitle,{color:theme.dark},rtl&&{textAlign:"right"}]}>{translate(settings.language,"your_cycle")}</Text><Text style={[styles.calendarSub,{color:theme.ink},rtl&&{textAlign:"right"}]}>{completionLabel(settings.language,"estimated")}</Text></View><Text style={[styles.calendarMonth,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{month:"short",year:"numeric"})}</Text></View>
             <Pressable
+              ref={wheelRef}
               testID="home-wheel"
               accessibilityRole="button"
               accessibilityLabel={translate(settings.language, "your_cycle")}
-              onPress={() => router.push("/cycle")}
+              onPress={handleWheelPress}
               onHoverIn={() => animateWheel(1.05)}
               onHoverOut={() => animateWheel(1)}
               style={({ pressed }) => [styles.homeWheelPress, pressed && { opacity: 0.94 }]}
@@ -808,7 +825,7 @@ export default function HomeScreen() {
                   })}
                 </Svg>
                 <View pointerEvents="none" style={[styles.homeWheelCenter,{backgroundColor:theme.card}]}>
-                  <Text style={[styles.homeWheelDay, { color: theme.ink }]}>{previewRange ? previewRange[0] : cycleDay}</Text>
+                  <Text style={[styles.homeWheelDay, { color: theme.ink }]}>{shownDay}</Text>
                   <Text style={styles.homeWheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
                   <Text style={[styles.homeWheelPhase, { color: theme.ink }]}>{translate(settings.language, shownPhase)}</Text>
                   <Text style={styles.homeWheelLength}>
@@ -829,7 +846,7 @@ export default function HomeScreen() {
                   disabled={!phaseRange(phase,settings.cycleLength,settings.periodLength)}
                   onHoverIn={() => {if(phaseRange(phase,settings.cycleLength,settings.periodLength))setHoverPhase(phase);}}
                   onHoverOut={() => setHoverPhase(null)}
-                  onPress={() => setSelectedPhase((p) => (p === phase ? null : phase))}
+                  onPress={() => {setSelectedDay(null);setSelectedPhase((p) => (p === phase ? null : phase));}}
                   style={[styles.homePhaseTab, shownPhase === phase && { backgroundColor: PHASE_THEME[phase].pill, borderColor: PHASE_THEME[phase].accent }]}
                 >
                   <View style={[styles.homePhaseDot, { backgroundColor: PHASE_THEME[phase].accent }]} />
@@ -839,7 +856,7 @@ export default function HomeScreen() {
                 </Pressable>
               ))}
             </View>
-            <Text style={styles.homeWheelHint}>{translate(settings.language, "cycle_day_description", { day: cycleDay })}</Text>
+            <Text style={[styles.homeWheelHint,{color:theme.ink}]}>{completionLabel(settings.language,"estimated")} · {translate(settings.language,"cycle_day_description",{day:cycleDay})}</Text>
           </View>
         </AnimatedCard>
 
@@ -911,48 +928,10 @@ export default function HomeScreen() {
               </>
             ) : (
               <>
-                <View style={styles.logStatusRow}>
-                  <View
-                    style={[
-                      styles.logStatusDot,
-                      { backgroundColor: "#c0a0b0" },
-                    ]}
-                  />
-                  <Text style={styles.logStatusEmpty}>{translate(settings.language, "not_logged")}</Text>
-
-                  <View
-                    style={[
-                      styles.checkInBadge,
-                      { backgroundColor: phaseColor + "14" },
-                    ]}
-                  >
-                    <Text style={[styles.checkInText, { color: phaseColor }]}>
-                      {translate(settings.language, "check_in")}
-                    </Text>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  testID="daily-log-cta"
-                  style={[styles.logBtn, { backgroundColor: phaseColor }]}
-                  onPress={() => {
-                    setModalVisible(true);
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                  }}
-                  activeOpacity={0.88}
-                >
-                  <Feather
-                    name="plus"
-                    size={16}
-                    color="#fff"
-                    style={{ marginRight: 8 }}
-                  />
-                  <Text style={styles.logBtnText}>{translate(settings.language, "log_today")}</Text>
+                <TouchableOpacity testID="daily-log-cta" accessibilityRole="button" onPress={()=>{setModalVisible(true);Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);}} activeOpacity={0.85} style={[styles.logTrigger,rtl&&{flexDirection:"row-reverse"}]}>
+                  <View style={{flex:1}}><Text style={[styles.snapshotLabel,{color:theme.ink},rtl&&{textAlign:"right"}]}>{translate(settings.language,"check_in")}</Text><Text style={[styles.logTriggerTitle,{color:theme.dark},rtl&&{textAlign:"right"}]}>{translate(settings.language,"log_today")}</Text><Text style={[styles.logHint,{textAlign:rtl?"right":"left",color:theme.ink}]}>{translate(settings.language,"log_hint")}</Text></View>
+                  <View style={[styles.logPlus,{backgroundColor:theme.ink}]}><Feather name="plus" size={22} color="#fff"/></View>
                 </TouchableOpacity>
-
-                <Text style={styles.logHint}>
-                  {translate(settings.language, "log_hint")}
-                </Text>
               </>
             )}
           </View>
@@ -1222,6 +1201,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
 
+  logTrigger:{flexDirection:"row",alignItems:"center",gap:12,minHeight:58},
+  logTriggerTitle:{fontFamily:FONT_HEADING,fontSize:23,marginBottom:4},
+  logPlus:{width:40,height:40,borderRadius:20,alignItems:"center",justifyContent:"center"},
   logCard: {
     backgroundColor: "#fff",
     borderRadius: 22,

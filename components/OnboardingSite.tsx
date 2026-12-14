@@ -40,12 +40,6 @@ const PHASE_COLORS: Record<Phase, string> = {
 // Same arc geometry as the Home wheel: an SVG circle starts at
 // 3 o'clock and runs clockwise, so each dash offset rotates its
 // quarter-arc into place; butt caps make the arcs meet exactly.
-const ARC_OFFSET_FRACTION: Record<Phase, number> = {
-  ovulatory: 0,
-  luteal: -0.25,
-  menstrual: -0.5,
-  follicular: -0.75,
-};
 const PHASE_DAYS_KEY: Record<Phase, string> = {
   menstrual: "phaseMenstrualDays",
   follicular: "phaseFollicularDays",
@@ -346,7 +340,7 @@ export default function OnboardingSite({
                     strokeWidth={phase === previewPhase ? wheelSize*36/260 : wheelSize*32/260}
                     strokeLinecap="butt"
                     strokeDasharray={phaseArc(phase,28,5,ringC).dasharray}
-                    strokeDashoffset={ARC_OFFSET_FRACTION[phase] * ringC}
+                    strokeDashoffset={phaseArc(phase,28,5,ringC).dashoffset}
                     opacity={phase === previewPhase ? 1 : 0.45}
                   />
                 ))}

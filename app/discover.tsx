@@ -79,8 +79,8 @@ export default function DiscoverScreen() {
         setLanguage(next);
         void updateSettings({ language: next }).catch(() => {});
       }}
-      onBegin={() => router.push("/onboarding")}
-      onSignIn={() => router.push("/onboarding")}
+      onBegin={() => router.push({pathname:"/onboarding",params:{lang:language}})}
+      onSignIn={() => router.push({pathname:"/onboarding",params:{lang:language,mode:"login"}})}
     />
   );
 }
