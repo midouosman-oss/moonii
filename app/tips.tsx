@@ -1,5 +1,5 @@
 import React from "react";
-import { BASE_THEME } from "@/lib/phaseTheme";
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,7 +30,7 @@ export default function TipsScreen() {
   const rtl = isRTL(settings.language);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[styles.screen, { backgroundColor: PHASE_THEME[currentPhase].bg }]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       {pillar ? null : (
         <Text style={[styles.heading, rtl && styles.rtlText]}>
