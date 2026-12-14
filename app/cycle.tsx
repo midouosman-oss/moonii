@@ -151,14 +151,14 @@ export default function CycleScreen() {
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "your_cycle")}</Text>
 
       <View style={[styles.navRow, rtl && {flexDirection:"row-reverse"}]}>
-        <Pressable testID="cycle-previous" accessibilityRole="button" accessibilityLabel={c("previous")} disabled={start===null || cycleOffset<=-24} onPress={()=>moveCycle(cycleOffset-1)} style={[styles.navButton,{backgroundColor:PHASE_THEME[shownPhase].pill}]}><Text style={styles.navArrow}>{rtl?"›":"‹"}</Text></Pressable>
+        <Pressable testID="cycle-previous" accessibilityRole="button" accessibilityLabel={c("previous")} disabled={start===null || cycleOffset<=-24} onPress={()=>moveCycle(cycleOffset-1)} style={[styles.navButton,{backgroundColor:PHASE_THEME[shownPhase].pill}]}><Text style={[styles.navArrow,{color:PHASE_THEME[shownPhase].dark}]}>{rtl?"›":"‹"}</Text></Pressable>
         <Pressable testID="cycle-current" accessibilityRole="button" onPress={()=>moveCycle(0)} style={{flex:1,alignItems:"center",paddingHorizontal:4}}>
           <Text style={[styles.cardTitle,{fontSize:14,marginTop:0,textAlign:"center"}]}>{start===null?translate(settings.language,"not_set"):`${fmt(start)} – ${fmt(start+cycleLength-1)}`}</Text>
           <Text style={[styles.wheelHint,{marginTop:3}]}>{cycleOffset===0?c("current"):c("estimated")}</Text>
         </Pressable>
-        <Pressable testID="cycle-next" accessibilityRole="button" accessibilityLabel={c("next")} disabled={start===null || cycleOffset>=24} onPress={()=>moveCycle(cycleOffset+1)} style={styles.navButton}><Text style={styles.navArrow}>{rtl?"‹":"›"}</Text></Pressable>
+        <Pressable testID="cycle-next" accessibilityRole="button" accessibilityLabel={c("next")} disabled={start===null || cycleOffset>=24} onPress={()=>moveCycle(cycleOffset+1)} style={[styles.navButton,{backgroundColor:PHASE_THEME[shownPhase].pill}]}><Text style={[styles.navArrow,{color:PHASE_THEME[shownPhase].dark}]}>{rtl?"‹":"›"}</Text></Pressable>
       </View>
-      <View style={[styles.wheelCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
+      <View style={[styles.wheelCard,{backgroundColor:PHASE_THEME[shownPhase].card,shadowColor:PHASE_THEME[shownPhase].accent}]}>
         <Pressable
           ref={wheelRef}
           testID="cycle-wheel"
@@ -171,7 +171,7 @@ export default function CycleScreen() {
         >
           <Animated.View style={[styles.wheel, { transform: [{ scale: wheelScale }] }]}>
             <Svg width={244} height={244} style={styles.wheelSvg}>
-              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke={BASE_THEME.soft} strokeWidth={18} />
+              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke={PHASE_THEME[shownPhase].soft} strokeWidth={18} />
               {PHASES.filter(phase => phaseRange(phase, cycleLength, periodLength)).map((phase) => (
                 <Circle
                   key={phase}
@@ -243,7 +243,7 @@ export default function CycleScreen() {
         })}
       </View>
 
-      <View style={[styles.daysCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
+      <View style={[styles.daysCard,{backgroundColor:PHASE_THEME[shownPhase].card,shadowColor:PHASE_THEME[shownPhase].accent}]}>
         <View style={styles.daysHeader}>
           <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
           <Text style={[styles.daysCount, rtl && styles.rtlText]}>{cycleLength} {daysUnit(settings.language, cycleLength, translate(settings.language, "days_unit"))}</Text>
@@ -265,19 +265,19 @@ export default function CycleScreen() {
         <Text style={[styles.wheelHint,{paddingHorizontal:14}]}>{c("estimated")} · {c("recorded")}: {anchor===null?translate(settings.language,"not_set"):fmt(anchor)}</Text>
       </View>
 
-      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
+      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card,shadowColor:PHASE_THEME[shownPhase].accent}]}>
         <Text style={[styles.cardTitle,rtl&&styles.rtlText,{marginTop:0}]}>{translate(settings.language,`phase_desc_${activePhase}`)}</Text>
         <Text style={[styles.body,rtl&&styles.rtlText]}>{translate(settings.language,`insight_${activePhase}`)}</Text>
       </View>
       <TipLibrary phase={activePhase} region={settings.region} language={settings.language} compact />
-      <Pressable accessibilityRole="button" onPress={()=>router.push("/profile")} style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}><Text style={[styles.cardTitle,{marginTop:0},rtl&&styles.rtlText]}>{c("editCycle")} {rtl?"‹":"›"}</Text></Pressable>
-      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
+      <Pressable accessibilityRole="button" onPress={()=>router.push("/profile")} style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card,shadowColor:PHASE_THEME[shownPhase].accent}]}><Text style={[styles.cardTitle,{marginTop:0},rtl&&styles.rtlText]}>{c("editCycle")} {rtl?"‹":"›"}</Text></Pressable>
+      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card,shadowColor:PHASE_THEME[shownPhase].accent}]}>
         <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "next_period_estimate")}</Text>
         <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{nextPeriodLabel}</Text>
         <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "next_period_description")}</Text>
       </View>
 
-      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
+      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card,shadowColor:PHASE_THEME[shownPhase].accent}]}>
         <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
         <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
         <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "report_summary", { days: reportDays, notes: reportNotes })}</Text>
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   wheelPress: { width: 244, height: 244 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
   wheelSvg: { position: "absolute" },
-  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: BASE_THEME.dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: PHASE_THEME[shownPhase].dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
   wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: FONT_HEADING },
   wheelDayLabel: { color: BASE_THEME.muted, fontSize: 9, letterSpacing: 1.5, fontFamily: FONT_BOLD, textAlign: "center" },
