@@ -195,6 +195,7 @@ export default function CycleScreen() {
               style={[
                 styles.wheelMarker,
                 {
+                  backgroundColor: PHASE_THEME[shownPhase].dark,
                   left: 122 + WHEEL_R * Math.cos(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
                   top: 122 + WHEEL_R * Math.sin(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
                 },
@@ -303,7 +304,7 @@ const styles = StyleSheet.create({
   wheelPress: { width: 244, height: 244 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
   wheelSvg: { position: "absolute" },
-  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: PHASE_THEME[shownPhase].dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: BASE_THEME.dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
   wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: FONT_HEADING },
   wheelDayLabel: { color: BASE_THEME.muted, fontSize: 9, letterSpacing: 1.5, fontFamily: FONT_BOLD, textAlign: "center" },
