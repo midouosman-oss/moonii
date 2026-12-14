@@ -1,4 +1,5 @@
 
+import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
@@ -228,11 +229,11 @@ function MoodChip({
       ]}
       activeOpacity={0.75}
     >
-      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : "#a8788c"} />
+      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : BASE_THEME.muted} />
       <Text
         style={[
           styles.moodChipText,
-          { color: selected ? "#1A0E14" : "#a8788c" },
+          { color: selected ? BASE_THEME.dark : BASE_THEME.muted },
         ]}
       >
         {translateOption(language, mood.label)}
@@ -283,7 +284,7 @@ function ChipRow({
               style={[
                 styles.chipText,
                 isSelected && {
-                  color: "#1A0E14",
+                  color: BASE_THEME.dark,
                   fontFamily: FONT_MEDIUM,
                 },
               ]}
@@ -503,7 +504,7 @@ export function LogModal({
             style={styles.closeBtn}
             activeOpacity={0.7}
           >
-            <Feather name="x" size={18} color="#a8788c" />
+            <Feather name="x" size={18} color=BASE_THEME.muted />
           </TouchableOpacity>
         </View>
 
@@ -599,7 +600,7 @@ export function LogModal({
               value={note}
               onChangeText={setNote}
               placeholder={translate(language, "note_placeholder")}
-              placeholderTextColor="#a8788c"
+              placeholderTextColor=BASE_THEME.muted
               multiline
               numberOfLines={3}
               textAlignVertical="top"
@@ -779,7 +780,7 @@ export default function HomeScreen() {
             <BrandLockup />
             <View style={{flexDirection:"row",alignItems:"center",gap:6}}><TouchableOpacity testID="home-reminders" accessibilityRole="button" accessibilityLabel={completionLabel(settings.language,"reminders")} onPress={()=>setRemindersVisible(true)} style={[styles.headerCircle,{backgroundColor:theme.card}]}><Feather name="bell" size={17} color={theme.ink}/>{settings.notificationsEnabled&&!isLogged?<View style={[styles.reminderDot,{backgroundColor:theme.ink}]}/>:null}</TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"nav_profile")} onPress={()=>router.push("/profile")} style={[styles.headerCircle,{backgroundColor:theme.soft}]}><Feather name="user" size={17} color={theme.ink}/></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"choose_language")} onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
-              <Feather name="globe" size={13} color="#a8788c" />
+              <Feather name="globe" size={13} color=BASE_THEME.muted />
               <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()}</Text>
             </TouchableOpacity></View>
           </View>
@@ -867,10 +868,10 @@ export default function HomeScreen() {
         {isDesktop?(
         <AnimatedCard delay={220}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
-            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#f5dce6", alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color="#C97B96" />
             </View>
-            <Text style={{ flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+            <Text style={{ flex: 1, color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
         </AnimatedCard>
@@ -885,7 +886,7 @@ export default function HomeScreen() {
         <AnimatedCard delay={280}>
           <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTipId={dailyTip?.id} />
           <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
-            <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
+            <Text style={{ color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
           </TouchableOpacity>
         </AnimatedCard>
 
@@ -951,10 +952,10 @@ export default function HomeScreen() {
         {!isDesktop?(
         <AnimatedCard delay={220}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
-            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#f5dce6", alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color="#C97B96" />
             </View>
-            <Text style={{ flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+            <Text style={{ flex: 1, color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
         </AnimatedCard>
@@ -962,11 +963,11 @@ export default function HomeScreen() {
 
 
         <AnimatedCard delay={280}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f5dce6", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: BASE_THEME.soft, borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
+              <Text style={{ color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
+              <Text style={{ color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
@@ -983,7 +984,7 @@ export default function HomeScreen() {
           <View style={[styles.localeSheet, null]}>
             <View style={styles.localeHeader}>
               <Text style={styles.localeTitle}>{translate(settings.language, "language_country")}</Text>
-              <TouchableOpacity onPress={() => setLocaleVisible(false)}><Feather name="x" size={20} color="#a8788c" /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setLocaleVisible(false)}><Feather name="x" size={20} color=BASE_THEME.muted /></TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false}>
               <Text style={styles.localeSection}>{translate(settings.language, "choose_language")}</Text>
@@ -1025,14 +1026,14 @@ const styles = StyleSheet.create({
   headerCircle:{width:34,height:34,borderRadius:17,alignItems:"center",justifyContent:"center",position:"relative",marginBottom:7},
   reminderDot:{width:7,height:7,borderRadius:4,position:"absolute",right:4,top:4},
   localeButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 20, backgroundColor: "#fff", marginBottom: 7 },
-  localeButtonText: { fontFamily: FONT_MEDIUM, fontSize: 9, color: "#a8788c", maxWidth: 125 },
+  localeButtonText: { fontFamily: FONT_MEDIUM, fontSize: 9, color: BASE_THEME.muted, maxWidth: 125 },
   localeBackdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.35)", justifyContent: "center", padding: 18 },
-  localeSheet: { maxHeight: "85%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
+  localeSheet: { maxHeight: "85%", backgroundColor: BASE_THEME.bg, borderRadius: 22, padding: 18 },
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  localeTitle: { fontFamily: FONT_BOLD, fontSize: 17, color: "#1A0E14" },
-  localeSection: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.4, color: "#a8788c", marginTop: 14, marginBottom: 5 },
-  localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#fce9f0", paddingVertical: 7 },
-  localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: "#1a0e14" },
+  localeTitle: { fontFamily: FONT_BOLD, fontSize: 17, color: BASE_THEME.dark },
+  localeSection: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.4, color: BASE_THEME.muted, marginTop: 14, marginBottom: 5 },
+  localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: BASE_THEME.pill, paddingVertical: 7 },
+  localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: BASE_THEME.dark },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
   ambient:{position:"absolute",width:360,height:360,borderRadius:180,top:-180,left:-120,opacity:0.25},
@@ -1047,13 +1048,13 @@ const styles = StyleSheet.create({
   snapshotInsight:{borderRadius:14,borderLeftWidth:3,padding:13},
   snapshotLabel:{fontFamily:FONT_BOLD,fontSize:10,marginBottom:5},
   snapshotText:{fontFamily:FONT_BODY,fontSize:13,lineHeight:21},
-  container: { flex: 1, backgroundColor: "#fdf6f4" },
+  container: { flex: 1, backgroundColor: BASE_THEME.bg },
   scroll: { flex: 1 },
 
   wordmark: {
     fontFamily: FONT_HEADING,
     fontSize: 34,
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
     letterSpacing: 2,
     lineHeight: 38,
     marginBottom: 4,
@@ -1061,7 +1062,7 @@ const styles = StyleSheet.create({
   greeting: {
     fontFamily: FONT_BODY,
     fontSize: 14,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
     marginBottom: 24,
   },
 
@@ -1069,7 +1070,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 2.5,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
     textTransform: "uppercase",
     marginBottom: 10,
     marginLeft: 2,
@@ -1092,18 +1093,18 @@ const styles = StyleSheet.create({
   homeWheel: { width: WHEEL_SIZE, height: WHEEL_SIZE, alignItems: "center", justifyContent: "center" },
   homeWheelPress: { width: WHEEL_SIZE, height: WHEEL_SIZE },
   homeWheelSvg: { position: "absolute" },
-  homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: BASE_THEME.dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
   homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 42, lineHeight: 48 },
-  homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: "#a8788c" },
+  homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: BASE_THEME.muted },
   homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
-  homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: "#a8788c", marginTop: 2 },
+  homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: BASE_THEME.muted, marginTop: 2 },
   homePhaseTabs: { flexDirection: "row", width: "100%", gap: 5, marginTop: 12 },
-  homePhaseTab: { flex: 1, minHeight: 42, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#fce9f0", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
+  homePhaseTab: { flex: 1, minHeight: 42, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: BASE_THEME.pill, backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
   homePhaseDot: { width: 5, height: 5, borderRadius: 3 },
-  homePhaseText: { color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
+  homePhaseText: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
   phaseDays:{fontFamily:FONT_BODY,fontSize:9,textAlign:"center"},
-  homeWheelHint: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
+  homeWheelHint: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 15, color: BASE_THEME.muted, textAlign: "center", marginTop: 9 },
   cycleCardInner: {
     flexDirection: "row",
     alignItems: "center",
@@ -1120,7 +1121,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 8,
     letterSpacing: 2,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
     textTransform: "uppercase",
     marginTop: -4,
   },
@@ -1130,7 +1131,7 @@ const styles = StyleSheet.create({
   cycleLength: {
     fontFamily: FONT_BODY,
     fontSize: 11,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
   },
   phaseBadge: {
     alignSelf: "flex-start",
@@ -1147,13 +1148,13 @@ const styles = StyleSheet.create({
   phaseDescription: {
     fontFamily: FONT_HEADING,
     fontSize: 15,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
     marginTop: 2,
   },
   phaseEnergy: {
     fontFamily: FONT_BODY,
     fontSize: 12,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
   },
 
   insightCard: {
@@ -1173,7 +1174,7 @@ const styles = StyleSheet.create({
   insightText: {
     fontFamily: FONT_BODY,
     fontSize: 14,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
     lineHeight: 24,
     fontStyle: "italic",
     flex: 1,
@@ -1214,11 +1215,11 @@ const styles = StyleSheet.create({
   planValue: {
     fontFamily: FONT_BODY,
     fontSize: 13,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
   },
   planDivider: {
     height: 1,
-    backgroundColor: "#f5dce6",
+    backgroundColor: BASE_THEME.soft,
     marginHorizontal: 16,
   },
 
@@ -1252,7 +1253,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
     flex: 1,
   },
   checkInBadge: {
@@ -1285,13 +1286,13 @@ const styles = StyleSheet.create({
   logHint: {
     fontFamily: FONT_BODY,
     fontSize: 11,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
     textAlign: "center",
   },
   logSummaryLine: {
     fontFamily: FONT_BODY,
     fontSize: 14,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
     marginBottom: 14,
     textTransform: "capitalize",
   },
@@ -1344,7 +1345,7 @@ const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: "#fce9f0",
+    backgroundColor: BASE_THEME.pill,
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 14,
@@ -1360,13 +1361,13 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontFamily: FONT_BOLD,
     fontSize: 18,
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
   },
   closeBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#f5dce6",
+    backgroundColor: BASE_THEME.soft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1375,7 +1376,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 2.5,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
     marginLeft: 24,
     marginBottom: 10,
     marginTop: 18,
@@ -1394,9 +1395,9 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 14,
     borderRadius: 50,
-    backgroundColor: "#fdf6f4",
+    backgroundColor: BASE_THEME.bg,
     borderWidth: 1,
-    borderColor: "#fce9f0",
+    borderColor: BASE_THEME.pill,
   },
   moodChipText: {
     fontFamily: FONT_BODY,
@@ -1405,7 +1406,7 @@ const styles = StyleSheet.create({
   sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
   // The track spans exactly between the first and last label centres (10%
   // insets), so the thumb sits above the active label at every step.
-  sliderTrack: { position: "absolute", left: "10%", right: "10%", top: 7, height: 4, backgroundColor: "#f5dce6", borderRadius: 2 },
+  sliderTrack: { position: "absolute", left: "10%", right: "10%", top: 7, height: 4, backgroundColor: BASE_THEME.soft, borderRadius: 2 },
   sliderFill: { height: 4, borderRadius: 2, position: "absolute", left: 0, top: 0 },
   sliderThumb: { position: "absolute", top: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#fff", elevation: 2 },
   // Labels sit below the track: the track is absolutely positioned, so
@@ -1414,7 +1415,7 @@ const styles = StyleSheet.create({
   // "ery low", "Poor" lost its P).
   sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginTop: 24 },
   sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
-  sliderLabel: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 8, textAlign: "center", lineHeight: 11 },
+  sliderLabel: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 8, textAlign: "center", lineHeight: 11 },
   chipsWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1426,28 +1427,28 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 16,
     borderRadius: 50,
-    backgroundColor: "#fdf6f4",
+    backgroundColor: BASE_THEME.bg,
     borderWidth: 1,
-    borderColor: "#fce9f0",
+    borderColor: BASE_THEME.pill,
   },
   chipText: {
     fontFamily: FONT_BODY,
     fontSize: 12,
-    color: "#a8788c",
+    color: BASE_THEME.muted,
   },
   noteWrap: {
     marginHorizontal: 24,
-    backgroundColor: "#fdf6f4",
+    backgroundColor: BASE_THEME.bg,
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#fce9f0",
+    borderColor: BASE_THEME.pill,
     marginBottom: 4,
   },
   noteInput: {
     fontFamily: FONT_BODY,
     fontSize: 14,
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
     minHeight: 80,
     lineHeight: 22,
     paddingTop: 0,
