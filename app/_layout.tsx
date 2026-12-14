@@ -12,7 +12,7 @@ import { useFonts } from "expo-font";
 // Pages does not serve paths under node_modules — it answers the SPA fallback
 // (index.html, HTTP 200) instead of the font file. Font.loadAsync then gets
 // HTML instead of a font, so Feather icons rendered as empty ☐ boxes and
-// Cormorant/DM Sans fell back to system fonts on the live site. Loading the
+// Playfair Display, Tenor Sans and DM Sans fell back to system fonts on the live site. Loading the
 // same files from assets/fonts puts them under /assets/assets/fonts/…, which
 // production serves correctly. Family names stay identical, so no other file
 // changes. "feather" (lowercase) is the family @expo/vector-icons registers,
