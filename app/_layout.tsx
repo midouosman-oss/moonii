@@ -18,6 +18,8 @@ import { useFonts } from "expo-font";
 // changes. "feather" (lowercase) is the family @expo/vector-icons registers,
 // so loading it here also means every Feather icon is ready on first paint.
 const BUNDLED_FONTS = {
+  PlayfairDisplay: require("../assets/fonts/PlayfairDisplay.ttf"),
+  TenorSans: require("../assets/fonts/TenorSans-Regular.ttf"),
   CormorantGaramond_300Light_Italic: require("../assets/fonts/CormorantGaramond_300Light_Italic.ttf"),
   DMSans_400Regular: require("../assets/fonts/DMSans_400Regular.ttf"),
   DMSans_500Medium: require("../assets/fonts/DMSans_500Medium.ttf"),
