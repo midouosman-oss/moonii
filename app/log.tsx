@@ -13,7 +13,7 @@ export default function LogScreen() {
   const [modalVisible, setModalVisible] = React.useState(false);
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#D4906A", ovulatory: "#72AA5A", luteal: "#9272C4" };
+  const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#B8CEC0", ovulatory: "#DFE0B0", luteal: "#E5C4B5" };
   const handleSave = (data: DailyLog) => { void saveLog(today, data); };
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
@@ -47,13 +47,13 @@ export default function LogScreen() {
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
-  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
+  eyebrow: { color: "#a8788c", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
   addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
-  deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#f0e2e8" },
+  deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#fce9f0" },
   deleteButtonText: { color: "#C97B96", fontFamily: "DMSans_500Medium", fontSize: 12 },
   date: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
-  body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 3 },
+  body: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 3 },
 });
