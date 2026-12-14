@@ -109,7 +109,7 @@ function ArticleBody({
       </View>
 
       {/* Article body is English or Russian: always LTR, even in an RTL UI. */}
-      <View style={styles.body}>
+      <View>
         <Text style={styles.title}>{text.title}</Text>
         <View style={[styles.rule, { backgroundColor: TAG_COLORS[article.tag] }]} />
         {articlesUseFallback(language) ? (
