@@ -1,4 +1,5 @@
 import React from "react";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -42,7 +43,7 @@ export default function TipsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
 });
