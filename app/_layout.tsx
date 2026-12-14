@@ -131,8 +131,8 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#FDF6F4" }}>
-        <ActivityIndicator color={PHASE_THEME[currentPhase].accent} size="large" />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: BASE_THEME.bg }}>
+        <ActivityIndicator color={BASE_THEME.accent} size="large" />
       </View>
     );
   }
