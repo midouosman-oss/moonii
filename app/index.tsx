@@ -779,7 +779,7 @@ export default function HomeScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <BrandLockup />
             <View style={{flexDirection:"row",alignItems:"center",gap:6}}><TouchableOpacity testID="home-reminders" accessibilityRole="button" accessibilityLabel={completionLabel(settings.language,"reminders")} onPress={()=>setRemindersVisible(true)} style={[styles.headerCircle,{backgroundColor:theme.card}]}><Feather name="bell" size={17} color={theme.ink}/>{settings.notificationsEnabled&&!isLogged?<View style={[styles.reminderDot,{backgroundColor:theme.ink}]}/>:null}</TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"nav_profile")} onPress={()=>router.push("/profile")} style={[styles.headerCircle,{backgroundColor:theme.soft}]}><Feather name="user" size={17} color={theme.ink}/></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"choose_language")} onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"choose_language")} onPress={() => setLocaleVisible(true)} style={[styles.localeButton,{backgroundColor:theme.card}]}>
               <Feather name="globe" size={13} color={BASE_THEME.muted} />
               <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()}</Text>
             </TouchableOpacity></View>
@@ -804,7 +804,7 @@ export default function HomeScreen() {
             >
               <Animated.View style={[styles.homeWheel, { transform: [{ scale: wheelScale }] }]}>
                 <Svg width={WHEEL_SIZE} height={WHEEL_SIZE} style={styles.homeWheelSvg}>
-                  <Circle cx={WHEEL_CENTER} cy={WHEEL_CENTER} r={WHEEL_R} fill="none" stroke="#f0e8ed" strokeWidth={36} />
+                  <Circle cx={WHEEL_CENTER} cy={WHEEL_CENTER} r={WHEEL_R} fill="none" stroke={theme.soft} strokeWidth={36} />
                   {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).filter(phase=>phaseRange(phase,settings.cycleLength,settings.periodLength)).map((phase) => (
                     <Circle
                       key={phase}
@@ -867,12 +867,12 @@ export default function HomeScreen() {
         <View style={{ flex: isDesktop ? 1 : undefined, width: "100%" }}>
         {isDesktop?(
         <AnimatedCard delay={220}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.card, borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
             <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center" }}>
-              <Feather name="bar-chart-2" size={17} color="#C97B96" />
+              <Feather name="bar-chart-2" size={17} color={theme.ink} />
             </View>
             <Text style={{ flex: 1, color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
-            <Feather name="chevron-right" size={18} color="#C97B96" />
+            <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>
         </AnimatedCard>
         ):null}
@@ -893,7 +893,7 @@ export default function HomeScreen() {
         <AnimatedCard delay={320}>
           <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_log")}</Text>
 
-          <View style={styles.logCard}>
+          <View style={[styles.logCard,{backgroundColor:theme.card,shadowColor:theme.accent}]}>
             {isLogged ? (
               <>
                 <View style={styles.logStatusRow}>
@@ -951,25 +951,25 @@ export default function HomeScreen() {
         </AnimatedCard>
         {!isDesktop?(
         <AnimatedCard delay={220}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.card, borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
             <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center" }}>
-              <Feather name="bar-chart-2" size={17} color="#C97B96" />
+              <Feather name="bar-chart-2" size={17} color={theme.ink} />
             </View>
             <Text style={{ flex: 1, color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
-            <Feather name="chevron-right" size={18} color="#C97B96" />
+            <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>
         </AnimatedCard>
         ):null}
 
 
         <AnimatedCard delay={280}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: BASE_THEME.soft, borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.soft, borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
               <Text style={{ color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
             </View>
-            <Feather name="chevron-right" size={18} color="#C97B96" />
+            <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>
         </AnimatedCard>
 
@@ -991,14 +991,14 @@ export default function HomeScreen() {
               {LANGUAGES.map((item) => (
                 <TouchableOpacity key={item.code} style={styles.localeOption} onPress={() => updateSettings({ language: item.code })}>
                   <Text style={styles.localeOptionText}>{item.label}</Text>
-                  {settings.language === item.code ? <Feather name="check" size={17} color="#C97B96" /> : null}
+                  {settings.language === item.code ? <Feather name="check" size={17} color={theme.ink} /> : null}
                 </TouchableOpacity>
               ))}
               <Text style={styles.localeSection}>{translate(settings.language, "choose_country")}</Text>
               {COUNTRIES.map((country) => (
                 <TouchableOpacity key={country} style={styles.localeOption} onPress={() => updateSettings({ country, region: country })}>
                   <Text style={[styles.localeOptionText, isRTL(settings.language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translateCountry(settings.language, country)}</Text>
-                  {settings.country === country ? <Feather name="check" size={17} color="#C97B96" /> : null}
+                  {settings.country === country ? <Feather name="check" size={17} color={theme.ink} /> : null}
                 </TouchableOpacity>
               ))}
             </ScrollView>
