@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 
 // ─── Font stacks with non-Latin script fallbacks ─────────────────────────────
 //
-// Cormorant Garamond and DM Sans cover Latin (and Cyrillic) only, so Arabic,
+// Playfair Display, Tenor Sans and DM Sans cover Latin (and Cyrillic) only, so Arabic,
 // Hindi, Bengali and Thai text used to fall back to whatever system font the
 // device happened to have. We now bundle Noto fonts for those four scripts
 // (assets/fonts/, loaded in app/_layout.tsx) and reference them through
