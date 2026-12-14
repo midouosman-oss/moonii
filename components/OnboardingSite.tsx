@@ -27,7 +27,7 @@ import { FONT_HEADING } from "@/lib/fonts";
 // It is shown only to signed-out visitors (see app/index.tsx routing):
 // signed-in and onboarded users never see it, and every call to action
 // leads into the existing registration/onboarding flow unchanged.
-// Design: Mandeep's spec — exact palette, Cormorant Garamond Italic +
+// Design: Mandeep's spec — exact palette, Playfair Display +
 // DM Sans, lowercase italic wordmark, the approved Community artwork,
 // and the same SVG cycle-wheel language as Home/Cycle.
 
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   wheelPhase: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 30,
     lineHeight: 34,
     textAlign: "center",
@@ -744,7 +744,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   sectionTitle: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 36,
     lineHeight: 42,
     color: BASE_THEME.dark,
@@ -791,7 +791,7 @@ const styles = StyleSheet.create({
   phaseCardWide: { flexBasis: "23%", flexGrow: 1 },
   phaseAccent: { width: 34, height: 4, borderRadius: 2, marginBottom: 14 },
   phaseCardName: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 26,
     lineHeight: 30,
   },
@@ -840,7 +840,7 @@ const styles = StyleSheet.create({
     padding: 22,
   },
   stepNumber: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 44,
     lineHeight: 48,
     marginBottom: 8,
@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
   communityImage: { width: 210, height: 210 },
   communityText: { flex: 1, alignItems: "center", marginTop: 16 },
   communityTitle: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 34,
     lineHeight: 40,
     color: BASE_THEME.dark,
@@ -893,7 +893,7 @@ const styles = StyleSheet.create({
   },
   trustCardMedium: { flexBasis: "48%", flexGrow: 1 },
   trustTitle: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 28,
     lineHeight: 32,
     color: BASE_THEME.dark,
@@ -907,7 +907,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   finalWordmark: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 34,
     lineHeight: 40,
     letterSpacing: 1,
@@ -915,7 +915,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   finalTitle: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 36,
     lineHeight: 44,
     color: BASE_THEME.bg,
