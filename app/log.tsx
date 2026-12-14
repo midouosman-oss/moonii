@@ -10,7 +10,7 @@ import { LogModal, ENERGY_LEVELS } from "@/app/index";
 import { cycleDayForDate, phaseForCycleDay, moodLabel } from "@/lib/cycleCalendar";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
-import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
+import { FONT_BODY, FONT_BOLD, FONT_BRAND, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 
 function formatLogDate(date: string, language?: string): string {
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
-  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 20, fontFamily: FONT_BRAND, letterSpacing: 3, textTransform: "lowercase", marginTop: 5, marginBottom: 18 },
   card: { ...GLASS_SURFACE,  shadowColor: "#C97B96", shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 16 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 50, padding: 15, alignItems: "center", marginBottom: 16, shadowColor: "#C97B96", shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   addButtonText: { color: "#fff", fontFamily: FONT_BOLD, fontSize: 13 },
