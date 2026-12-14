@@ -1,4 +1,5 @@
 import React from "react";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
@@ -19,7 +20,7 @@ export default function WelcomeScreen() {
   if (!ready) {
     return (
       <View style={styles.screen}>
-        <ActivityIndicator color="#C97B96" size="large" />
+        <ActivityIndicator color=BASE_THEME.accent size="large" />
         <Text style={[styles.body, rtl && styles.rtlDir]}>{t("loading")}</Text>
       </View>
     );
@@ -38,10 +39,10 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#FDF6F4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlDir: { writingDirection: "rtl" },
-  title: { color: "#2E1A24", fontSize: 34, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 24, marginBottom: 12, textAlign: "center" },
-  body: { color: "#a8788c", fontSize: 15, lineHeight: 24, textAlign: "center", marginBottom: 40 },
-  cta: { backgroundColor: "#C97B96", borderRadius: 30, paddingVertical: 16, alignItems: "center" },
+  title: { color: BASE_THEME.dark, fontSize: 34, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 24, marginBottom: 12, textAlign: "center" },
+  body: { color: BASE_THEME.muted, fontSize: 15, lineHeight: 24, textAlign: "center", marginBottom: 40 },
+  cta: { backgroundColor: BASE_THEME.accent, borderRadius: 30, paddingVertical: 16, alignItems: "center" },
   ctaText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
