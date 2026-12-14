@@ -119,7 +119,7 @@ export function TipCard({ tip, language, compact = false, phase, onOpen }: { tip
         <Text style={[styles.pillar, { color }, rtl && styles.rtlText]}>{pillar.toUpperCase()}</Text>
         {energy ? <Text style={[styles.energy, rtl && styles.rtlText]}>{energy.toUpperCase()}</Text> : null}
       </View>
-      <Text style={[styles.nudge, rtl && styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text>
+      <Text style={[styles.nudge, {color:theme.dark}, rtl && styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text>
       {compact ? <Text style={[styles.explanation, rtl && styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text> : <>
         <Text style={[styles.topic, rtl && styles.rtlText]}>{localized?.topic ?? tip.topic}</Text>
         <Text style={[styles.explanation, rtl && styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text>
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 9 },
   pillar: { fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.8 },
   energy: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.2, color: "#a8788c" },
-  nudge: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 22, lineHeight: 27, color: BASE_THEME.dark, marginBottom: 5 },
+  nudge: { fontFamily: FONT_MEDIUM, fontSize: 14, lineHeight: 20, color: BASE_THEME.dark, marginBottom: 5 },
   topic: { fontFamily: FONT_MEDIUM, fontSize: 10, color: "#a8788c", marginBottom: 9 },
   explanation: { fontFamily: FONT_BODY, fontSize: 12, lineHeight: 20, color: "#1a0e14" },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
