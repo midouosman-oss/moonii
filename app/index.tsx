@@ -761,7 +761,7 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.container, {backgroundColor:theme.bg}]}>
-      <View pointerEvents="none" style={[styles.ambient,{backgroundColor:theme.soft}]} />
+      <View pointerEvents="none" style={[styles.ambient,{backgroundColor:theme.soft}]} /><View pointerEvents="none" style={[styles.ambientSecondary,{backgroundColor:theme.accent}]} />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -1035,15 +1035,16 @@ const styles = StyleSheet.create({
   localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: "#1a0e14" },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
-  ambient:{position:"absolute",width:360,height:360,borderRadius:180,top:-180,left:-120,opacity:0.25},
+  ambient:{position:"absolute",width:460,height:460,borderRadius:230,top:-130,left:-100,opacity:0.4},
+  ambientSecondary:{position:"absolute",width:300,height:300,borderRadius:150,bottom:-80,right:-80,opacity:0.18},
   greetingRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
-  greetingDate:{fontFamily:FONT_HEADING,fontSize:15,marginBottom:24},
+  greetingDate:{fontFamily:FONT_HEADING,fontSize:13,marginBottom:14},
   calendarHeader:{width:"100%",flexDirection:"row",alignItems:"center",paddingHorizontal:6,marginBottom:6},
-  calendarTitle:{fontFamily:FONT_HEADING,fontSize:23},
+  calendarTitle:{fontFamily:FONT_HEADING,fontSize:18},
   calendarSub:{fontFamily:FONT_BODY,fontSize:11,marginTop:2},
   calendarMonth:{fontFamily:FONT_MEDIUM,fontSize:10},
   snapshot:{backgroundColor:"rgba(255,255,255,0.82)",borderWidth:1,borderColor:"rgba(255,255,255,0.9)",borderRadius:22,padding:20,marginBottom:16,shadowColor:"#C97B96",shadowOpacity:0.16,shadowRadius:20,shadowOffset:{width:0,height:4},elevation:2},
-  snapshotTitle:{fontFamily:FONT_HEADING,fontSize:26,marginBottom:12},
+  snapshotTitle:{fontFamily:FONT_HEADING,fontSize:22,marginBottom:12},
   snapshotInsight:{borderRadius:14,borderLeftWidth:3,padding:13},
   snapshotLabel:{fontFamily:FONT_BOLD,fontSize:10,marginBottom:5},
   snapshotText:{fontFamily:FONT_BODY,fontSize:13,lineHeight:21},
@@ -1096,7 +1097,7 @@ const styles = StyleSheet.create({
   homeWheelSvg: { position: "absolute" },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 42, lineHeight: 48 },
+  homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 38, lineHeight: 42 },
   homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: "#a8788c" },
   homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
   homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: "#a8788c", marginTop: 2 },
@@ -1228,7 +1229,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
 
-  logTrigger:{flexDirection:"row",alignItems:"center",gap:12,minHeight:58},
+  logTrigger:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,minHeight:58,padding:16,borderRadius:20,marginBottom:16,backgroundColor:"rgba(255,255,255,0.82)",borderWidth:1,borderColor:"rgba(255,255,255,0.9)",shadowColor:"#C97B96",shadowOpacity:0.16,shadowRadius:20,shadowOffset:{width:0,height:4},elevation:2},
   logTriggerTitle:{fontFamily:FONT_HEADING,fontSize:23,marginBottom:4},
   logPlus:{width:40,height:40,borderRadius:20,alignItems:"center",justifyContent:"center"},
   logCard: {
