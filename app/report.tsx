@@ -70,7 +70,7 @@ export default function ReportScreen() {
   const monthName = translate(settings.language, `month_${month}`);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { direction: "rtl" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { flexDirection: "row-reverse" }]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
 
