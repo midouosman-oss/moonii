@@ -171,7 +171,7 @@ export default function CycleScreen() {
         >
           <Animated.View style={[styles.wheel, { transform: [{ scale: wheelScale }] }]}>
             <Svg width={244} height={244} style={styles.wheelSvg}>
-              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke=BASE_THEME.soft strokeWidth={18} />
+              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke={BASE_THEME.soft} strokeWidth={18} />
               {PHASES.filter(phase => phaseRange(phase, cycleLength, periodLength)).map((phase) => (
                 <Circle
                   key={phase}
@@ -299,12 +299,12 @@ const styles = StyleSheet.create({
   weekDay:{flex:1,textAlign:"center",fontFamily:FONT_MEDIUM,fontSize:10,color:BASE_THEME.muted},
   calendarCell:{flex:1,padding:2,minWidth:0},
   calendarDay:{minHeight:42,borderRadius:12,borderWidth:1.5,alignItems:"center",justifyContent:"center"},
-  wheelCard: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
+  wheelCard: { shadowColor: "#C97B96", shadowOpacity: 0.16, shadowRadius: 36, shadowOffset: { width: 0, height: 8 }, elevation: 3, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 28, padding: 24, alignItems: "center", marginBottom: 22 },
   wheelPress: { width: 244, height: 244 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
   wheelSvg: { position: "absolute" },
   wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: BASE_THEME.dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
-  wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+  wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
   wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: FONT_HEADING },
   wheelDayLabel: { color: BASE_THEME.muted, fontSize: 9, letterSpacing: 1.5, fontFamily: FONT_BOLD, textAlign: "center" },
   wheelPhase: { fontFamily: FONT_BOLD, fontSize: 13, marginTop: 7 },
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   phaseDot: { width: 7, height: 7, borderRadius: 4 },
   phaseTabText: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
   phaseTabDisabled: { opacity: 0.35 },
-  daysCard: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, paddingVertical: 17, marginBottom: 15 },
+  daysCard: { shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, paddingVertical: 17, marginBottom: 15 },
   daysHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, marginBottom: 13 },
   cardLabel: { color: BASE_THEME.muted, fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.5 },
   daysCount: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 11 },
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   dayNumber: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 12 },
   dayNumberSelected: { color: "#fff", fontFamily: FONT_BOLD },
   dayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 5 },
-  infoCard: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 20, marginBottom: 14 },
+  infoCard: { shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 20, marginBottom: 14 },
   cardTitle: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 18, marginTop: 9 },
   body: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 8 },
 });
