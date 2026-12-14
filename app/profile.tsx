@@ -82,12 +82,12 @@ export default function ProfileScreen() {
       <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
         <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "profile_language")}</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
-        <Feather name="chevron-right" size={18} color="#b09aa5" />
+        <Feather name="chevron-right" size={18} color="#a8788c" />
       </TouchableOpacity>
       <TouchableOpacity style={styles.row} onPress={() => setPicker("country")}>
         <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
-        <Feather name="chevron-right" size={18} color="#b09aa5" />
+        <Feather name="chevron-right" size={18} color="#a8788c" />
       </TouchableOpacity>
       <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={styles.row} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
         <View style={styles.rowIcon}><Feather name="bell" size={17} color="#C97B96"/></View>
@@ -108,7 +108,7 @@ export default function ProfileScreen() {
       <TouchableOpacity style={styles.row} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
-        <Feather name="chevron-right" size={18} color="#b09aa5" />
+        <Feather name="chevron-right" size={18} color="#a8788c" />
       </TouchableOpacity>
       <Modal visible={editing!==null} transparent animationType="fade" onRequestClose={()=>{if(!saving)setEditing(null);}}>
         <View style={styles.backdrop}><View style={styles.sheet}>
@@ -163,24 +163,24 @@ const styles = StyleSheet.create({
   editLink:{minHeight:44,justifyContent:"center",alignItems:"center",marginTop:8},
   editText:{fontFamily:FONT_BOLD,color:"#784A60",fontSize:13},
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
-  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
+  eyebrow: { color: "#a8788c", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
   profileCard: { backgroundColor: "#fff", borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
-  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: "#f5dce6", alignItems: "center", justifyContent: "center", marginBottom: 10 },
   name: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 17 },
   subtitle: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12, marginTop: 4 },
-  section: { color: "#c0a0b0", fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2, marginBottom: 10, marginLeft: 2 },
+  section: { color: "#a8788c", fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2, marginBottom: 10, marginLeft: 2 },
   row: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", padding: 15, borderRadius: 16, marginBottom: 9 },
-  rowIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  rowIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: "#f5dce6", alignItems: "center", justifyContent: "center", marginRight: 12 },
   rowText: { flex: 1 },
   rowTitle: { color: "#2E1A24", fontFamily: FONT_MEDIUM, fontSize: 13 },
   rowValue: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12, marginTop: 4 },
   settingCard: { backgroundColor: "#fff", borderRadius: 16, padding: 16, marginBottom: 20 },
-  settingDivider: { height: 1, backgroundColor: "#F5E8EE", marginVertical: 12 },
+  settingDivider: { height: 1, backgroundColor: "#f5dce6", marginVertical: 12 },
   backdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.4)", justifyContent: "center", padding: 18 },
   sheet: { maxHeight: "82%", backgroundColor: "#fdf6f4", borderRadius: 22, padding: 18 },
   sheetHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   sheetTitle: { color: "#1A0E14", fontFamily: FONT_BOLD, fontSize: 17 },
-  option: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 8 },
-  optionText: { color: "#5b4550", fontFamily: FONT_BODY, fontSize: 13 },
+  option: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#fce9f0", paddingVertical: 8 },
+  optionText: { color: "#1a0e14", fontFamily: FONT_BODY, fontSize: 13 },
 });
