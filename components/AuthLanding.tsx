@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   rtlDir: { writingDirection: "rtl" },
   brand: { alignItems: "center" },
   content: { width: "100%", maxWidth: 420, alignSelf: "center", marginBottom: 42 },
-  title: { color: "#2E1A24", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: FONT_HEADING, marginBottom: 12 },
+  title: { color: "#2E1A24", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: FONT_HEADING, fontWeight: "300", marginBottom: 12 },
   subtitle: { color: "#a8788c", fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
   toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "#f5dce6" },
   toggle: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#FFFFFF" },
