@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
-  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
   card: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 18, padding: 18, marginBottom: 12 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
   addButtonText: { color: "#fff", fontFamily: FONT_BOLD, fontSize: 13 },
