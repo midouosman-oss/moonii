@@ -25,6 +25,6 @@ export default function TipsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
-  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
+  eyebrow: { color: "#a8788c", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 18 },
 });
