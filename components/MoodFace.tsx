@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Line } from "react-native-svg";
 
 type Props = { mood: string; size?: number; color?: string };
 
-export default function MoodFace({ mood, size = 28, color = "#2E1A24" }: Props) {
+export default function MoodFace({ mood, size = 28, color = "#1a0e14" }: Props) {
   const s = size;
   const c = color;
   const sw = 1.6;
