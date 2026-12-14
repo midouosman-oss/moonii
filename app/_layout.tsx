@@ -86,7 +86,6 @@ function AppTabs() {
           ...(isDesktop
             ? { width: "100%", maxWidth: DESKTOP_MAX_WIDTH, alignSelf: "center" as const }
             : null),
-          ...(isRTL(settings.language) ? { direction: "rtl" } : null),
         },
         tabBarLabelStyle: {
           fontFamily: FONT_MEDIUM,
