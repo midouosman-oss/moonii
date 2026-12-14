@@ -208,8 +208,8 @@ const styles = StyleSheet.create({
   
   title: {
     color: "#1A0E14",
-    fontFamily: "CormorantGaramond_300Light_Italic",
-    fontSize: 36,
+    fontFamily: FONT_HEADING,
+    fontSize: 34,
     lineHeight: 42,
     textAlign: "left",
   },
@@ -269,8 +269,8 @@ const styles = StyleSheet.create({
   nextTitle: {
     flex: 1,
     color: "#1A0E14",
-    fontFamily: "CormorantGaramond_300Light_Italic",
-    fontSize: 23,
-    lineHeight: 28,
+    fontFamily: FONT_HEADING,
+    fontSize: 24,
+    lineHeight: 29,
   },
 });
