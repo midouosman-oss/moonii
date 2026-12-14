@@ -761,7 +761,8 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.container, {backgroundColor:theme.bg}]}>
-      <View pointerEvents="none" style={[styles.ambient,{backgroundColor:theme.soft}]} />
+      <View pointerEvents="none" style={[styles.ambient,{backgroundColor:theme.soft,filter:"blur(100px)"} as any]} />
+      <View pointerEvents="none" style={[styles.ambientSecondary,{backgroundColor:theme.accent,filter:"blur(90px)"} as any]} />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -1035,7 +1036,8 @@ const styles = StyleSheet.create({
   localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: BASE_THEME.dark },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
-  ambient:{position:"absolute",width:360,height:360,borderRadius:180,top:-180,left:-120,opacity:0.25},
+  ambient:{position:"absolute",width:460,height:460,borderRadius:230,top:-130,left:-100,opacity:0.4},
+  ambientSecondary:{position:"absolute",width:300,height:300,borderRadius:150,bottom:-80,right:-80,opacity:0.18},
   greetingRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
   greetingDate:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:15,marginBottom:24},
   calendarHeader:{width:"100%",flexDirection:"row",alignItems:"center",paddingHorizontal:6,marginBottom:6},
