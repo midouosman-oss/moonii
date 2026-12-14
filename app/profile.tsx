@@ -72,31 +72,31 @@ export default function ProfileScreen() {
     <ScrollView style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "nav_profile")}</Text>
-      <View style={styles.profileCard}>
+      <View style={[styles.profileCard,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
         <View style={styles.avatar}><Feather name="user" size={25} color="#C97B96" /></View>
         <Text style={styles.name}>{settings.name || translate(settings.language, "your_profile")}</Text>
         <Text style={styles.subtitle}>{translate(settings.language, "profile_subtitle")}</Text>
         <TouchableOpacity accessibilityRole="button" onPress={()=>openEditor("name")} style={styles.editLink}><Text style={styles.editText}>{c("editProfile")}</Text></TouchableOpacity>
       </View>
       <Text style={styles.section}>{translate(settings.language, "preferences")}</Text>
-      <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
+      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={() => setPicker("language")}>
         <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "profile_language")}</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
         <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
       </TouchableOpacity>
-      <TouchableOpacity style={styles.row} onPress={() => setPicker("country")}>
+      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={() => setPicker("country")}>
         <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
         <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
       </TouchableOpacity>
-      <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={styles.row} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
+      <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
         <View style={styles.rowIcon}><Feather name="bell" size={17} color="#C97B96"/></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{c("reminderPreference")}</Text><Text style={styles.rowValue}>{c("reminderBody")}</Text></View>
         <Text style={styles.rowValue}>{c(settings.notificationsEnabled?"enabled":"disabled")}</Text>
       </TouchableOpacity>
       {error && !editing?<Text accessibilityRole="alert" style={styles.rowValue}>{error}</Text>:null}
       <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
-      <View style={styles.settingCard}>
+      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
         <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {daysUnit(settings.language, settings.cycleLength, translate(settings.language, "days_unit"))}</Text>
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {daysUnit(settings.language, settings.periodLength, translate(settings.language, "period_unit"))}</Text>
@@ -104,8 +104,8 @@ export default function ProfileScreen() {
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
         <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={styles.editText}>{c("editCycle")}</Text></TouchableOpacity>
       </View>
-      <View style={styles.settingCard} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text></View>
-      <TouchableOpacity style={styles.row} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
+      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card}]} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text></View>
+      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
         <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
