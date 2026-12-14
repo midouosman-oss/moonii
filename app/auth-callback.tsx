@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   message: {
-    color: "#2E1A24",
+    color: "#1a0e14",
     fontSize: 15,
     lineHeight: 23,
     textAlign: "center",
