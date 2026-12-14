@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   rtlRow: { flexDirection: "row-reverse" },
   eyebrow: { fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2.5, color: "#a8788c", marginBottom: 8, marginLeft: 2 },
-  heading: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 25, lineHeight: 30, color: "#1A0E14", marginBottom: 5 },
+  heading: { fontFamily: FONT_HEADING, fontWeight: "400", fontSize: 19, lineHeight: 24, color: "#1a0e14", marginBottom: 5 },
   subheading: { fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, color: "#a8788c", marginBottom: 14 },
   card: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   compactCard: { borderRadius:20,paddingVertical: 16, paddingHorizontal: 18, marginBottom: 10, shadowOpacity: 0.08, elevation: 1 },
