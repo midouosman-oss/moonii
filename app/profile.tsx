@@ -82,12 +82,12 @@ export default function ProfileScreen() {
       <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={() => setPicker("language")}>
         <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "profile_language")}</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
-        <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
+        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
       </TouchableOpacity>
       <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={() => setPicker("country")}>
         <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
-        <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
+        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
       </TouchableOpacity>
       <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
         <View style={styles.rowIcon}><Feather name="bell" size={17} color="#C97B96"/></View>
@@ -108,7 +108,7 @@ export default function ProfileScreen() {
       <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
-        <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
+        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
       </TouchableOpacity>
       <Modal visible={editing!==null} transparent animationType="fade" onRequestClose={()=>{if(!saving)setEditing(null);}}>
         <View style={styles.backdrop}><View style={styles.sheet}>
@@ -133,7 +133,7 @@ export default function ProfileScreen() {
           <View style={[styles.sheet, null]}>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{picker === "language" ? translate(settings.language, "choose_language") : translate(settings.language, "choose_country")}</Text>
-              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color=BASE_THEME.muted /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color={BASE_THEME.muted} /></TouchableOpacity>
             </View>
             <ScrollView>
               {options.map((item) => (
