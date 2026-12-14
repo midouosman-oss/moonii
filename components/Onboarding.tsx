@@ -23,7 +23,7 @@ const BG = "#fdf6f4";
 const CARD = "#ffffff";
 const DARK = "#1a0e14";
 const MUTED = "#a8788c";
-const BORDER = "#eddde5";
+const BORDER = "#fce9f0";
 
 const STORAGE_KEY = "moonii:onboarding";
 const PENDING_KEY = "moonii:pending-onboarding";
