@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { BASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet, View, Image, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { useCycle } from "@/context/CycleContext";
+import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import { ARTICLES } from "@/data/articles";
 import {
@@ -23,7 +23,7 @@ export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const isDesktop = useIsDesktop();
-  const { ready, hasOnboarded, settings } = useCycle();
+  const { ready, hasOnboarded, settings, currentPhase } = useCycle();
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   const rtl = isRTL(settings.language);
@@ -31,7 +31,7 @@ export default function CommunityScreen() {
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24 },
@@ -46,7 +46,7 @@ export default function CommunityScreen() {
           {translate(settings.language, "nav_community")}
         </Text>
 
-        <View style={styles.artworkCard}>
+        <View style={[styles.artworkCard,{backgroundColor:PHASE_THEME[currentPhase].soft}]}>
           <Image
             source={require("../assets/design-reference/community-three-women.png")}
             style={styles.artwork}
@@ -110,7 +110,7 @@ function ArticleCard({
   rtl: boolean;
   onPress: () => void;
 }) {
-  const [hovered, setHovered] = useState(false);
+  const [hovered, setHovered] = useState(false);\n  const theme = PHASE_THEME[phase];
   return (
     <Pressable
       onPress={onPress}
@@ -125,15 +125,15 @@ function ArticleCard({
       ]}
     >
       <ArticleTagChip tag={tag} language={language} />
-      <Text style={[styles.cardTitle, rtl && styles.ltrText]}>{title}</Text>
-      <Text numberOfLines={2} style={[styles.cardIntro, rtl && styles.ltrText]}>
+      <Text style={[styles.cardTitle,{color:theme.dark},rtl && styles.ltrText]}>{title}</Text>
+      <Text numberOfLines={2} style={[styles.cardIntro,{color:theme.ink},rtl && styles.ltrText]}>
         {intro}
       </Text>
       <View style={styles.cardFooter}>
-        <Text style={styles.readTime}>
+        <Text style={[styles.readTime,{color:theme.ink}]}>
           {translate(language, "article_min_read", { minutes })}
         </Text>
-        <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color={BASE_THEME.accent} />
+        <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color={theme.ink} />
       </View>
     </Pressable>
   );
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     lineHeight: 29,
   },
   cardIntro: {
-    color: "#6d5560",
+    color: BASE_THEME.muted,
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
     lineHeight: 20,
