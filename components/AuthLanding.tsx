@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { router } from "expo-router";
@@ -219,7 +220,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
         <TextInput
           style={styles.input}
           placeholder={t("authEmailPlaceholder")}
-          placeholderTextColor="#a8788c"
+          placeholderTextColor=BASE_THEME.muted
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -233,7 +234,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           <TextInput
             style={[styles.input, styles.passwordInput, rtl && styles.passwordInputRtl]}
             placeholder={t("authPasswordPlaceholder")}
-            placeholderTextColor="#a8788c"
+            placeholderTextColor=BASE_THEME.muted
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
@@ -244,7 +245,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
         </View>
 
         <TouchableOpacity style={[styles.button, loading && styles.disabled]} onPress={handleEmailAuth} disabled={loading}>
-          {loading ? <ActivityIndicator color="#2E1A24" /> : null}
+          {loading ? <ActivityIndicator color=BASE_THEME.dark /> : null}
           <Text style={[styles.buttonText, rtl && styles.rtlDir]}>{loading ? t("authConnecting") : mode === "signup" ? t("authButtonCreate") : t("authButtonSignIn")}</Text>
         </TouchableOpacity>
 
@@ -258,7 +259,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           <Text style={[styles.googleButtonText, rtl && styles.rtlDir]}>{t("authButtonGoogle")}</Text>
         </TouchableOpacity>
 
-        {appleAuthEnabled?<TouchableOpacity style={[styles.googleButton,loading&&styles.disabled]} accessibilityRole="button" onPress={()=>continueWithProvider("apple")} disabled={loading}><Feather name="smartphone" size={20} color="#2E1A24"/><Text style={[styles.googleButtonText,rtl&&styles.rtlDir]}>{completionLabel(language,"apple")}</Text></TouchableOpacity>:null}
+        {appleAuthEnabled?<TouchableOpacity style={[styles.googleButton,loading&&styles.disabled]} accessibilityRole="button" onPress={()=>continueWithProvider("apple")} disabled={loading}><Feather name="smartphone" size={20} color=BASE_THEME.dark/><Text style={[styles.googleButtonText,rtl&&styles.rtlDir]}>{completionLabel(language,"apple")}</Text></TouchableOpacity>:null}
         {error ? <Text accessibilityRole="alert" style={[styles.error, rtl && styles.rtlDir]}>{error}</Text> : null}
         {info ? <Text style={[styles.info, rtl && styles.rtlDir]}>{info}</Text> : null}
         {pendingEmail ? (
@@ -267,7 +268,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
             onPress={resendConfirmation}
             disabled={resending || cooldown > 0}
           >
-            {resending ? <ActivityIndicator color="#2E1A24" /> : null}
+            {resending ? <ActivityIndicator color=BASE_THEME.dark /> : null}
             <Text style={[styles.resendButtonText, rtl && styles.rtlDir]}>
               {cooldown > 0 ? `${t("authResendConfirmation")} (${cooldown}s)` : t("authResendConfirmation")}
             </Text>
@@ -284,29 +285,29 @@ const styles = StyleSheet.create({
   rtlDir: { writingDirection: "rtl" },
   brand: { alignItems: "center" },
   content: { width: "100%", maxWidth: 420, alignSelf: "center", marginBottom: 42 },
-  title: { color: "#2E1A24", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: FONT_HEADING, fontWeight: "300", marginBottom: 12 },
-  subtitle: { color: "#a8788c", fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
-  toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "#f5dce6" },
+  title: { color: BASE_THEME.dark, fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: FONT_HEADING, fontWeight: "300", marginBottom: 12 },
+  subtitle: { color: BASE_THEME.muted, fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
+  toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: BASE_THEME.soft },
   toggle: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#FFFFFF" },
-  toggleActive: { backgroundColor: "#f5dce6" },
-  toggleText: { color: "#a8788c", fontSize: 13, fontWeight: "600" },
-  toggleTextActive: { color: "#2E1A24" },
-  input: { minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontSize: 14, color: "#2E1A24", marginBottom: 12 },
+  toggleActive: { backgroundColor: BASE_THEME.soft },
+  toggleText: { color: BASE_THEME.muted, fontSize: 13, fontWeight: "600" },
+  toggleTextActive: { color: BASE_THEME.dark },
+  input: { minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: BASE_THEME.soft, backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontSize: 14, color: BASE_THEME.dark, marginBottom: 12 },
   passwordRow: { position: "relative" },
   passwordInput: { paddingRight: 70 },
   passwordInputRtl: { paddingRight: 16, paddingLeft: 70, textAlign: "right", writingDirection: "rtl" },
   eye: { position: "absolute", top: 14 },
   eyeLtr: { right: 12 },
   eyeRtl: { left: 12 },
-  eyeText: { color: "#C97B96", fontSize: 12, fontWeight: "600" },
+  eyeText: { color: BASE_THEME.accent, fontSize: 12, fontWeight: "600" },
   button: { minHeight: 54, borderRadius: 30, backgroundColor: "#8a4060", alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
-  googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
+  googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: BASE_THEME.soft, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
   disabled: { opacity: 0.65 },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
-  googleButtonText: { color: "#2E1A24", fontSize: 15, fontWeight: "600" },
+  googleButtonText: { color: BASE_THEME.dark, fontSize: 15, fontWeight: "600" },
   error: { color: "#B42318", fontSize: 12, textAlign: "center", marginTop: 14 },
   info: { color: "#72AA5A", fontSize: 12, textAlign: "center", marginTop: 14 },
-  resendButton: { minHeight: 48, borderRadius: 30, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14 },
-  resendButtonText: { color: "#2E1A24", fontSize: 14, fontWeight: "600" },
-  footnote: { color: "#a8788c", fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
+  resendButton: { minHeight: 48, borderRadius: 30, borderWidth: 1, borderColor: BASE_THEME.soft, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14 },
+  resendButtonText: { color: BASE_THEME.dark, fontSize: 14, fontWeight: "600" },
+  footnote: { color: BASE_THEME.muted, fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
 });
