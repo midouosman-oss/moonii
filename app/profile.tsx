@@ -72,46 +72,46 @@ export default function ProfileScreen() {
     <ScrollView style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "nav_profile")}</Text>
-      <View style={[styles.profileCard,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
-        <View style={styles.avatar}><Feather name="user" size={25} color="#C97B96" /></View>
+      <View style={[styles.profileCard,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
+        <View style={[styles.avatar,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="user" size={25} color={PHASE_THEME[currentPhase].ink} /></View>
         <Text style={styles.name}>{settings.name || translate(settings.language, "your_profile")}</Text>
         <Text style={styles.subtitle}>{translate(settings.language, "profile_subtitle")}</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={()=>openEditor("name")} style={styles.editLink}><Text style={styles.editText}>{c("editProfile")}</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={()=>openEditor("name")} style={styles.editLink}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink}]}>{c("editProfile")}</Text></TouchableOpacity>
       </View>
       <Text style={styles.section}>{translate(settings.language, "preferences")}</Text>
-      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={() => setPicker("language")}>
-        <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
+      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={() => setPicker("language")}>
+        <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="globe" size={17} color={PHASE_THEME[currentPhase].ink} /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "profile_language")}</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
-        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
+        <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
       </TouchableOpacity>
-      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={() => setPicker("country")}>
-        <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
+      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={() => setPicker("country")}>
+        <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="map-pin" size={17} color={PHASE_THEME[currentPhase].ink} /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
-        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
+        <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
       </TouchableOpacity>
-      <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
-        <View style={styles.rowIcon}><Feather name="bell" size={17} color="#C97B96"/></View>
+      <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
+        <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="bell" size={17} color={PHASE_THEME[currentPhase].ink}/></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{c("reminderPreference")}</Text><Text style={styles.rowValue}>{c("reminderBody")}</Text></View>
         <Text style={styles.rowValue}>{c(settings.notificationsEnabled?"enabled":"disabled")}</Text>
       </TouchableOpacity>
       {error && !editing?<Text accessibilityRole="alert" style={styles.rowValue}>{error}</Text>:null}
       <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
-      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
+      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {daysUnit(settings.language, settings.cycleLength, translate(settings.language, "days_unit"))}</Text>
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {daysUnit(settings.language, settings.periodLength, translate(settings.language, "period_unit"))}</Text>
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
-        <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={styles.editText}>{c("editCycle")}</Text></TouchableOpacity>
+        <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink}]}>{c("editCycle")}</Text></TouchableOpacity>
       </View>
-      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card}]} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text></View>
-      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card}]} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
-        <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
+      <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text></View>
+      <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
+        <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="log-out" size={17} color={PHASE_THEME[currentPhase].ink} /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
-        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
+        <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
       </TouchableOpacity>
       <Modal visible={editing!==null} transparent animationType="fade" onRequestClose={()=>{if(!saving)setEditing(null);}}>
-        <View style={styles.backdrop}><View style={styles.sheet}>
+        <View style={styles.backdrop}><View style={[styles.sheet,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
           <Text style={[styles.sheetTitle,rtl&&{textAlign:"right"}]}>{editing==="cycle"?c("editCycle"):c("editProfile")}</Text>
           {editing==="cycle"?<>
             <Text style={styles.fieldLabel}>{translate(settings.language,"usual_cycle_length")}</Text>
@@ -124,27 +124,27 @@ export default function ProfileScreen() {
             <Text style={styles.fieldLabel}>{c("name")}</Text><TextInput accessibilityLabel={c("name")} value={name} onChangeText={setName} maxLength={80} style={[styles.field,rtl&&{textAlign:"right"}]}/>
           </>}
           {error?<Text accessibilityRole="alert" style={{color:"#8B3D55",marginTop:8,fontFamily:FONT_BODY}}>{error}</Text>:null}
-          <TouchableOpacity testID="profile-save-settings" accessibilityRole="button" disabled={saving} onPress={persist} style={[styles.saveButton,{opacity:saving?0.5:1}]}><Text style={{color:"#fff",fontFamily:FONT_BOLD}}>{c("save")}</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={()=>setEditing(null)} style={styles.editLink}><Text style={styles.editText}>{translate(settings.language,"cancel")}</Text></TouchableOpacity>
+          <TouchableOpacity testID="profile-save-settings" accessibilityRole="button" disabled={saving} onPress={persist} style={[styles.saveButton,{backgroundColor:PHASE_THEME[currentPhase].ink,opacity:saving?0.5:1}]}><Text style={{color:"#fff",fontFamily:FONT_BOLD}}>{c("save")}</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={()=>setEditing(null)} style={styles.editLink}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink}]}>{translate(settings.language,"cancel")}</Text></TouchableOpacity>
         </View></View>
       </Modal>
       <Modal visible={!!picker} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
         <View style={styles.backdrop}>
-          <View style={[styles.sheet, null]}>
+          <View style={[styles.sheet,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{picker === "language" ? translate(settings.language, "choose_language") : translate(settings.language, "choose_country")}</Text>
-              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color={BASE_THEME.muted} /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color={PHASE_THEME[currentPhase].ink} /></TouchableOpacity>
             </View>
             <ScrollView>
               {options.map((item) => (
-                <TouchableOpacity key={item.value} style={styles.option} onPress={() => {
+                <TouchableOpacity key={item.value} style={[styles.option,{borderBottomColor:PHASE_THEME[currentPhase].pill}]} onPress={() => {
                   if (picker === "language") void updateSettings({ language: item.value });
                   else void updateSettings({ country: item.value, region: item.value });
                   setPicker(null);
                 }}>
-                  <Text style={styles.optionText}>{item.label}</Text>
+                  <Text style={[styles.optionText,{color:PHASE_THEME[currentPhase].dark}]}>{item.label}</Text>
                   {(picker === "language" ? settings.language === item.value : settings.country === item.value)
-                    ? <Feather name="check" size={17} color="#C97B96" />
+                    ? <Feather name="check" size={17} color={PHASE_THEME[currentPhase].ink} />
                     : null}
                 </TouchableOpacity>
               ))}
