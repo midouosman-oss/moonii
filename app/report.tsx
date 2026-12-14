@@ -57,6 +57,9 @@ export default function ReportScreen() {
   const moodCounts: Record<string, number> = {};
   for (const [, entry] of monthLogs) for (const m of entry.moods ?? []) moodCounts[m] = (moodCounts[m] ?? 0) + 1;
   const moodList = Object.entries(moodCounts).sort((a, b) => b[1] - a[1]);
+  const movementDays = monthLogs.filter(([, entry]) => (entry.movement ?? []).length > 0).length;
+  const mindDays = monthLogs.filter(([, entry]) => (entry.moods ?? []).length > 0 || !!entry.sleep).length;
+  const nourishmentDays = monthLogs.filter(([, entry]) => (entry.nourishment ?? []).length > 0).length;
 
   const totalDays = daysInMonth(year, month);
   const offset = firstDayMonday(year, month);
@@ -97,7 +100,7 @@ export default function ReportScreen() {
             return (
               <View key={i} style={styles.cell}>
                 <Text style={styles.dayNum}>{d}</Text>
-                {mood ? <View style={[styles.dot, { backgroundColor: phaseColorForDate(key, settings.lastPeriodStart, settings.cycleLength, settings.periodLength) }]} /> : null}
+                {settings.lastPeriodStart ? <View style={[styles.dot, { backgroundColor: phaseColorForDate(key, settings.lastPeriodStart, settings.cycleLength, settings.periodLength), width: mood ? 10 : 5, height: mood ? 10 : 5, opacity: mood ? 1 : 0.45 }]} /> : null}
               </View>
             );
           })}
@@ -117,6 +120,20 @@ export default function ReportScreen() {
             </View>
           ))
         )}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
+        {([
+          ["movement", movementDays],
+          ["mind", mindDays],
+          ["nourishment", nourishmentDays],
+        ] as const).map(([key, count]) => (
+          <View key={key} style={[styles.row, rtl && { direction: "rtl" }]}>
+            <Text style={[styles.body, rtl && styles.rtlText, { flex: 1 }]}>{translate(settings.language, key)}</Text>
+            <Text style={[styles.body, { fontFamily: FONT_BOLD, color: "#2E1A24" }]}>{count}</Text>
+          </View>
+        ))}
       </View>
 
       <View style={styles.card}>
