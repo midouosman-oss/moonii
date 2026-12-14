@@ -37,7 +37,7 @@ export default function LogScreen() {
   const rtl = isRTL(settings.language);
   const logs = Object.entries(getAllLogs()).sort(([a], [b]) => b.localeCompare(a));
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { direction: "rtl" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), null]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "daily_log")}</Text>
       <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>

@@ -198,7 +198,7 @@ export default function AuthLanding() {
   }
 
   return (
-    <View style={[styles.screen, rtl && { direction: "rtl" }]}>
+    <View style={[styles.screen, null]}>
       <View style={styles.brand}><BrandLockup large /></View>
       <View style={styles.content}>
         <Text style={[styles.title, rtl && styles.rtlDir]}>{t("authTitle")}</Text>

@@ -177,7 +177,7 @@ export default function CycleScreen() {
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: 36 },
         desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH),
-        rtl && { direction: "rtl" },
+        null,
       ]}
       showsVerticalScrollIndicator={false}
     >
@@ -274,7 +274,7 @@ export default function CycleScreen() {
           <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
           <Text style={[styles.daysCount, rtl && styles.rtlText]}>{cycleLength} {daysUnit(settings.language, cycleLength, translate(settings.language, "days_unit"))}</Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.daysRow, rtl && { direction: "rtl" }]}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.daysRow, null]}>
           {dayNumbers.map((day) => {
             const dayPhase = phaseForDay(day, cycleLength, periodLength);
             const isSelected = day === activeDay;

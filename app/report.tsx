@@ -57,6 +57,9 @@ export default function ReportScreen() {
   const moodCounts: Record<string, number> = {};
   for (const [, entry] of monthLogs) for (const m of entry.moods ?? []) moodCounts[m] = (moodCounts[m] ?? 0) + 1;
   const moodList = Object.entries(moodCounts).sort((a, b) => b[1] - a[1]);
+  const movementDays = monthLogs.filter(([, entry]) => (entry.movement ?? []).length > 0).length;
+  const mindDays = monthLogs.filter(([, entry]) => (entry.moods ?? []).length > 0 || !!entry.sleep).length;
+  const nourishmentDays = monthLogs.filter(([, entry]) => (entry.nourishment ?? []).length > 0).length;
 
   const totalDays = daysInMonth(year, month);
   const offset = firstDayMonday(year, month);
@@ -67,7 +70,7 @@ export default function ReportScreen() {
   const monthName = translate(settings.language, `month_${month}`);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { direction: "rtl" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { flexDirection: "row-reverse" }]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
 
@@ -83,12 +86,12 @@ export default function ReportScreen() {
 
       <View style={styles.card}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "mood_map")}</Text>
-        <View style={[styles.weekRow, rtl && { direction: "rtl" }]}>
+        <View style={[styles.weekRow, rtl && { flexDirection: "row-reverse" }]}>
           {["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((w) => (
             <Text key={w} style={styles.weekDay}>{translate(settings.language, `weekday_${w}`)}</Text>
           ))}
         </View>
-        <View style={[styles.grid, rtl && { direction: "rtl" }]}>
+        <View style={[styles.grid, rtl && { flexDirection: "row-reverse" }]}>
           {cells.map((d, i) => {
             if (d === null) return <View key={i} style={styles.cell} />;
             const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -97,7 +100,7 @@ export default function ReportScreen() {
             return (
               <View key={i} style={styles.cell}>
                 <Text style={styles.dayNum}>{d}</Text>
-                {mood ? <View style={[styles.dot, { backgroundColor: phaseColorForDate(key, settings.lastPeriodStart, settings.cycleLength, settings.periodLength) }]} /> : null}
+                {settings.lastPeriodStart ? <View style={[styles.dot, { backgroundColor: phaseColorForDate(key, settings.lastPeriodStart, settings.cycleLength, settings.periodLength), width: mood ? 10 : 5, height: mood ? 10 : 5, opacity: mood ? 1 : 0.45 }]} /> : null}
               </View>
             );
           })}
@@ -110,7 +113,7 @@ export default function ReportScreen() {
           <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "no_mood_data")}</Text>
         ) : (
           moodList.map(([mood, count]) => (
-            <View key={mood} style={[styles.row, rtl && { direction: "rtl" }]}>
+            <View key={mood} style={[styles.row, rtl && { flexDirection: "row-reverse" }]}>
               <Text style={[styles.body, rtl && styles.rtlText]}>{translateOption(settings.language, mood)}</Text>
               <View style={[styles.bar, { width: Math.max(8, count * 12), backgroundColor: "#C97B96" }]} />
               <Text style={styles.body}>{count}</Text>
@@ -120,8 +123,22 @@ export default function ReportScreen() {
       </View>
 
       <View style={styles.card}>
+        <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
+        {([
+          ["movement", movementDays],
+          ["mind", mindDays],
+          ["nourishment", nourishmentDays],
+        ] as const).map(([key, count]) => (
+          <View key={key} style={[styles.row, rtl && { flexDirection: "row-reverse" }]}>
+            <Text style={[styles.body, rtl && styles.rtlText, { flex: 1 }]}>{translate(settings.language, key)}</Text>
+            <Text style={[styles.body, { fontFamily: FONT_BOLD, color: "#2E1A24" }]}>{count}</Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.card}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "phase_colours")}</Text>
-        <View style={[{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }, rtl && { direction: "rtl" }]}>
+        <View style={[{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }, rtl && { flexDirection: "row-reverse" }]}>
           {Object.entries(PHASE_COLORS).map(([p, c]) => (
             <View key={p} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: c }} />

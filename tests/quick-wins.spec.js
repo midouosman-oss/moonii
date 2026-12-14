@@ -62,18 +62,14 @@ test('desktop Home is a centred two-column layout; mobile stays one column', asy
   expect(reportsMobile.x).toBeLessThan(40);
 });
 
-test('Home FAB never covers the Reports row (mobile and desktop)', async ({ page }) => {
-  await seed(page, 'en'); // no log today -> FAB visible
+test('Home uses the Daily Log card as its single check-in action', async ({ page }) => {
+  await seed(page, 'en');
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    const fab = page.locator('[data-testid="home-fab"]');
-    await fab.waitFor({ state: 'visible', timeout: 15000 });
-    await page.waitForTimeout(800);
-    const fabBox = await fab.boundingBox();
-    const reportsBox = await page.locator('[data-testid="reports-row"]').boundingBox();
-    console.log('FAB', viewport.width, fabBox, 'reports:', reportsBox);
-    expect(boxesOverlap(fabBox, reportsBox)).toBe(false);
+    await expect(page.locator('[data-testid="daily-log-cta"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-testid="home-fab"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="reports-row"]')).toBeVisible();
   }
 });
 

@@ -67,7 +67,7 @@ export default function ProfileScreen() {
       </TouchableOpacity>
       <Modal visible={!!picker} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
         <View style={styles.backdrop}>
-          <View style={[styles.sheet, isRTL(settings.language) ? { direction: "rtl" } : null]}>
+          <View style={[styles.sheet, null]}>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{picker === "language" ? translate(settings.language, "choose_language") : translate(settings.language, "choose_country")}</Text>
               <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color="#a8788c" /></TouchableOpacity>

@@ -43,7 +43,7 @@ export default function ArticleScreen() {
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24 },
-        rtl && { direction: "rtl" },
+        
       ]}
       showsVerticalScrollIndicator={false}
     >
@@ -109,7 +109,7 @@ function ArticleBody({
       </View>
 
       {/* Article body is English or Russian: always LTR, even in an RTL UI. */}
-      <View style={styles.body}>
+      <View>
         <Text style={styles.title}>{text.title}</Text>
         <View style={[styles.rule, { backgroundColor: TAG_COLORS[article.tag] }]} />
         {articlesUseFallback(language) ? (
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   readTime: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 12 },
-  body: { direction: "ltr" },
+  
   title: {
     color: "#1A0E14",
     fontFamily: "CormorantGaramond_300Light_Italic",
