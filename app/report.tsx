@@ -8,9 +8,9 @@ import BrandLockup from "@/components/BrandLockup";
 
 const PHASE_COLORS: Record<string, string> = {
   menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
+  follicular: "#B8CEC0",
+  ovulatory: "#DFE0B0",
+  luteal: "#E5C4B5",
 };
 
 function daysInMonth(y: number, m: number) { return new Date(y, m + 1, 0).getDate(); }
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   dayNum: { color: "#2E1A24", fontFamily: "DMSans_400Regular", fontSize: 12 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
   sub: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
-  body: { color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21 },
+  body: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   bar: { height: 8, borderRadius: 4 },
 });
