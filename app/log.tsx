@@ -1,4 +1,5 @@
 import { PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
@@ -80,19 +81,19 @@ export default function LogScreen() {
   );
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  eyebrow: { color: "#a8788c", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
+  eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 14, padding: 14, alignItems: "center", marginBottom: 16 },
   addButtonText: { color: "#fff", fontFamily: FONT_BOLD, fontSize: 13 },
-  deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#fce9f0" },
+  deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: BASE_THEME.pill },
   deleteButtonText: { color: "#C97B96", fontFamily: FONT_MEDIUM, fontSize: 12 },
-  deleteConfirm: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#fce9f0" },
+  deleteConfirm: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: BASE_THEME.pill },
   deleteConfirmRow: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 10 },
-  deleteCancelButton: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#f5dce6" },
-  deleteCancelText: { color: "#2E1A24", fontFamily: FONT_MEDIUM, fontSize: 12 },
-  date: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
-  body: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 3 },
+  deleteCancelButton: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: BASE_THEME.soft },
+  deleteCancelText: { color: BASE_THEME.dark, fontFamily: FONT_MEDIUM, fontSize: 12 },
+  date: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
+  body: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 3 },
 });
