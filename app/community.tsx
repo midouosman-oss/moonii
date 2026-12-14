@@ -81,6 +81,7 @@ export default function CommunityScreen() {
                 tag={article.tag}
                 language={settings.language}
                 rtl={rtl}
+                phase={currentPhase}
                 onPress={() =>
                   router.push({ pathname: "/article", params: { id: article.slug } })
                 }
@@ -100,6 +101,7 @@ function ArticleCard({
   tag,
   language,
   rtl,
+  phase,
   onPress,
 }: {
   title: string;
@@ -108,9 +110,11 @@ function ArticleCard({
   tag: (typeof ARTICLES)[number]["tag"];
   language?: string;
   rtl: boolean;
+  phase: Phase;
   onPress: () => void;
 }) {
-  const [hovered, setHovered] = useState(false);\n  const theme = PHASE_THEME[phase];
+  const [hovered, setHovered] = useState(false);
+  const theme = PHASE_THEME[phase];
   return (
     <Pressable
       onPress={onPress}
@@ -120,6 +124,7 @@ function ArticleCard({
       accessibilityLabel={title}
       style={({ pressed }) => [
         styles.card,
+        { backgroundColor: hovered ? theme.pill : theme.card },
         hovered && styles.cardHovered,
         pressed && { opacity: 0.85 },
       ]}
