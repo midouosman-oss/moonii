@@ -220,7 +220,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
         <TextInput
           style={styles.input}
           placeholder={t("authEmailPlaceholder")}
-          placeholderTextColor=BASE_THEME.muted
+          placeholderTextColor={BASE_THEME.muted}
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -234,7 +234,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           <TextInput
             style={[styles.input, styles.passwordInput, rtl && styles.passwordInputRtl]}
             placeholder={t("authPasswordPlaceholder")}
-            placeholderTextColor=BASE_THEME.muted
+            placeholderTextColor={BASE_THEME.muted}
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
@@ -245,7 +245,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
         </View>
 
         <TouchableOpacity style={[styles.button, loading && styles.disabled]} onPress={handleEmailAuth} disabled={loading}>
-          {loading ? <ActivityIndicator color=BASE_THEME.dark /> : null}
+          {loading ? <ActivityIndicator color={BASE_THEME.dark} /> : null}
           <Text style={[styles.buttonText, rtl && styles.rtlDir]}>{loading ? t("authConnecting") : mode === "signup" ? t("authButtonCreate") : t("authButtonSignIn")}</Text>
         </TouchableOpacity>
 
@@ -259,7 +259,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           <Text style={[styles.googleButtonText, rtl && styles.rtlDir]}>{t("authButtonGoogle")}</Text>
         </TouchableOpacity>
 
-        {appleAuthEnabled?<TouchableOpacity style={[styles.googleButton,loading&&styles.disabled]} accessibilityRole="button" onPress={()=>continueWithProvider("apple")} disabled={loading}><Feather name="smartphone" size={20} color=BASE_THEME.dark/><Text style={[styles.googleButtonText,rtl&&styles.rtlDir]}>{completionLabel(language,"apple")}</Text></TouchableOpacity>:null}
+        {appleAuthEnabled?<TouchableOpacity style={[styles.googleButton,loading&&styles.disabled]} accessibilityRole="button" onPress={()=>continueWithProvider("apple")} disabled={loading}><Feather name="smartphone" size={20} color={BASE_THEME.dark}/><Text style={[styles.googleButtonText,rtl&&styles.rtlDir]}>{completionLabel(language,"apple")}</Text></TouchableOpacity>:null}
         {error ? <Text accessibilityRole="alert" style={[styles.error, rtl && styles.rtlDir]}>{error}</Text> : null}
         {info ? <Text style={[styles.info, rtl && styles.rtlDir]}>{info}</Text> : null}
         {pendingEmail ? (
@@ -268,7 +268,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
             onPress={resendConfirmation}
             disabled={resending || cooldown > 0}
           >
-            {resending ? <ActivityIndicator color=BASE_THEME.dark /> : null}
+            {resending ? <ActivityIndicator color={BASE_THEME.dark} /> : null}
             <Text style={[styles.resendButtonText, rtl && styles.rtlDir]}>
               {cooldown > 0 ? `${t("authResendConfirmation")} (${cooldown}s)` : t("authResendConfirmation")}
             </Text>
