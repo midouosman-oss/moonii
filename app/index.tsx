@@ -51,9 +51,9 @@ const Haptics = {
 
 const PHASE_COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
+  follicular: "#B8CEC0",
+  ovulatory: "#DFE0B0",
+  luteal: "#E5C4B5",
 };
 
 const TODAYS_INSIGHT: Record<Phase, string> = {
@@ -193,11 +193,11 @@ function MoodChip({
       ]}
       activeOpacity={0.75}
     >
-      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : "#b09aa5"} />
+      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : "#a8788c"} />
       <Text
         style={[
           styles.moodChipText,
-          { color: selected ? "#1A0E14" : "#b09aa5" },
+          { color: selected ? "#1A0E14" : "#a8788c" },
         ]}
       >
         {translateOption(language, mood.label)}
@@ -603,7 +603,7 @@ export function LogModal({
               value={note}
               onChangeText={setNote}
               placeholder={translate(language, "note_placeholder")}
-              placeholderTextColor="#c0a0b0"
+              placeholderTextColor="#a8788c"
               multiline
               numberOfLines={3}
               textAlignVertical="top"
@@ -791,11 +791,11 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
-          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f5dce6", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>Community</Text>
-              <Text style={{ color: "#8e7480", fontFamily: "DMSans_400Regular", fontSize: 12 }}>Articles coming soon</Text>
+              <Text style={{ color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12 }}>Articles coming soon</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </TouchableOpacity>
@@ -811,10 +811,10 @@ export default function HomeScreen() {
                   <View
                     style={[
                       styles.logStatusDot,
-                      { backgroundColor: "#72AA5A" },
+                      { backgroundColor: "#DFE0B0" },
                     ]}
                   />
-                  <Text style={[styles.logStatus, { color: "#72AA5A" }]}>
+                  <Text style={[styles.logStatus, { color: "#DFE0B0" }]}>
                     {translate(settings.language, "checked_in")}
                   </Text>
                 </View>
@@ -856,7 +856,7 @@ export default function HomeScreen() {
                   <View
                     style={[
                       styles.logStatusDot,
-                      { backgroundColor: "#c0a0b0" },
+                      { backgroundColor: "#a8788c" },
                     ]}
                   />
                   <Text style={styles.logStatusEmpty}>{translate(settings.language, "not_logged")}</Text>
@@ -970,8 +970,8 @@ const styles = StyleSheet.create({
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   localeTitle: { fontFamily: "DMSans_700Bold", fontSize: 17, color: "#1A0E14" },
   localeSection: { fontFamily: "DMSans_700Bold", fontSize: 10, letterSpacing: 1.4, color: "#a8788c", marginTop: 14, marginBottom: 5 },
-  localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 7 },
-  localeOptionText: { fontFamily: "DMSans_400Regular", fontSize: 13, color: "#5b4550" },
+  localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#fce9f0", paddingVertical: 7 },
+  localeOptionText: { fontFamily: "DMSans_400Regular", fontSize: 13, color: "#1a0e14" },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: "DMSans_700Bold", color: "#fff", fontSize: 13 },
   container: { flex: 1, backgroundColor: "#fdf6f4" },
@@ -996,7 +996,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 9,
     letterSpacing: 2.5,
-    color: "#c0a0b0",
+    color: "#a8788c",
     textTransform: "uppercase",
     marginBottom: 10,
     marginLeft: 2,
@@ -1017,7 +1017,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   homeWheel: { width: 210, height: 210, alignItems: "center", justifyContent: "center" },
-  homeWheelTrack: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16, borderColor: "#F5E8EE" },
+  homeWheelTrack: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16, borderColor: "#f5dce6" },
   homeWheelQuadrant: { position: "absolute", width: 92, height: 92, overflow: "hidden" },
   homeQuadrantCircle: { position: "absolute", width: 184, height: 184, borderRadius: 92, borderWidth: 16 },
   homeQuadrantTopLeft: { left: 13, top: 13 },
@@ -1027,13 +1027,13 @@ const styles = StyleSheet.create({
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
   homeWheelDay: { fontFamily: "CormorantGaramond_300Light_Italic", fontSize: 55, lineHeight: 59 },
-  homeWheelDayLabel: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
+  homeWheelDayLabel: { fontFamily: "DMSans_700Bold", fontSize: 8, letterSpacing: 1.4, color: "#a8788c" },
   homeWheelPhase: { fontFamily: "DMSans_700Bold", fontSize: 12, marginTop: 6 },
   homeWheelLength: { fontFamily: "DMSans_400Regular", fontSize: 10, color: "#a8788c", marginTop: 2 },
   homePhaseTabs: { flexDirection: "row", width: "100%", gap: 5, marginTop: 12 },
-  homePhaseTab: { flex: 1, minHeight: 34, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
+  homePhaseTab: { flex: 1, minHeight: 34, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#fce9f0", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
   homePhaseDot: { width: 5, height: 5, borderRadius: 3 },
-  homePhaseText: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 8, textAlign: "center" },
+  homePhaseText: { color: "#a8788c", fontFamily: "DMSans_500Medium", fontSize: 8, textAlign: "center" },
   homeWheelHint: { fontFamily: "DMSans_400Regular", fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
   cycleCardInner: {
     flexDirection: "row",
@@ -1051,7 +1051,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 8,
     letterSpacing: 2,
-    color: "#c0a0b0",
+    color: "#a8788c",
     textTransform: "uppercase",
     marginTop: -4,
   },
@@ -1149,7 +1149,7 @@ const styles = StyleSheet.create({
   },
   planDivider: {
     height: 1,
-    backgroundColor: "#F5E8EE",
+    backgroundColor: "#f5dce6",
     marginHorizontal: 16,
   },
 
@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 10,
     letterSpacing: 1.5,
-    color: "#b09aa5",
+    color: "#a8788c",
     flex: 1,
   },
   checkInBadge: {
@@ -1213,7 +1213,7 @@ const styles = StyleSheet.create({
   logHint: {
     fontFamily: "DMSans_400Regular",
     fontSize: 11,
-    color: "#c0a0b0",
+    color: "#a8788c",
     textAlign: "center",
   },
   logSummaryLine: {
@@ -1272,7 +1272,7 @@ const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: "#eddde5",
+    backgroundColor: "#fce9f0",
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 14,
@@ -1294,7 +1294,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#F5E8EE",
+    backgroundColor: "#f5dce6",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1303,7 +1303,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 9,
     letterSpacing: 2.5,
-    color: "#c0a0b0",
+    color: "#a8788c",
     marginLeft: 24,
     marginBottom: 10,
     marginTop: 18,
@@ -1324,14 +1324,14 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: "#fdf6f4",
     borderWidth: 1,
-    borderColor: "#eddde5",
+    borderColor: "#fce9f0",
   },
   moodChipText: {
     fontFamily: "DMSans_400Regular",
     fontSize: 12,
   },
   sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
-  sliderTrack: { position: "absolute", left: 12, right: 12, top: 7, height: 4, backgroundColor: "#F5E8EE", borderRadius: 2 },
+  sliderTrack: { position: "absolute", left: 12, right: 12, top: 7, height: 4, backgroundColor: "#f5dce6", borderRadius: 2 },
   sliderFill: { height: 4, borderRadius: 2, position: "absolute", left: 0, top: 0 },
   sliderThumb: { position: "absolute", top: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#fff", elevation: 2 },
   sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
@@ -1351,7 +1351,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: "#fdf6f4",
     borderWidth: 1,
-    borderColor: "#eddde5",
+    borderColor: "#fce9f0",
   },
   chipText: {
     fontFamily: "DMSans_400Regular",
@@ -1364,7 +1364,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#eddde5",
+    borderColor: "#fce9f0",
     marginBottom: 4,
   },
   noteInput: {
