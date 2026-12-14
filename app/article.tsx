@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import BrandLockup from "@/components/BrandLockup";
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import { ScrollView, Text, StyleSheet, View, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { useCycle } from "@/context/CycleContext";
+import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import { ARTICLES } from "@/data/articles";
 import {
@@ -23,7 +24,7 @@ export default function ArticleScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
-  const { ready, hasOnboarded, settings } = useCycle();
+  const { ready, hasOnboarded, settings, currentPhase } = useCycle();
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
@@ -39,7 +40,7 @@ export default function ArticleScreen() {
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24 },
@@ -55,8 +56,8 @@ export default function ArticleScreen() {
           accessibilityLabel={translate(settings.language, "article_back")}
           style={({ pressed }) => [styles.backRow, pressed && { opacity: 0.7 }]}
         >
-          <Feather name={rtl ? "chevron-right" : "chevron-left"} size={20} color="#C97B96" />
-          <Text style={styles.backText}>
+          <Feather name={rtl ? "chevron-right" : "chevron-left"} size={20} color={PHASE_THEME[currentPhase].ink} />
+          <Text style={[styles.backText,{color:PHASE_THEME[currentPhase].dark}]}>
             {translate(settings.language, "articles_title")}
           </Text>
         </Pressable>
@@ -97,7 +98,7 @@ function ArticleBody({
 }) {
   const text = articleTextFor(article, language);
   const nextText = next ? articleTextFor(next, language) : undefined;
-  const [nextHovered, setNextHovered] = useState(false);
+  const [nextHovered, setNextHovered] = useState(false);\n  const theme = PHASE_THEME[phase];
 
   return (
     <View>
@@ -110,7 +111,7 @@ function ArticleBody({
 
       {/* Article body is English or Russian: always LTR, even in an RTL UI. */}
       <View>
-        <Text style={styles.title}>{text.title}</Text>
+        <Text style={[styles.title,{color:theme.dark}]}>{text.title}</Text>
         <View style={[styles.rule, { backgroundColor: TAG_COLORS[article.tag] }]} />
         {articlesUseFallback(language) ? (
           <Text style={[styles.languageNote, rtl && styles.rtlText]}>
@@ -120,7 +121,7 @@ function ArticleBody({
 
         {text.blocks.map((block, i) =>
           block.type === "p" ? (
-            <RichText key={i} text={block.text} style={styles.paragraph} />
+            <RichText key={i} text={block.text} style={[styles.paragraph,{color:theme.dark}]} />
           ) : (
             <View key={i} style={styles.list}>
               {block.items.map((item, j) => (
@@ -128,15 +129,15 @@ function ArticleBody({
                   <View
                     style={[styles.bullet, { backgroundColor: TAG_COLORS[article.tag] }]}
                   />
-                  <RichText text={item} style={[styles.paragraph, styles.listText]} />
+                  <RichText text={item} style={[styles.paragraph, styles.listText,{color:theme.dark}]} />
                 </View>
               ))}
             </View>
           )
         )}
 
-        <View style={styles.disclaimerBox}>
-          <Text style={styles.disclaimer}>{text.disclaimer}</Text>
+        <View style={[styles.disclaimerBox,{backgroundColor:theme.pill}]}>
+          <Text style={[styles.disclaimer,{color:theme.ink}]}>{text.disclaimer}</Text>
         </View>
       </View>
 
@@ -153,15 +154,15 @@ function ArticleBody({
             pressed && { opacity: 0.85 },
           ]}
         >
-          <Text style={[styles.nextLabel, rtl && styles.rtlText]}>
+          <Text style={[styles.nextLabel,{color:theme.ink},rtl && styles.rtlText]}>
             {translate(language, "articles_next").toUpperCase()}
           </Text>
           <View style={styles.nextRow}>
-            <Text style={[styles.nextTitle, rtl && styles.ltrText]}>{nextText.title}</Text>
+            <Text style={[styles.nextTitle,{color:theme.dark},rtl && styles.ltrText]}>{nextText.title}</Text>
             <Feather
               name={rtl ? "chevron-left" : "chevron-right"}
               size={20}
-              color="#C97B96"
+              color={theme.ink}
             />
           </View>
         </Pressable>
