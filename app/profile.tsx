@@ -8,7 +8,7 @@ import { Feather } from "@expo/vector-icons";
 import { useCycle } from "@/context/CycleContext";
 import { COUNTRIES, LANGUAGES, translate, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
-import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
+import { FONT_BODY, FONT_BOLD, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 import { daysUnit } from "@/lib/plural";
 import { formatDateInput, validateDateInput } from "@/lib/dateValidation";
