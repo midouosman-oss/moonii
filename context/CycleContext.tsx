@@ -22,6 +22,7 @@ export interface CycleSettings {
   cycleLength: number;
   periodLength: number;
   lastPeriodStart: string | null;
+  notificationsEnabled?: boolean;
 }
 
 export interface DailyLog {
@@ -76,6 +77,7 @@ const DEFAULT_SETTINGS: CycleSettings = {
   cycleLength: 28,
   periodLength: 5,
   lastPeriodStart: null,
+  notificationsEnabled: false,
 };
 
 function normalizeSettings(
@@ -119,6 +121,7 @@ function normalizeSettings(
         ? Math.round(periodLength)
         : DEFAULT_SETTINGS.periodLength,
     lastPeriodStart: validDate ? data!.lastPeriodStart! : null,
+    notificationsEnabled: data?.notificationsEnabled === true,
   };
 }
 
@@ -582,7 +585,8 @@ export function CycleProvider({
 
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
+      const {error}=await supabase.auth.signOut();
+      if(error)throw error;
     }
 
     // Keep the account-scoped cache for its next sign-in; clear only memory.
@@ -590,7 +594,7 @@ export function CycleProvider({
     // discards the anonymous device-local profile — otherwise Sign out
     // would be a no-op: the next reload would restore everything.
     if (!isSupabaseConfigured) {
-      await AsyncStorage.multiRemove([LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY]).catch(() => {});
+      await AsyncStorage.multiRemove([LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY, "moonii:onboarding-draft:local"]).catch(() => {});
     }
     currentUserIdRef.current = null;
     settingsRef.current = DEFAULT_SETTINGS;

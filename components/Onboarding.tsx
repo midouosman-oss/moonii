@@ -18,6 +18,7 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { LANGUAGES, isRTL } from "@/lib/i18n";
 import { formatDateInput, parseDateInput, validateDateInput } from "@/lib/dateValidation";
 import { onboardingText as ot } from "@/lib/onboardingI18n";
+import { completionLabel } from "@/lib/mooniiCompletionLabels";
 
 const ACCENT = "#C97B96";
 const BG = "#fdf6f4";
@@ -168,10 +169,12 @@ export default function Onboarding({
   onComplete,
   language = "en",
   onLanguageChange,
+  accountId,
 }: {
   onComplete?: (data: OnboardingData) => void | Promise<void>;
   language?: string;
   onLanguageChange?: (language: string) => void;
+  accountId?: string | null;
 }) {
   const [languageModal, setLanguageModal] = useState(false);
   const t = (key: string) => ot(language, key);
@@ -179,6 +182,10 @@ export default function Onboarding({
   const [step, setStep] = useState(0);
   const [data, setData] = useState<OnboardingData>(initialData);
   const [dateInput, setDateInput] = useState("");
+  const [draftReady,setDraftReady]=useState(false);
+  const draftFinished=useRef(false);
+  const draftQueue=useRef<Promise<void>>(Promise.resolve());
+  const draftKey = accountId ? `moonii:onboarding-draft:${accountId}` : !isSupabaseConfigured ? "moonii:onboarding-draft:local" : null;
   const [dateError, setDateError] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
@@ -204,6 +211,29 @@ export default function Onboarding({
 
   const total = steps.length;
   const current = steps[step];
+
+  useEffect(()=>{
+    let active=true;
+    draftFinished.current=false;
+    setDraftReady(false);
+    if(!draftKey){setDraftReady(true);return;}
+    void AsyncStorage.getItem(draftKey).then(raw=>{
+      if(!active||!raw)return;
+      const draft=JSON.parse(raw) as {step?:number;data?:Partial<OnboardingData>;dateInput?:string};
+      if(!draft.data || typeof draft.data!=="object")return;
+      setData(prev=>({...prev,...draft.data}));
+      if(typeof draft.dateInput==="string")setDateInput(formatDateInput(draft.dateInput));
+      if(Number.isInteger(draft.step))setStep(Math.max(0,Math.min(6,draft.step!)));
+    }).catch(()=>{}).finally(()=>{if(active)setDraftReady(true);});
+    return ()=>{active=false;};
+  },[draftKey]);
+  useEffect(()=>{
+    if(!draftReady||!draftKey||draftFinished.current)return;
+    // Store only questionnaire answers, never auth inputs or credentials.
+    const {email,signUpMethod,...answers}=data;
+    const snapshot=JSON.stringify({step,data:answers,dateInput});
+    draftQueue.current=draftQueue.current.catch(()=>{}).then(()=>AsyncStorage.setItem(draftKey,snapshot)).catch(()=>{});
+  },[draftKey,draftReady,step,data,dateInput]);
 
   // The user is authenticated before this questionnaire is mounted.
   // Do not restore a pending pre-authentication form or jump to its last step.
@@ -284,6 +314,8 @@ export default function Onboarding({
     setStatusMessage(t("connecting"));
     try {
       await finish(data);
+      draftFinished.current=true;
+      if(draftKey){await draftQueue.current.catch(()=>{});await AsyncStorage.removeItem(draftKey).catch(()=>{});}
       setStatusType("success");
       setStatusMessage(t("profileSaved"));
     } catch (error: any) {
@@ -378,6 +410,7 @@ export default function Onboarding({
   }
  
 
+  if(!draftReady)return <View style={styles.screen}/>;
   return (
     <View style={[styles.screen, null]}>
       <View style={styles.header}>
@@ -619,7 +652,7 @@ export default function Onboarding({
             <StepShell
               rtl={rtl}
               title={t("notificationsTitle")}
-              subtitle={t("notificationsSubtitle")}
+              subtitle={completionLabel(language,"reminderUnavailable")}
             >
               <TouchableOpacity
                 onPress={() => update("notificationsEnabled", true)}

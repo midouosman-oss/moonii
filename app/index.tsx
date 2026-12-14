@@ -734,7 +734,7 @@ export default function HomeScreen() {
   })();
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 8);
-  const wheelAngle = ((cycleDay - 1) / settings.cycleLength) * Math.PI * 2 - Math.PI / 2;
+  const wheelAngle = (((previewRange?.[0] ?? cycleDay) - 1) / settings.cycleLength) * Math.PI * 2 - Math.PI / 2;
 
   return (
     <View style={[styles.container, null]}>
@@ -858,7 +858,7 @@ export default function HomeScreen() {
 
         <AnimatedCard delay={240}>
           <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_care")}</Text>
-          {dailyTip ? <TipCard tip={dailyTip} language={settings.language} phase={currentPhase} /> : null}
+          {dailyTip ? <TipCard tip={dailyTip} language={settings.language} phase={currentPhase} compact /> : null}
         </AnimatedCard>
 
         <AnimatedCard delay={320}>

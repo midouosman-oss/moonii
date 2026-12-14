@@ -114,7 +114,7 @@ export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; l
         {energy ? <Text style={[styles.energy, rtl && styles.rtlText]}>{energy.toUpperCase()}</Text> : null}
       </View>
       <Text style={[styles.nudge, rtl && styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text>
-      {!compact ? <>
+      {compact ? <Text style={[styles.explanation, rtl && styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text> : <>
         <Text style={[styles.topic, rtl && styles.rtlText]}>{localized?.topic ?? tip.topic}</Text>
         <Text style={[styles.explanation, rtl && styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text>
         <View style={[styles.tags, rtl && styles.rtlRow]}>
@@ -124,7 +124,7 @@ export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; l
             </View>
           ))}
         </View>
-      </> : null}
+      </>}
     </View>
   );
 }
@@ -134,7 +134,12 @@ export default function TipLibrary({ phase, region, language = "en", compact = f
   const pillarTips = pillar ? allTips.filter((tip) => tip.pillar === pillar) : allTips;
   const tips = excludeTipId ? pillarTips.filter((tip) => tip.id !== excludeTipId) : pillarTips;
   const visibleTips = compact
-    ? tips.filter((tip, index, all) => all.findIndex((item) => item.pillar === tip.pillar) === index)
+    ? (["Movement","Mind","Nourishment"] as const).flatMap(p => {
+        const matching=tips.filter(t=>t.pillar===p);
+        const fallback=pillarTips.filter(t=>t.pillar===p);
+        const pool=matching.length?matching:fallback;
+        return pool.length?[pool[0]]:[];
+      })
     : tips;
   const rtl = isRTL(language);
   return (

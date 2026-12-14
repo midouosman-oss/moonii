@@ -12,7 +12,7 @@ async function seed(page){
 test("cycle navigation, settings and return to current cycle",async({page})=>{
  await seed(page);await page.setViewportSize({width:390,height:844});await page.goto("http://localhost:8081/cycle");
  await expect(page.getByTestId("cycle-wheel")).toBeVisible({timeout:30000});
- const range=await page.getByTestId("cycle-current").innerText();
+ const range=await page.getByTestId("cycle-current").textContent();
  await page.getByTestId("cycle-next").click();
  await expect(page.getByTestId("cycle-current")).not.toHaveText(range);
  await page.getByTestId("cycle-current").click();

@@ -88,6 +88,12 @@ export default function ProfileScreen() {
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
         <Feather name="chevron-right" size={18} color="#b09aa5" />
       </TouchableOpacity>
+      <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={styles.row} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
+        <View style={styles.rowIcon}><Feather name="bell" size={17} color="#C97B96"/></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{c("reminderPreference")}</Text><Text style={styles.rowValue}>{c("reminderUnavailable")}</Text></View>
+        <Text style={styles.rowValue}>{c(settings.notificationsEnabled?"enabled":"disabled")}</Text>
+      </TouchableOpacity>
+      {error && !editing?<Text accessibilityRole="alert" style={styles.rowValue}>{error}</Text>:null}
       <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
       <View style={styles.settingCard}>
         <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {daysUnit(settings.language, settings.cycleLength, translate(settings.language, "days_unit"))}</Text>
@@ -97,7 +103,7 @@ export default function ProfileScreen() {
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
         <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={styles.editText}>{c("editCycle")}</Text></TouchableOpacity>
       </View>
-      <TouchableOpacity style={styles.row} onPress={async () => { await signOut(); router.replace("/"); }}>
+      <TouchableOpacity style={styles.row} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
         <Feather name="chevron-right" size={18} color="#b09aa5" />

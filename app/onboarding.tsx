@@ -52,6 +52,7 @@ export default function OnboardingScreen() {
           await completeOnboarding({
             lastPeriodStart: saved.lastPeriodStart,
             region: saved.region ?? "",
+            notificationsEnabled: saved.notificationsEnabled ?? responses.notificationsEnabled ?? false,
             language: saved.language ?? responses.language ?? settings.language,
             cycleLength: saved.cycleLength ?? 28,
             periodLength: saved.periodLength ?? 5,
@@ -98,6 +99,8 @@ export default function OnboardingScreen() {
 
   return (
     <Onboarding
+      key={currentUserId ?? "local"}
+      accountId={currentUserId}
       language={settings.language}
       onLanguageChange={(language) => { void updateSettings({ language }); }}
       onComplete={async (data) => {
@@ -114,6 +117,7 @@ export default function OnboardingScreen() {
         await completeOnboarding({
           lastPeriodStart: data.lastPeriodStart,
           region: data.region ?? "",
+          notificationsEnabled: data.notificationsEnabled,
           language: settings.language,
         });
         setCompleted(true);
