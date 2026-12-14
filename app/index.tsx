@@ -31,7 +31,7 @@ import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i
 import { translateCountry } from "@/data/localizedCountries";
 import Svg, { Circle } from "react-native-svg";
 import { useIsDesktop, desktopContentStyle } from "@/lib/layout";
-import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, labelTracking } from "@/lib/fonts";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, FONT_BRAND, labelTracking } from "@/lib/fonts";
 
 // ─── Haptics: safe for web and native ────────────────────────────────────────
 
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
   calendarTitle:{fontFamily:FONT_HEADING,fontSize:23},
   calendarSub:{fontFamily:FONT_BODY,fontSize:11,marginTop:2},
   calendarMonth:{fontFamily:FONT_MEDIUM,fontSize:10},
-  snapshot:{borderRadius:22,padding:20,marginBottom:16},
+  snapshot:{backgroundColor:"rgba(255,255,255,0.82)",borderWidth:1,borderColor:"rgba(255,255,255,0.9)",borderRadius:22,padding:20,marginBottom:16,shadowColor:"#C97B96",shadowOpacity:0.16,shadowRadius:20,shadowOffset:{width:0,height:4},elevation:2},
   snapshotTitle:{fontFamily:FONT_HEADING,fontSize:26,marginBottom:12},
   snapshotInsight:{borderRadius:14,borderLeftWidth:3,padding:13},
   snapshotLabel:{fontFamily:FONT_BOLD,fontSize:10,marginBottom:5},
@@ -1051,7 +1051,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
 
   wordmark: {
-    fontFamily: FONT_HEADING,
+    fontFamily: FONT_BRAND,
     fontSize: 34,
     color: "#1A0E14",
     letterSpacing: 2,
@@ -1076,18 +1076,20 @@ const styles = StyleSheet.create({
   },
 
   cycleCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "rgba(255,255,255,0.82)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.92)",
     borderRadius: 28,
     marginBottom: 18,
-    paddingTop: 24,
-    paddingHorizontal: 14,
-    paddingBottom: 14,
+    paddingTop: 28,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
     alignItems: "center",
     shadowColor: "#C97B96",
-    shadowOpacity: 0.07,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowOpacity: 0.16,
+    shadowRadius: 36,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
   },
   homeWheel: { width: WHEEL_SIZE, height: WHEEL_SIZE, alignItems: "center", justifyContent: "center" },
   homeWheelPress: { width: WHEEL_SIZE, height: WHEEL_SIZE },
@@ -1158,15 +1160,17 @@ const styles = StyleSheet.create({
 
   insightCard: {
     flexDirection: "row",
-    backgroundColor: "#fff",
+    backgroundColor: "rgba(255,255,255,0.82)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.9)",
     borderRadius: 22,
     padding: 20,
     marginBottom: 20,
     gap: 14,
     shadowColor: "#C97B96",
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   insightAccent: { width: 3, borderRadius: 2, flexShrink: 0 },
@@ -1180,14 +1184,16 @@ const styles = StyleSheet.create({
   },
 
   planCard: {
-    backgroundColor: "#fff",
-    borderRadius: 22,
+    backgroundColor: "rgba(255,255,255,0.82)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.9)",
+    borderRadius: 20,
     padding: 6,
     marginBottom: 20,
     shadowColor: "#C97B96",
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   planRow: {
