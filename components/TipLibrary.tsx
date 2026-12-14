@@ -114,7 +114,7 @@ export function TipCard({ tip, language, compact = false, phase, onOpen }: { tip
   if(compact)return <View style={[styles.card,styles.compactCard,{backgroundColor:theme.card}]}><Pressable testID={`pillar-tip-${tip.pillar.toLowerCase()}`} accessibilityRole="button" accessibilityState={onOpen?undefined:{expanded}} onPress={()=>onOpen?onOpen():setExpanded(!expanded)} style={[styles.pillarRow,rtl&&styles.rtlRow]}><View style={[styles.pillarIcon,{backgroundColor:theme.soft}]}><Feather name={tip.pillar==="Movement"?"activity":tip.pillar==="Mind"?"moon":"coffee"} size={25} color={theme.ink}/></View><View style={{flex:1}}><Text style={[styles.pillarName,{color:theme.dark},rtl&&styles.rtlText]}>{pillar}</Text><Text style={[styles.pillarNudge,{color:theme.ink},rtl&&styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text></View><Feather name={expanded?"chevron-down":rtl?"chevron-left":"chevron-right"} size={18} color={theme.ink}/></Pressable>{expanded?<View style={[styles.expanded,{borderTopColor:theme.pill}]}><Text style={[styles.explanation,rtl&&styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text></View>:null}</View>;
 
   return (
-    <View style={[styles.card, compact && styles.compactCard]}>
+    <View style={[styles.card, compact && styles.compactCard, {backgroundColor:theme.card}]}>
       <View style={[styles.topRow, rtl && styles.rtlRow]}>
         <Text style={[styles.pillar, { color }, rtl && styles.rtlText]}>{pillar.toUpperCase()}</Text>
         {energy ? <Text style={[styles.energy, rtl && styles.rtlText]}>{energy.toUpperCase()}</Text> : null}
