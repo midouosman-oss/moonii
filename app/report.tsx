@@ -1,4 +1,5 @@
 import { PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState } from "react";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -87,7 +88,7 @@ export default function ReportScreen() {
             return (
               <View key={i} style={styles.cell}>
                 <Text style={styles.dayNum}>{number(d)}</Text>
-                {mood?<MoodFace mood={mood} size={19} color="#2E1A24"/>:<View style={{height:19}}/>}
+                {mood?<MoodFace mood={mood} size={19} color=BASE_THEME.dark/>:<View style={{height:19}}/>}
                 {phaseColor?<View style={[styles.dot,{backgroundColor:phaseColor,opacity:0.8}]}/>:null}
               </View>
             );
@@ -103,7 +104,7 @@ export default function ReportScreen() {
           moodList.map(([mood, count]) => (
             <View key={mood} style={[styles.row, rtl && { flexDirection: "row-reverse" }]}>
               <Text style={[styles.body, rtl && styles.rtlText]}>{translateOption(settings.language, moodLabel(mood))}</Text>
-              <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar, { width: `${Math.min(100,count/Math.max(1,monthLogs.length)*100)}%`, backgroundColor: "#C97B96" }]} /></View>
+              <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar, { width: `${Math.min(100,count/Math.max(1,monthLogs.length)*100)}%`, backgroundColor: BASE_THEME.accent }]} /></View>
               <Text style={styles.body}>{number(count)}</Text>
             </View>
           ))
@@ -127,7 +128,7 @@ export default function ReportScreen() {
         ] as const).map(([key, count]) => (
           <View key={key} style={[styles.row, rtl && { flexDirection: "row-reverse" }]}>
             <Text style={[styles.body, rtl && styles.rtlText, { flex: 1 }]}>{translate(settings.language, key)}</Text>
-            <Text style={[styles.body, { fontFamily: FONT_BOLD, color: "#2E1A24" }]}>{count}</Text>
+            <Text style={[styles.body, { fontFamily: FONT_BOLD, color: BASE_THEME.dark }]}>{count}</Text>
           </View>
         ))}
       </View>
@@ -148,21 +149,21 @@ export default function ReportScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
   navRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  navBtn: { fontSize: 24, color: "#C97B96", paddingHorizontal: 12 },
-  monthLabel: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 16 },
+  navBtn: { fontSize: 24, color: BASE_THEME.accent, paddingHorizontal: 12 },
+  monthLabel: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 16 },
   card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
   weekRow: { flexDirection: "row", marginBottom: 6 },
-  weekDay: { flex: 1, textAlign: "center", color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 11 },
+  weekDay: { flex: 1, textAlign: "center", color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 11 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
   cell: { width: "14.28%", aspectRatio: 1, alignItems: "center", justifyContent: "center" },
-  dayNum: { color: "#2E1A24", fontFamily: FONT_BODY, fontSize: 12 },
+  dayNum: { color: BASE_THEME.dark, fontFamily: FONT_BODY, fontSize: 12 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
-  sub: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
-  body: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21 },
+  sub: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
+  body: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   bar: { height: 8, borderRadius: 4 },
 });
