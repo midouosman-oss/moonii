@@ -82,12 +82,12 @@ export default function ProfileScreen() {
       <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
         <View style={styles.rowIcon}><Feather name="globe" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "profile_language")}</Text><Text style={styles.rowValue}>{LANGUAGES.find((item) => item.code === settings.language)?.label ?? "English"}</Text></View>
-        <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
+        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.row} onPress={() => setPicker("country")}>
         <View style={styles.rowIcon}><Feather name="map-pin" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "country_region")}</Text><Text style={styles.rowValue}>{settings.country || settings.region ? translateCountry(settings.language, settings.country || settings.region || "") : translate(settings.language, "not_set")}</Text></View>
-        <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
+        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
       </TouchableOpacity>
       <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={styles.row} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
         <View style={styles.rowIcon}><Feather name="bell" size={17} color="#C97B96"/></View>
@@ -108,7 +108,7 @@ export default function ProfileScreen() {
       <TouchableOpacity style={styles.row} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
-        <Feather name="chevron-right" size={18} color=BASE_THEME.muted />
+        <Feather name="chevron-right" size={18} color={BASE_THEME.muted} />
       </TouchableOpacity>
       <Modal visible={editing!==null} transparent animationType="fade" onRequestClose={()=>{if(!saving)setEditing(null);}}>
         <View style={styles.backdrop}><View style={styles.sheet}>
@@ -133,7 +133,7 @@ export default function ProfileScreen() {
           <View style={[styles.sheet, null]}>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{picker === "language" ? translate(settings.language, "choose_language") : translate(settings.language, "choose_country")}</Text>
-              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color=BASE_THEME.muted /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setPicker(null)}><Feather name="x" size={20} color={BASE_THEME.muted} /></TouchableOpacity>
             </View>
             <ScrollView>
               {options.map((item) => (
@@ -165,17 +165,17 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
   heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
-  profileCard: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
+  profileCard: { shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   name: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 17 },
   subtitle: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 12, marginTop: 4 },
   section: { color: BASE_THEME.muted, fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2, marginBottom: 10, marginLeft: 2 },
-  row: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, flexDirection: "row", alignItems: "center", backgroundColor: BASE_THEME.card, padding: 15, borderRadius: 16, marginBottom: 9 },
+  row: { shadowColor: "#C97B96", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 3 }, elevation: 1, borderWidth: 1, borderColor: BASE_THEME.border, flexDirection: "row", alignItems: "center", backgroundColor: BASE_THEME.card, padding: 15, borderRadius: 20, marginBottom: 9 },
   rowIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center", marginRight: 12 },
   rowText: { flex: 1 },
   rowTitle: { color: BASE_THEME.dark, fontFamily: FONT_MEDIUM, fontSize: 13 },
   rowValue: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 12, marginTop: 4 },
-  settingCard: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 16, padding: 16, marginBottom: 20 },
+  settingCard: { shadowColor: "#C97B96", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 3 }, elevation: 1, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 16, marginBottom: 20 },
   settingDivider: { height: 1, backgroundColor: BASE_THEME.soft, marginVertical: 12 },
   backdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.4)", justifyContent: "center", padding: 18 },
   sheet: { maxHeight: "82%", backgroundColor: BASE_THEME.bg, borderRadius: 22, padding: 18 },
