@@ -43,7 +43,7 @@ export default function ArticleScreen() {
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24 },
-        rtl && { direction: "rtl" },
+        
       ]}
       showsVerticalScrollIndicator={false}
     >
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   readTime: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 12 },
-  body: { direction: "ltr" },
+  
   title: {
     color: "#1A0E14",
     fontFamily: "CormorantGaramond_300Light_Italic",
