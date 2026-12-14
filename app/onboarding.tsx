@@ -80,11 +80,11 @@ export default function OnboardingScreen() {
   }, [restore, authenticated]);
 
   if (!ready || (restore && restoring && authenticated)) {
-    return <View style={styles.loading}><ActivityIndicator color=BASE_THEME.accent size="large" /></View>;
+    return <View style={styles.loading}><ActivityIndicator color={BASE_THEME.accent} size="large" /></View>;
   }
   if (!authenticated) return <AuthLanding initialMode={params.mode==="login"?"login":"signup"} languageOverride={language}/>;
   if (restoring) {
-    return <View style={styles.loading}><ActivityIndicator color=BASE_THEME.accent size="large" /></View>;
+    return <View style={styles.loading}><ActivityIndicator color={BASE_THEME.accent} size="large" /></View>;
   }
 
   if(!restore && hasOnboarded && !enteredQuestionnaire.current && !completed)return <Redirect href="/"/>;
