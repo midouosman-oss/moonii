@@ -1,4 +1,5 @@
 
+import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState, useRef, useEffect } from "react";
 import {
   View,
@@ -20,12 +21,12 @@ import { formatDateInput, parseDateInput, validateDateInput } from "@/lib/dateVa
 import { onboardingText as ot } from "@/lib/onboardingI18n";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 
-const ACCENT = "#8a4060";
-const BG = "#fdf0f5";
-const CARD = "#ffffff";
-const DARK = "#1a0e14";
-const MUTED = "#a8788c";
-const BORDER = "#eddde5";
+const ACCENT = BASE_THEME.accent;
+const BG = BASE_THEME.bg;
+const CARD = BASE_THEME.card;
+const DARK = BASE_THEME.dark;
+const MUTED = BASE_THEME.muted;
+const BORDER = BASE_THEME.soft;
 
 const STORAGE_KEY_PREFIX = "moonii:onboarding:";
 const PENDING_KEY_PREFIX = "moonii:pending-onboarding:";
