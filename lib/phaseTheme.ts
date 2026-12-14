@@ -1,4 +1,5 @@
 // Moonii visual tokens, transcribed from the supplied moonii-v6-fixed HTML.
+import type { CalendarPhase } from "./cycleCalendar";
 export const BASE_THEME = {
   bg: "#fdf6f4",
   accent: "#C97B96",
@@ -10,8 +11,6 @@ export const BASE_THEME = {
   pill: "#f5e6e2",
   border: "rgba(255,255,255,0.9)",
 } as const;
-
-import type { CalendarPhase } from "./cycleCalendar";
 
 export const PHASE_THEME: Record<CalendarPhase, {bg:string;accent:string;soft:string;muted:string;ink:string;dark:string;glow:string;pill:string;card:string}> = {
   menstrual: { bg:"#fdf0f5", accent:"#C97B96", soft:"#f0d0de", muted:"#8a4060", ink:"#8a4060", dark:"#2a1020", glow:"rgba(201,123,150,0.25)", pill:"#f5dce8", card:"rgba(255,250,252,0.88)" },
