@@ -1,5 +1,5 @@
 import React from "react";
-import { PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
