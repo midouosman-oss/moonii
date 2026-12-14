@@ -12,7 +12,6 @@ import {
   Modal,
   Pressable,
   Easing,
-  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoHaptics from "expo-haptics";
@@ -27,7 +26,7 @@ import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
 import Svg, { Circle } from "react-native-svg";
-import { useIsDesktop, desktopContentStyle, DESKTOP_MAX_WIDTH } from "@/lib/layout";
+import { useIsDesktop, desktopContentStyle } from "@/lib/layout";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, labelTracking } from "@/lib/fonts";
 
 // ─── Haptics: safe for web and native ────────────────────────────────────────
@@ -646,7 +645,6 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const isDesktop = useIsDesktop();
-  const { width: windowWidth } = useWindowDimensions();
 
   const {
     ready,
@@ -716,14 +714,38 @@ export default function HomeScreen() {
     ? phaseDayRange(previewPhase, settings.cycleLength, settings.periodLength)
     : null;
 
-  // One rotating tip per day, drawn from the phase-aware tip library so the
-  // daily tip always matches the current phase and region.
+  // Phase and region define the available suggestions. Once the user checks in,
+  // today's gift is re-ranked using their own energy, mood, sleep and symptoms.
+  // The cycle phase organises the library; it does not predict how someone feels.
   const phaseTips = getTipsForPhase(currentPhase, settings.region);
   const dayOfYear = Math.floor(
     (Date.UTC(nowLocal.getFullYear(), nowLocal.getMonth(), nowLocal.getDate()) -
       Date.UTC(nowLocal.getFullYear(), 0, 0)) / 86400000,
   );
-  const dailyTip = phaseTips.length ? phaseTips[dayOfYear % phaseTips.length] : undefined;
+  const checkInSignals = existingLog ? [
+    ...(existingLog.moods ?? []),
+    ...(existingLog.symptoms ?? []),
+    existingLog.sleep ?? "",
+  ].join(" ").toLowerCase() : "";
+  const scoredTips = phaseTips.map((tip) => {
+    let score = 0;
+    const energy = String(tip.energy).toLowerCase();
+    const symptoms = String(tip.symptoms).toLowerCase();
+    if (existingLog?.energy) {
+      if (existingLog.energy <= 2 && energy.includes("low")) score += 2;
+      if (existingLog.energy >= 4 && energy.includes("high")) score += 2;
+      if (existingLog.energy === 3 && energy.includes("medium")) score += 1;
+    }
+    if (existingLog?.sleep && ["poor", "broken"].includes(existingLog.sleep.toLowerCase()) && tip.pillar === "Mind") score += 2;
+    if (existingLog?.moods?.some((mood) => ["anxious", "irritable", "withdrawn"].includes(mood)) && tip.pillar === "Mind") score += 2;
+    if (checkInSignals && symptoms && symptoms.split(/[\\/|,]+/).some((signal) => signal.trim().length > 3 && checkInSignals.includes(signal.trim()))) score += 3;
+    return { tip, score };
+  });
+  const bestScore = scoredTips.reduce((best, item) => Math.max(best, item.score), 0);
+  const dailyTipPool = existingLog && bestScore > 0
+    ? scoredTips.filter((item) => item.score === bestScore).map((item) => item.tip)
+    : phaseTips;
+  const dailyTip = dailyTipPool.length ? dailyTipPool[dayOfYear % dailyTipPool.length] : undefined;
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -843,7 +865,7 @@ export default function HomeScreen() {
         </View>
         <View style={{ flex: isDesktop ? 1 : undefined, width: "100%" }}>
         <AnimatedCard delay={220}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20, marginRight: !isLogged ? 64 : 0 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
             <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color="#C97B96" />
             </View>
@@ -858,7 +880,6 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
-          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "today_plan")}</Text>
           <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact excludeTipId={dailyTip?.id} />
           <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
             <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
@@ -866,7 +887,7 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12, marginRight: !isLogged ? 64 : 0 }} onPress={() => router.push("/community")}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
