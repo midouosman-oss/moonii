@@ -20,7 +20,7 @@ export default function WelcomeScreen() {
   if (!ready) {
     return (
       <View style={styles.screen}>
-        <ActivityIndicator color=BASE_THEME.accent size="large" />
+        <ActivityIndicator color={BASE_THEME.accent} size="large" />
         <Text style={[styles.body, rtl && styles.rtlDir]}>{t("loading")}</Text>
       </View>
     );
