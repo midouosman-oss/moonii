@@ -171,7 +171,7 @@ export default function CycleScreen() {
         >
           <Animated.View style={[styles.wheel, { transform: [{ scale: wheelScale }] }]}>
             <Svg width={244} height={244} style={styles.wheelSvg}>
-              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke=BASE_THEME.soft strokeWidth={18} />
+              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke={BASE_THEME.soft} strokeWidth={18} />
               {PHASES.filter(phase => phaseRange(phase, cycleLength, periodLength)).map((phase) => (
                 <Circle
                   key={phase}
