@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, GLASS_NAV, PHASE_THEME } from "@/lib/phaseTheme";
 import { ActivityIndicator, View } from "react-native";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -80,6 +80,7 @@ function AppTabs() {
           height: 66 + insets.bottom,
           paddingTop: 7,
           paddingBottom: Math.max(insets.bottom, 8),
+          ...GLASS_NAV,
           backgroundColor: "rgba(255,255,255,0.9)",
           borderTopColor: "rgba(255,255,255,0.95)",
           borderTopWidth: 1,
