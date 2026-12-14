@@ -1,7 +1,8 @@
 // Moonii visual tokens, transcribed from the supplied moonii-v6-fixed HTML.
+import { Platform } from "react-native";
 import type { CalendarPhase } from "./cycleCalendar";
-export const GLASS_SURFACE = { backdropFilter: "blur(18px)" } as any;
-export const GLASS_NAV = { backdropFilter: "blur(28px)" } as any;
+export const GLASS_SURFACE = Platform.OS === "web" ? ({ backdropFilter: "blur(18px)" } as any) : {};
+export const GLASS_NAV = Platform.OS === "web" ? ({ backdropFilter: "blur(28px)" } as any) : {};
 
 export const BASE_THEME = {
   bg: "#fdf6f4",
