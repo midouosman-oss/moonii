@@ -50,9 +50,9 @@ export default function LogScreen() {
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "daily_log")}</Text>
       <TouchableOpacity style={styles.addButton} onPress={() => setEditingDate(today)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
       {logs.length === 0 ? (
-        <View style={styles.card}><Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'log_empty')}</Text></View>
+        <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card}]}><Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'log_empty')}</Text></View>
       ) : logs.map(([date, entry]) => (
-        <View key={date} style={styles.card}>
+        <View key={date} style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
           <Text style={[styles.date, rtl && styles.rtlText]}>{formatLogDate(date, settings.language)}</Text>
           {entry.moods?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'feeling')}: {entry.moods.map((v) => translateOption(settings.language, moodLabel(v))).join(", ")}</Text> : null}
           {entry.energy ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'energy')}: {translateOption(settings.language, ENERGY_LEVELS[entry.energy - 1] ?? "")}</Text> : null}
