@@ -73,6 +73,7 @@ export default function ArticleScreen() {
             next={next}
             language={settings.language}
             rtl={rtl}
+            phase={currentPhase}
             onNext={(slug) =>
               router.push({ pathname: "/article", params: { id: slug } })
             }
@@ -88,17 +89,20 @@ function ArticleBody({
   next,
   language,
   rtl,
+  phase,
   onNext,
 }: {
   article: (typeof ARTICLES)[number];
   next?: (typeof ARTICLES)[number];
   language?: string;
   rtl: boolean;
+  phase: Phase;
   onNext: (slug: string) => void;
 }) {
   const text = articleTextFor(article, language);
   const nextText = next ? articleTextFor(next, language) : undefined;
-  const [nextHovered, setNextHovered] = useState(false);\n  const theme = PHASE_THEME[phase];
+  const [nextHovered, setNextHovered] = useState(false);
+  const theme = PHASE_THEME[phase];
 
   return (
     <View>
@@ -150,6 +154,7 @@ function ArticleBody({
           accessibilityLabel={nextText.title}
           style={({ pressed }) => [
             styles.nextCard,
+            {backgroundColor:nextHovered?theme.pill:theme.card},
             nextHovered && styles.nextCardHovered,
             pressed && { opacity: 0.85 },
           ]}
@@ -247,7 +252,7 @@ const styles = StyleSheet.create({
     marginTop: 26,
     gap: 6,
   },
-  nextCardHovered: { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
+  nextCardHovered: { transform: [{ scale: 1.01 }] },
   nextLabel: {
     color: "#C97B96",
     fontFamily: "DMSans_700Bold",
