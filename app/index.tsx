@@ -31,7 +31,7 @@ import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i
 import { translateCountry } from "@/data/localizedCountries";
 import Svg, { Circle } from "react-native-svg";
 import { useIsDesktop, desktopContentStyle } from "@/lib/layout";
-import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, labelTracking } from "@/lib/fonts";
+import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, FONT_BRAND, labelTracking } from "@/lib/fonts";
 
 // ─── Haptics: safe for web and native ────────────────────────────────────────
 
@@ -1039,13 +1039,13 @@ const styles = StyleSheet.create({
   ambient:{position:"absolute",width:460,height:460,borderRadius:230,top:-130,left:-100,opacity:0.4},
   ambientSecondary:{position:"absolute",width:300,height:300,borderRadius:150,bottom:-80,right:-80,opacity:0.18},
   greetingRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
-  greetingDate:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:15,marginBottom:24},
+  greetingDate:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:13,marginBottom:14},
   calendarHeader:{width:"100%",flexDirection:"row",alignItems:"center",paddingHorizontal:6,marginBottom:6},
-  calendarTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:23},
+  calendarTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:18},
   calendarSub:{fontFamily:FONT_BODY,fontSize:11,marginTop:2},
   calendarMonth:{fontFamily:FONT_MEDIUM,fontSize:10},
-  snapshot:{borderRadius:22,padding:20,marginBottom:16},
-  snapshotTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:26,marginBottom:12},
+  snapshot:{backgroundColor:BASE_THEME.card,borderWidth:1,borderColor:BASE_THEME.border,borderRadius:22,padding:20,marginBottom:16,shadowColor:"#C97B96",shadowOpacity:0.16,shadowRadius:20,shadowOffset:{width:0,height:4},elevation:2},
+  snapshotTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:22,marginBottom:12},
   snapshotInsight:{borderRadius:14,borderLeftWidth:3,padding:13},
   snapshotLabel:{fontFamily:FONT_BOLD,fontSize:10,marginBottom:5},
   snapshotText:{fontFamily:FONT_BODY,fontSize:13,lineHeight:21},
@@ -1053,7 +1053,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
 
   wordmark: {
-    fontFamily: FONT_HEADING, fontWeight: "300",
+    fontFamily: FONT_BRAND,
     fontSize: 34,
     color: BASE_THEME.dark,
     letterSpacing: 2,
@@ -1062,9 +1062,9 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontFamily: FONT_BODY,
-    fontSize: 14,
+    fontSize: 13,
     color: BASE_THEME.muted,
-    marginBottom: 24,
+    marginBottom: 14,
   },
 
   sectionLabel: {
@@ -1080,22 +1080,22 @@ const styles = StyleSheet.create({
   cycleCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 28,
     marginBottom: 18,
-    paddingTop: 24,
-    paddingHorizontal: 14,
-    paddingBottom: 14,
+    paddingTop: 28,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
     alignItems: "center",
     shadowColor: "#C97B96",
-    shadowOpacity: 0.07,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.16,
+    shadowRadius: 36,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 2,
   },
   homeWheel: { width: WHEEL_SIZE, height: WHEEL_SIZE, alignItems: "center", justifyContent: "center" },
   homeWheelPress: { width: WHEEL_SIZE, height: WHEEL_SIZE },
   homeWheelSvg: { position: "absolute" },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: BASE_THEME.dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
-  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  homeWheelDay: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 42, lineHeight: 48 },
+  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
+  homeWheelDay: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 38, lineHeight: 42 },
   homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: BASE_THEME.muted },
   homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
   homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: BASE_THEME.muted, marginTop: 2 },
@@ -1164,9 +1164,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     gap: 14,
     shadowColor: "#C97B96",
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   insightAccent: { width: 3, borderRadius: 2, flexShrink: 0 },
@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
   },
 
   planCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
-    borderRadius: 22,
+    borderRadius: 20,
     padding: 6,
     marginBottom: 20,
     shadowColor: "#C97B96",
