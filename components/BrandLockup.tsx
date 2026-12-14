@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { FONT_BRAND } from "@/lib/fonts";
 
-/** Original Moonii signature: lowercase Cormorant italic wordmark + three interlocking circles. */
+/** Moonii wordmark in the Tenor Sans typeface from the approved HTML reference + three interlocking circles. */
 export default function BrandLockup({ large = false }: { large?: boolean }) {
   return (
     <View style={[styles.lockup, large && styles.lockupLarge]} accessibilityLabel="moonii">
