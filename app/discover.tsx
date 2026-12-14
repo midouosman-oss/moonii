@@ -1,3 +1,4 @@
+import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
@@ -65,7 +66,7 @@ export default function DiscoverScreen() {
   if (!ready) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#C97B96" size="large" />
+        <ActivityIndicator color={BASE_THEME.accent} size="large" />
       </View>
     );
   }
@@ -88,7 +89,7 @@ export default function DiscoverScreen() {
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
-    backgroundColor: "#FDF6F4",
+    backgroundColor: BASE_THEME.bg,
     alignItems: "center",
     justifyContent: "center",
   },
