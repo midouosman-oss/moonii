@@ -5,7 +5,9 @@ import { useCycle } from "@/context/CycleContext";
 import { PHASE_THEME } from "@/lib/phaseTheme";
 
 /** Original Moonii signature: lowercase Tenor Sans wordmark + three interlocking circles. */
-export default function BrandLockup({ large = false }: { large?: boolean }) {\n  const { currentPhase } = useCycle();\n  const brandColor = PHASE_THEME[currentPhase].dark;
+export default function BrandLockup({ large = false }: { large?: boolean }) {
+  const { currentPhase } = useCycle();
+  const brandColor = PHASE_THEME[currentPhase].dark;
   return (
     <View style={[styles.lockup, large && styles.lockupLarge]} accessibilityLabel="moonii">
       <View style={[styles.mark, large && styles.markLarge]} accessibilityElementsHidden>
