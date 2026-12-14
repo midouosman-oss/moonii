@@ -1,4 +1,4 @@
-import { PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState } from "react";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
@@ -151,11 +151,11 @@ export default function ReportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 26, fontFamily: FONT_HEADING, fontWeight: "300", lineHeight: 31, marginTop: 5, marginBottom: 14 },
   navRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   navBtn: { fontSize: 24, color: BASE_THEME.accent, paddingHorizontal: 12 },
   monthLabel: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 16 },
-  card: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginBottom: 12 },
+  card: { backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 20, marginBottom: 12, borderWidth: 1, borderColor: BASE_THEME.border },
   weekRow: { flexDirection: "row", marginBottom: 6 },
   weekDay: { flex: 1, textAlign: "center", color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 11 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
