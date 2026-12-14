@@ -18,7 +18,7 @@ export default function BrandLockup({ large = false }: { large?: boolean }) {
 const styles = StyleSheet.create({
   lockup: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 8, marginBottom: 4 },
   mark: { width: 25, height: 23, position: "relative" },
-  circle: { position: "absolute", width: 14, height: 14, borderRadius: 7, borderWidth: 1.25, borderColor: "#2E1A24", backgroundColor: "transparent" },
+  circle: { position: "absolute", width: 14, height: 14, borderRadius: 7, borderWidth: 1.25, borderColor: "#1a0e14", backgroundColor: "transparent" },
   topCircle: { left: 5.5, top: 0 },
   leftCircle: { left: 0, top: 9 },
   rightCircle: { left: 11, top: 9 },
