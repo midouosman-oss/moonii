@@ -114,7 +114,7 @@ export default function ReportScreen() {
         <Text style={[styles.sub,rtl&&styles.rtlText]}>{translate(settings.language,group.key)}</Text>
         {group.rows.length===0?<Text style={[styles.body,rtl&&styles.rtlText]}>{c("empty")}</Text>:group.rows.map(r=><View key={r.label} style={[styles.row,rtl&&{flexDirection:"row-reverse"}]}>
           <Text style={[styles.body,rtl&&styles.rtlText,{flex:1}]}>{translateOption(settings.language,r.label)}</Text>
-          <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar,{backgroundColor:"#9272C4",width:`${r.count/Math.max(1,monthLogs.length)*100}%`}]}/></View>
+          <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar,{backgroundColor:"#E5C4B5",width:`${r.count/Math.max(1,monthLogs.length)*100}%`}]}/></View>
           <Text style={styles.body}>{number(r.count)}</Text>
         </View>)}
       </View>)}
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   dayNum: { color: "#2E1A24", fontFamily: FONT_BODY, fontSize: 12 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
   sub: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
-  body: { color: "#8e7480", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21 },
+  body: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
   bar: { height: 8, borderRadius: 4 },
 });
