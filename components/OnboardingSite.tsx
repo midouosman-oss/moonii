@@ -210,7 +210,6 @@ export default function OnboardingSite({
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + (Platform.OS === "web" ? 28 : 16) },
-        rtl && { direction: "rtl" },
       ]}
       showsVerticalScrollIndicator={false}
     >
