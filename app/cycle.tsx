@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   content: { paddingHorizontal: 22 },
   eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
-  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 22 },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 22 },
   navRow:{flexDirection:"row",alignItems:"center",marginBottom:16,gap:6},
   navButton:{width:44,height:44,alignItems:"center",justifyContent:"center",backgroundColor:BASE_THEME.soft,borderRadius:14},
   navArrow:{fontSize:25,color:BASE_THEME.dark},
