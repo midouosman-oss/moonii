@@ -32,10 +32,13 @@ const SCRIPT_BOLD =
 
 const web = Platform.OS === "web";
 
-/** Headings: Cormorant Garamond Italic, script fonts for non-Latin text. */
+/** Headings: Playfair Display, matching the approved HTML typography. */
 export const FONT_HEADING = web
-  ? `CormorantGaramond_300Light_Italic, ${SCRIPT_REGULAR}, serif`
-  : "CormorantGaramond_300Light_Italic";
+  ? `PlayfairDisplay, ${SCRIPT_REGULAR}, serif`
+  : "PlayfairDisplay";
+
+/** Brand wordmark: Tenor Sans, matching the approved HTML typography. */
+export const FONT_BRAND = web ? "TenorSans, sans-serif" : "TenorSans";
 
 /** Body text: DM Sans Regular. */
 export const FONT_BODY = web
