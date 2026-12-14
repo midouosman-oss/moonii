@@ -151,7 +151,7 @@ export default function CycleScreen() {
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "your_cycle")}</Text>
 
       <View style={[styles.navRow, rtl && {flexDirection:"row-reverse"}]}>
-        <Pressable testID="cycle-previous" accessibilityRole="button" accessibilityLabel={c("previous")} disabled={start===null || cycleOffset<=-24} onPress={()=>moveCycle(cycleOffset-1)} style={styles.navButton}><Text style={styles.navArrow}>{rtl?"›":"‹"}</Text></Pressable>
+        <Pressable testID="cycle-previous" accessibilityRole="button" accessibilityLabel={c("previous")} disabled={start===null || cycleOffset<=-24} onPress={()=>moveCycle(cycleOffset-1)} style={[styles.navButton,{backgroundColor:PHASE_THEME[shownPhase].pill}]}><Text style={styles.navArrow}>{rtl?"›":"‹"}</Text></Pressable>
         <Pressable testID="cycle-current" accessibilityRole="button" onPress={()=>moveCycle(0)} style={{flex:1,alignItems:"center",paddingHorizontal:4}}>
           <Text style={[styles.cardTitle,{fontSize:14,marginTop:0,textAlign:"center"}]}>{start===null?translate(settings.language,"not_set"):`${fmt(start)} – ${fmt(start+cycleLength-1)}`}</Text>
           <Text style={[styles.wheelHint,{marginTop:3}]}>{cycleOffset===0?c("current"):c("estimated")}</Text>
@@ -200,7 +200,7 @@ export default function CycleScreen() {
                 },
               ]}
             />
-            <View style={styles.wheelCenter}>
+            <View style={[styles.wheelCenter,{backgroundColor:PHASE_THEME[shownPhase].bg}]}>
               <Text style={[styles.wheelDay, { color: shownColor }]}>{activeDay}</Text>
               <Text style={styles.wheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
               <Text style={[styles.wheelPhase, { color: shownColor }]}>
@@ -231,11 +231,11 @@ export default function CycleScreen() {
               onHoverOut={() => setHoveredPhase(null)}
               style={[
                 styles.phaseTab,
-                (isActive || hoveredPhase === phase) && { backgroundColor: COLORS[phase] + "20", borderColor: COLORS[phase] },
+                { backgroundColor: (isActive || hoveredPhase === phase) ? PHASE_THEME[phase].pill : PHASE_THEME[shownPhase].card, borderColor: PHASE_THEME[phase].pill },
               ]}
             >
               <View style={[styles.phaseDot, { backgroundColor: COLORS[phase] }]} />
-              <Text style={[styles.phaseTabText, (isActive || hoveredPhase === phase) && { color: COLORS[phase] }, phaseDays(phase, cycleLength, periodLength).length === 0 && styles.phaseTabDisabled]}>
+              <Text style={[styles.phaseTabText, (isActive || hoveredPhase === phase) && { color: PHASE_THEME[phase].ink }, phaseDays(phase, cycleLength, periodLength).length === 0 && styles.phaseTabDisabled]}>
                 {translate(settings.language, phase)}
               </Text>
             </Pressable>
