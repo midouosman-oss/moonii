@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { BASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import { ActivityIndicator, View } from "react-native";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -47,7 +47,7 @@ import { FONT_MEDIUM, SCRIPT_FONT_FAMILIES } from "@/lib/fonts";
 import { useIsDesktop, DESKTOP_MAX_WIDTH } from "@/lib/layout";
 
 function AppTabs() {
-  const { settings, hasOnboarded } = useCycle();
+  const { settings, hasOnboarded, currentPhase } = useCycle();
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
 
@@ -73,8 +73,8 @@ function AppTabs() {
         headerShown: false,
         tabBarHideOnKeyboard: true,
         tabBarLabelPosition: "below-icon",
-        tabBarActiveTintColor: "#C97B96",
-        tabBarInactiveTintColor: BASE_THEME.muted,
+        tabBarActiveTintColor: PHASE_THEME[currentPhase].accent,
+        tabBarInactiveTintColor: PHASE_THEME[currentPhase].muted,
         tabBarStyle: {
           display: hasOnboarded ? "flex" : "none",
           height: 66 + insets.bottom,
@@ -132,7 +132,7 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#FDF6F4" }}>
-        <ActivityIndicator color="#C97B96" size="large" />
+        <ActivityIndicator color={PHASE_THEME[currentPhase].accent} size="large" />
       </View>
     );
   }
