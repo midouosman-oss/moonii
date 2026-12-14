@@ -781,7 +781,7 @@ export default function HomeScreen() {
             <View style={{flexDirection:"row",alignItems:"center",gap:6}}><TouchableOpacity testID="home-reminders" accessibilityRole="button" accessibilityLabel={completionLabel(settings.language,"reminders")} onPress={()=>setRemindersVisible(true)} style={[styles.headerCircle,{backgroundColor:theme.card}]}><Feather name="bell" size={17} color={theme.ink}/>{settings.notificationsEnabled&&!isLogged?<View style={[styles.reminderDot,{backgroundColor:theme.ink}]}/>:null}</TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"nav_profile")} onPress={()=>router.push("/profile")} style={[styles.headerCircle,{backgroundColor:theme.soft}]}><Feather name="user" size={17} color={theme.ink}/></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"choose_language")} onPress={() => setLocaleVisible(true)} style={[styles.localeButton,{backgroundColor:theme.card}]}>
               <Feather name="globe" size={13} color={BASE_THEME.muted} />
-              <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()}</Text>
+              <Text style={[styles.localeButtonText,{color:theme.ink}]}>{(settings.language || "en").toUpperCase()}</Text>
             </TouchableOpacity></View>
           </View>
           <View style={[styles.greetingRow,rtl&&{flexDirection:"row-reverse"}]}><Text style={[styles.greeting,{color:theme.ink}]}>{greeting}{settings.name ? `, ${settings.name.split(" ")[0]}` : ""}</Text><Text style={[styles.greetingDate,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{weekday:"short",day:"numeric",month:"long"})}</Text></View>
@@ -868,10 +868,10 @@ export default function HomeScreen() {
         {isDesktop?(
         <AnimatedCard delay={220}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.card, borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
-            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: theme.pill, alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color={theme.ink} />
             </View>
-            <Text style={{ flex: 1, color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+            <Text style={{ flex: 1, color: theme.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
             <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>
         </AnimatedCard>
@@ -952,10 +952,10 @@ export default function HomeScreen() {
         {!isDesktop?(
         <AnimatedCard delay={220}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.card, borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
-            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: theme.pill, alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color={theme.ink} />
             </View>
-            <Text style={{ flex: 1, color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+            <Text style={{ flex: 1, color: theme.dark, fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
             <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>
         </AnimatedCard>
@@ -966,8 +966,8 @@ export default function HomeScreen() {
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.soft, borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
+              <Text style={{ color: theme.dark, fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
+              <Text style={{ color: theme.ink, fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>
@@ -978,25 +978,25 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
-      <Modal visible={remindersVisible} transparent animationType="fade" onRequestClose={()=>setRemindersVisible(false)}><View style={styles.localeBackdrop}><View style={[styles.localeSheet,{backgroundColor:theme.card}]}><View style={styles.localeHeader}><Text style={styles.localeTitle}>{completionLabel(settings.language,"reminders")}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"done")} onPress={()=>setRemindersVisible(false)}><Feather name="x" size={20} color={theme.ink}/></TouchableOpacity></View><Text style={[styles.snapshotText,{color:theme.dark,marginBottom:12},rtl&&{textAlign:"right"}]}>{completionLabel(settings.language,"reminderBody")}</Text>{settings.notificationsEnabled&&!isLogged?<TouchableOpacity testID="reminder-check-in" onPress={()=>{setRemindersVisible(false);setModalVisible(true);}} style={[styles.localeDone,{backgroundColor:theme.ink}]}><Text style={styles.localeDoneText}>{translate(settings.language,"log_today")}</Text></TouchableOpacity>:<Text style={[styles.snapshotText,{color:theme.ink}]}>{isLogged?translate(settings.language,"log_saved"):completionLabel(settings.language,"disabled")}</Text>}<TouchableOpacity accessibilityRole="button" onPress={()=>{setRemindersVisible(false);router.push("/profile");}} style={{paddingVertical:14,alignItems:"center"}}><Text style={[styles.snapshotText,{color:theme.ink}]}>{translate(settings.language,"preferences")}</Text></TouchableOpacity></View></View></Modal>
+      <Modal visible={remindersVisible} transparent animationType="fade" onRequestClose={()=>setRemindersVisible(false)}><View style={styles.localeBackdrop}><View style={[styles.localeSheet,{backgroundColor:theme.card}]}><View style={styles.localeHeader}><Text style={[styles.localeTitle,{color:theme.dark}]}>{completionLabel(settings.language,"reminders")}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"done")} onPress={()=>setRemindersVisible(false)}><Feather name="x" size={20} color={theme.ink}/></TouchableOpacity></View><Text style={[styles.snapshotText,{color:theme.dark,marginBottom:12},rtl&&{textAlign:"right"}]}>{completionLabel(settings.language,"reminderBody")}</Text>{settings.notificationsEnabled&&!isLogged?<TouchableOpacity testID="reminder-check-in" onPress={()=>{setRemindersVisible(false);setModalVisible(true);}} style={[styles.localeDone,{backgroundColor:theme.ink}]}><Text style={styles.localeDoneText}>{translate(settings.language,"log_today")}</Text></TouchableOpacity>:<Text style={[styles.snapshotText,{color:theme.ink}]}>{isLogged?translate(settings.language,"log_saved"):completionLabel(settings.language,"disabled")}</Text>}<TouchableOpacity accessibilityRole="button" onPress={()=>{setRemindersVisible(false);router.push("/profile");}} style={{paddingVertical:14,alignItems:"center"}}><Text style={[styles.snapshotText,{color:theme.ink}]}>{translate(settings.language,"preferences")}</Text></TouchableOpacity></View></View></Modal>
       <Modal visible={localeVisible} transparent animationType="fade" onRequestClose={() => setLocaleVisible(false)}>
         <View style={styles.localeBackdrop}>
           <View style={[styles.localeSheet, null]}>
             <View style={styles.localeHeader}>
-              <Text style={styles.localeTitle}>{translate(settings.language, "language_country")}</Text>
+              <Text style={[styles.localeTitle,{color:theme.dark}]}>{translate(settings.language, "language_country")}</Text>
               <TouchableOpacity onPress={() => setLocaleVisible(false)}><Feather name="x" size={20} color={BASE_THEME.muted} /></TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.localeSection}>{translate(settings.language, "choose_language")}</Text>
+              <Text style={[styles.localeSection,{color:theme.ink}]}>{translate(settings.language, "choose_language")}</Text>
               {LANGUAGES.map((item) => (
-                <TouchableOpacity key={item.code} style={styles.localeOption} onPress={() => updateSettings({ language: item.code })}>
-                  <Text style={styles.localeOptionText}>{item.label}</Text>
+                <TouchableOpacity key={item.code} style={[styles.localeOption,{borderBottomColor:theme.pill}]} onPress={() => updateSettings({ language: item.code })}>
+                  <Text style={[styles.localeOptionText,{color:theme.dark}]}>{item.label}</Text>
                   {settings.language === item.code ? <Feather name="check" size={17} color={theme.ink} /> : null}
                 </TouchableOpacity>
               ))}
-              <Text style={styles.localeSection}>{translate(settings.language, "choose_country")}</Text>
+              <Text style={[styles.localeSection,{color:theme.ink}]}>{translate(settings.language, "choose_country")}</Text>
               {COUNTRIES.map((country) => (
-                <TouchableOpacity key={country} style={styles.localeOption} onPress={() => updateSettings({ country, region: country })}>
+                <TouchableOpacity key={country} style={[styles.localeOption,{borderBottomColor:theme.pill}]} onPress={() => updateSettings({ country, region: country })}>
                   <Text style={[styles.localeOptionText, isRTL(settings.language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translateCountry(settings.language, country)}</Text>
                   {settings.country === country ? <Feather name="check" size={17} color={theme.ink} /> : null}
                 </TouchableOpacity>
@@ -1028,7 +1028,7 @@ const styles = StyleSheet.create({
   localeButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 20, backgroundColor: "#fff", marginBottom: 7 },
   localeButtonText: { fontFamily: FONT_MEDIUM, fontSize: 9, color: BASE_THEME.muted, maxWidth: 125 },
   localeBackdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.35)", justifyContent: "center", padding: 18 },
-  localeSheet: { maxHeight: "85%", backgroundColor: BASE_THEME.bg, borderRadius: 22, padding: 18 },
+  localeSheet: { maxHeight: "85%", backgroundColor: theme.bg, borderRadius: 22, padding: 18 },
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   localeTitle: { fontFamily: FONT_BOLD, fontSize: 17, color: BASE_THEME.dark },
   localeSection: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.4, color: BASE_THEME.muted, marginTop: 14, marginBottom: 5 },
