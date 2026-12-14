@@ -1,4 +1,4 @@
-import { PHASE_THEME } from "@/lib/phaseTheme";
+import { GLASS_SURFACE, PHASE_THEME } from "@/lib/phaseTheme";
 import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState } from "react";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
@@ -63,7 +63,7 @@ export default function ReportScreen() {
 
       <View style={[styles.navRow,rtl&&{flexDirection:"row-reverse"}]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={c("previousMonth")} onPress={() => { if (month === 0) { setMonth(11); setYear(year - 1); } else setMonth(month - 1); }}>
-          <Text style={styles.navBtn}>{rtl ? "›" : "‹"}</Text>
+          <Text style={[styles.navBtn,{color:PHASE_THEME[currentPhase].accent}]}>{rtl ? "›" : "‹"}</Text>
         </TouchableOpacity>
         <Text style={[styles.monthLabel, rtl && styles.rtlText]}>{monthName} {year}</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={c("nextMonth")} onPress={() => { if (month === 11) { setMonth(0); setYear(year + 1); } else setMonth(month + 1); }}>
@@ -71,7 +71,7 @@ export default function ReportScreen() {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "mood_map")}</Text>
         <View style={[styles.weekRow, rtl && { flexDirection: "row-reverse" }]}>
           {["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((w) => (
@@ -96,7 +96,7 @@ export default function ReportScreen() {
         </View>
       </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{monthLogs.length} {loggedDaysLabel(settings.language, monthLogs.length, translate(settings.language, "logged_days"))}</Text>
         {moodList.length === 0 ? (
           <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "no_mood_data")}</Text>
@@ -104,22 +104,22 @@ export default function ReportScreen() {
           moodList.map(([mood, count]) => (
             <View key={mood} style={[styles.row, rtl && { flexDirection: "row-reverse" }]}>
               <Text style={[styles.body, rtl && styles.rtlText]}>{translateOption(settings.language, moodLabel(mood))}</Text>
-              <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar, { width: `${Math.min(100,count/Math.max(1,monthLogs.length)*100)}%`, backgroundColor: BASE_THEME.accent }]} /></View>
+              <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar, { width: `${Math.min(100,count/Math.max(1,monthLogs.length)*100)}%`, backgroundColor: PHASE_THEME[currentPhase].accent }]} /></View>
               <Text style={styles.body}>{number(count)}</Text>
             </View>
           ))
         )}
       </View>
 
-      {([{key:"energy",rows:energyCounts.map(r=>({label:ENERGY[r.value-1],count:r.count}))},{key:"sleep",rows:sleepCounts.map(r=>({label:r.value,count:r.count}))}]).map(group=><View key={group.key} testID={`report-${group.key}`} style={styles.card}>
+      {([{key:"energy",rows:energyCounts.map(r=>({label:ENERGY[r.value-1],count:r.count}))},{key:"sleep",rows:sleepCounts.map(r=>({label:r.value,count:r.count}))}]).map(group=><View key={group.key} testID={`report-${group.key}`} style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub,rtl&&styles.rtlText]}>{translate(settings.language,group.key)}</Text>
         {group.rows.length===0?<Text style={[styles.body,rtl&&styles.rtlText]}>{c("empty")}</Text>:group.rows.map(r=><View key={r.label} style={[styles.row,rtl&&{flexDirection:"row-reverse"}]}>
           <Text style={[styles.body,rtl&&styles.rtlText,{flex:1}]}>{translateOption(settings.language,r.label)}</Text>
-          <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar,{backgroundColor:"#E5C4B5",width:`${r.count/Math.max(1,monthLogs.length)*100}%`}]}/></View>
+          <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar,{backgroundColor:PHASE_THEME[currentPhase].accent,width:`${r.count/Math.max(1,monthLogs.length)*100}%`}]}/></View>
           <Text style={styles.body}>{number(r.count)}</Text>
         </View>)}
       </View>)}
-      <View style={styles.card}>
+      <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
         {([
           ["movement", movementDays],
@@ -133,7 +133,7 @@ export default function ReportScreen() {
         ))}
       </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "phase_colours")} · {c("estimated")}</Text>
         <View style={[{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }, rtl && { flexDirection: "row-reverse" }]}>
           {Object.entries(PHASE_COLORS).map(([p, c]) => (
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   navRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   navBtn: { fontSize: 24, color: BASE_THEME.accent, paddingHorizontal: 12 },
   monthLabel: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 16 },
-  card: { backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 20, marginBottom: 12, borderWidth: 1, borderColor: BASE_THEME.border },
+  card: { ...GLASS_SURFACE, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 20, marginBottom: 12, borderWidth: 1, borderColor: BASE_THEME.border },
   weekRow: { flexDirection: "row", marginBottom: 6 },
   weekDay: { flex: 1, textAlign: "center", color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 11 },
   grid: { flexDirection: "row", flexWrap: "wrap" },
