@@ -42,7 +42,7 @@ export default function CommunityScreen() {
     >
       <View style={styles.column}>
         <BrandLockup />
-        <Text style={[styles.heading, rtl && styles.rtlText]}>
+        <Text style={[styles.heading,{color:PHASE_THEME[currentPhase].dark},rtl && styles.rtlText]}>
           {translate(settings.language, "nav_community")}
         </Text>
 
@@ -53,16 +53,16 @@ export default function CommunityScreen() {
             resizeMode="contain"
             accessibilityLabel={translate(settings.language, "nav_community")}
           />
-          <Text style={[styles.artworkText, rtl && styles.rtlText]}>
+          <Text style={[styles.artworkText,{color:PHASE_THEME[currentPhase].dark},rtl && styles.rtlText]}>
             {translate(settings.language, "articles_intro")}
           </Text>
         </View>
 
-        <Text style={[styles.sectionHeading, rtl && styles.rtlText]}>
+        <Text style={[styles.sectionHeading,{color:PHASE_THEME[currentPhase].dark},rtl && styles.rtlText]}>
           {translate(settings.language, "articles_title")}
         </Text>
         {fallback ? (
-          <Text style={[styles.languageNote, rtl && styles.rtlText]}>
+          <Text style={[styles.languageNote,{color:PHASE_THEME[currentPhase].ink},rtl && styles.rtlText]}>
             {translate(settings.language, "articles_language_note")}
           </Text>
         ) : null}
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 8,
   },
-  cardHovered: { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
+  cardHovered: { transform: [{ scale: 1.01 }] },
   cardTitle: {
     color: BASE_THEME.dark,
     fontFamily: FONT_HEADING, fontWeight: "300",
