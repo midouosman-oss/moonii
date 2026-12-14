@@ -1,0 +1,18 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {mkdtempSync,rmSync}=require("node:fs");
+const {tmpdir}=require("node:os");
+const {join,resolve}=require("node:path");
+const {execFileSync}=require("node:child_process");
+const root=resolve(__dirname,".."),out=mkdtempSync(join(tmpdir(),"moonii-cycle-"));
+execFileSync(process.execPath,[require.resolve("typescript/bin/tsc",{paths:[root]}),join(root,"lib/cycleCalendar.ts"),join(root,"lib/mooniiCompletionLabels.ts"),"--outDir",out,"--module","commonjs","--target","es2020","--strict","--skipLibCheck"]);
+const c=require(join(out,"cycleCalendar.js")),l=require(join(out,"mooniiCompletionLabels.js"));
+process.on("exit",()=>rmSync(out,{recursive:true,force:true}));
+test("civil dates reject impossible dates and accept leap dates",()=>{assert.equal(c.civilDay("2025-02-29"),null);assert.equal(c.civilDay("2026-04-31"),null);assert.notEqual(c.civilDay("2024-02-29"),null)});
+test("civil dates are consecutive across DST changes",()=>{assert.equal(c.civilDay("2026-03-09")-c.civilDay("2026-03-08"),1);assert.equal(c.civilDay("2026-11-02")-c.civilDay("2026-11-01"),1)});
+test("cycle days wrap on both sides of anchor",()=>{assert.equal(c.cycleDayForDate("2026-12-14","2026-12-03",28),12);assert.equal(c.cycleDayForDate("2026-12-02","2026-12-03",28),28);assert.equal(c.cycleDayForDate("2026-12-31","2026-12-03",28),1)});
+test("missing cycle anchor does not yield a phase",()=>{assert.equal(c.cycleDayForDate("2026-12-14",null,28),null);assert.equal(c.cycleStartForDate("2026-12-14","bad",28),null)});
+test("default phase ranges preserve Moonii model",()=>{assert.deepEqual(c.CALENDAR_PHASES.map(p=>c.phaseRange(p,28,5)),[[1,5],[6,13],[14,16],[17,28]])});
+test("phase arcs cover full cycle and skip empty phases",()=>{for(const length of [15,28,60])for(const period of [1,5,10]){const total=c.CALENDAR_PHASES.map(p=>c.phaseArc(p,length,period,100)).reduce((sum,a)=>sum+Number(a.dasharray.split(" ")[0]),0);assert.ok(Math.abs(total-100)<1e-8)}assert.equal(c.phaseArc("follicular",15,10,100).visible,false)});
+test("report counts never invent missing entries",()=>{assert.deepEqual(c.countsForValues([1,1,0,undefined,4,99],[1,2,3,4,5]),[{value:1,count:2},{value:4,count:1}])});
+test("new controls have labels in all 17 languages",()=>{assert.equal(l.completionLocales.length,17);for(const locale of l.completionLocales)for(const key of l.completionKeys)assert.ok(l.completionLabel(locale,key).trim())});

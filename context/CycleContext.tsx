@@ -9,6 +9,7 @@ import React, {
   useRef,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { localDateKey, civilDay, cycleDayForDate, phaseForCycleDay } from "@/lib/cycleCalendar";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export type Phase = "menstrual" | "follicular" | "ovulatory" | "luteal";
@@ -121,70 +122,12 @@ function normalizeSettings(
   };
 }
 
-function computePhase(
-  cycleDay: number,
-  cycleLength: number,
-  periodLength: number
-): Phase {
-  const safeCycleLength =
-    Number.isFinite(cycleLength) && cycleLength >= 15 ? cycleLength : 28;
-  const safePeriodLength =
-    Number.isFinite(periodLength) && periodLength >= 1 ? periodLength : 5;
-  const safeDay =
-    Number.isFinite(cycleDay) && cycleDay >= 1 ? cycleDay : 1;
-
-  const ovStart = Math.floor(safeCycleLength / 2);
-  const ovLen = 3;
-
-  if (safeDay <= safePeriodLength) return "menstrual";
-  if (safeDay < ovStart) return "follicular";
-  if (safeDay < ovStart + ovLen) return "ovulatory";
-  return "luteal";
+function computePhase(day:number,length:number,period:number):Phase { return phaseForCycleDay(day,length,period); }
+function computeCycleDay(lastPeriodStart:string|null,cycleLength:number,today:string):number {
+  const anchor=civilDay(lastPeriodStart), now=civilDay(today);
+  if(anchor===null||now===null||anchor>now)return 1;
+  return cycleDayForDate(today,lastPeriodStart,cycleLength)??1;
 }
-
-function computeCycleDay(
-  lastPeriodStart: string | null,
-  cycleLength: number
-): number {
-  const safeCycleLength =
-    Number.isFinite(cycleLength) && cycleLength >= 15 && cycleLength <= 60
-      ? Math.round(cycleLength)
-      : 28;
-
-  if (
-    !lastPeriodStart ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(lastPeriodStart)
-  ) {
-    return 1;
-  }
-
-  const start = new Date(lastPeriodStart + "T00:00:00");
-
-  if (Number.isNaN(start.getTime())) {
-    return 1;
-  }
-
-  const now = new Date();
-
-  const startUTC = Date.UTC(
-    start.getFullYear(),
-    start.getMonth(),
-    start.getDate()
-  );
-
-  const nowUTC = Date.UTC(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
-
-  const diffDays = Math.floor((nowUTC - startUTC) / 86400000);
-
-  if (diffDays < 0) return 1;
-
-  return (diffDays % safeCycleLength) + 1;
-}
-
 let remoteSyncQueue: Promise<void> = Promise.resolve();
 
 function syncRemoteState(
@@ -659,13 +602,18 @@ export function CycleProvider({
     setReady(true);
   }, []);
 
+  const [calendarToday,setCalendarToday]=useState(localDateKey);
+  useEffect(()=>{
+    const timer=setInterval(()=>setCalendarToday(localDateKey()),30000);
+    return ()=>clearInterval(timer);
+  },[]);
   const cycleDay = useMemo(
     () =>
       computeCycleDay(
         settings.lastPeriodStart,
-        settings.cycleLength
+        settings.cycleLength, calendarToday
       ),
-    [settings.lastPeriodStart, settings.cycleLength]
+    [settings.lastPeriodStart, settings.cycleLength, calendarToday]
   );
 
   const currentPhase = useMemo(

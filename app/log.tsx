@@ -6,6 +6,8 @@ import { Redirect } from "expo-router";
 import { useCycle, type Phase, type DailyLog } from "@/context/CycleContext";
 import { translate, translateOption, isRTL } from "@/lib/i18n";
 import { LogModal, ENERGY_LEVELS } from "@/app/index";
+import { cycleDayForDate, phaseForCycleDay, moodLabel } from "@/lib/cycleCalendar";
+import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 
@@ -23,7 +25,7 @@ export default function LogScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings, currentPhase, getAllLogs, getLog, saveLog, deleteLog } = useCycle();
-  const [modalVisible, setModalVisible] = React.useState(false);
+  const [editingDate, setEditingDate] = React.useState<string | null>(null);
   // Entry awaiting delete confirmation. Alert.alert is a no-op on web
   // (react-native-web implements it as an empty function), so Delete did
   // nothing at all in the web build — the confirmation lives in the card.
@@ -31,7 +33,9 @@ export default function LogScreen() {
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#D4906A", ovulatory: "#72AA5A", luteal: "#9272C4" };
-  const handleSave = (data: DailyLog) => { void saveLog(today, data); };
+  const day = editingDate ? cycleDayForDate(editingDate,settings.lastPeriodStart,settings.cycleLength) : null;
+  const editPhase=day===null?currentPhase:phaseForCycleDay(day,settings.cycleLength,settings.periodLength);
+  const handleSave = (data: DailyLog) => editingDate ? saveLog(editingDate,data) : Promise.resolve();
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   const rtl = isRTL(settings.language);
@@ -40,19 +44,20 @@ export default function LogScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), null]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "daily_log")}</Text>
-      <TouchableOpacity style={styles.addButton} onPress={() => setModalVisible(true)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
+      <TouchableOpacity style={styles.addButton} onPress={() => setEditingDate(today)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
       {logs.length === 0 ? (
         <View style={styles.card}><Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'log_empty')}</Text></View>
       ) : logs.map(([date, entry]) => (
         <View key={date} style={styles.card}>
           <Text style={[styles.date, rtl && styles.rtlText]}>{formatLogDate(date, settings.language)}</Text>
-          {entry.moods?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'feeling')}: {entry.moods.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
+          {entry.moods?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'feeling')}: {entry.moods.map((v) => translateOption(settings.language, moodLabel(v))).join(", ")}</Text> : null}
           {entry.energy ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'energy')}: {translateOption(settings.language, ENERGY_LEVELS[entry.energy - 1] ?? "")}</Text> : null}
           {entry.sleep ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'sleep')}: {translateOption(settings.language, entry.sleep)}</Text> : null}
           {entry.movement?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'movement')}: {entry.movement.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
           {entry.nourishment?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'nourishment')}: {entry.nourishment.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
           {entry.symptoms?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'symptoms')}: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
           {entry.notes ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'notes')}: {entry.notes}</Text> : null}
+          <TouchableOpacity testID={`edit-log-${date}`} accessibilityRole="button" style={styles.deleteButton} onPress={()=>{setConfirmingDate(null);setEditingDate(date);}}><Text style={styles.deleteButtonText}>{translate(settings.language,"update_log")}</Text></TouchableOpacity>
           <TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDate(date)}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
           {confirmingDate === date ? (
             <View style={styles.deleteConfirm}>
@@ -65,7 +70,7 @@ export default function LogScreen() {
           ) : null}
         </View>
       ))}
-      <LogModal visible={modalVisible} phaseColor={phaseColors[currentPhase]} phase={currentPhase} language={settings.language} onClose={() => setModalVisible(false)} onSave={handleSave} initialLog={getLog(today)} />
+      <LogModal visible={editingDate!==null} phaseColor={phaseColors[editPhase]} phase={editPhase} language={settings.language} onClose={()=>setEditingDate(null)} onSave={handleSave} initialLog={editingDate?getLog(editingDate):undefined} title={editingDate && editingDate!==today?formatLogDate(editingDate,settings.language):undefined} saveLabel={editingDate && editingDate!==today?completionLabel(settings.language,"save"):undefined} />
     </ScrollView>
   );
 }

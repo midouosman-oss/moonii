@@ -2,44 +2,25 @@ import React, { useState } from "react";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
-import { useCycle, type Phase } from "@/context/CycleContext";
+import { useCycle } from "@/context/CycleContext";
 import { translate, translateOption, isRTL } from "@/lib/i18n";
 import BrandLockup from "@/components/BrandLockup";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 import { loggedDaysLabel } from "@/lib/plural";
-
-const PHASE_COLORS: Record<string, string> = {
-  menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
-};
+import { PHASE_COLORS, cycleDayForDate, phaseForCycleDay, countsForValues, moodLabel } from "@/lib/cycleCalendar";
+import { completionLabel } from "@/lib/mooniiCompletionLabels";
+import MoodFace from "@/components/MoodFace";
 
 function daysInMonth(y: number, m: number) { return new Date(y, m + 1, 0).getDate(); }
 function firstDayMonday(y: number, m: number) { const d = new Date(y, m, 1).getDay(); return (d + 6) % 7; }
 
-function phaseForDay(day: number, cycleLength: number, periodLength: number): Phase {
-  const ovulationStart = Math.floor(cycleLength / 2);
-  if (day <= periodLength) return "menstrual";
-  if (day < ovulationStart) return "follicular";
-  if (day < Math.min(cycleLength + 1, ovulationStart + 3)) return "ovulatory";
-  return "luteal";
+function phaseColorForDate(dateKey:string,anchor:string|null,cycleLength:number,periodLength:number):string|null{
+  const day=cycleDayForDate(dateKey,anchor,cycleLength);
+  return day===null?null:PHASE_COLORS[phaseForCycleDay(day,cycleLength,periodLength)];
 }
-
-/** Phase colour for a calendar date, derived from the recorded last period
- * start. Falls back to rose when no cycle anchor is stored, so the map never
- * fabricates a phase. */
-function phaseColorForDate(dateKey: string, lastPeriodStart: string | null, cycleLength: number, periodLength: number): string {
-  if (!lastPeriodStart) return PHASE_COLORS.menstrual;
-  const start = new Date(`${lastPeriodStart}T00:00:00`);
-  const date = new Date(`${dateKey}T00:00:00`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(date.getTime())) return PHASE_COLORS.menstrual;
-  const diffDays = Math.floor((date.getTime() - start.getTime()) / 86400000);
-  const cycleDay = ((diffDays % cycleLength) + cycleLength) % cycleLength + 1;
-  return PHASE_COLORS[phaseForDay(cycleDay, cycleLength, periodLength)];
-}
-
+const ENERGY = ["Very low","Low","Medium","High","Very high"];
+const SLEEP = ["Poor","Broken","OK","Good","Great"];
 export default function ReportScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
@@ -68,18 +49,22 @@ export default function ReportScreen() {
   while (cells.length % 7 !== 0) cells.push(null);
 
   const monthName = translate(settings.language, `month_${month}`);
+  const c=(key:Parameters<typeof completionLabel>[1])=>completionLabel(settings.language,key);
+  const energyCounts=countsForValues(monthLogs.map(([,entry])=>entry.energy),[1,2,3,4,5]);
+  const sleepCounts=countsForValues(monthLogs.map(([,entry])=>entry.sleep),SLEEP);
+  const number=(value:number)=>value.toLocaleString(settings.language);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { flexDirection: "row-reverse" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
 
-      <View style={styles.navRow}>
-        <TouchableOpacity onPress={() => { if (month === 0) { setMonth(11); setYear(year - 1); } else setMonth(month - 1); }}>
+      <View style={[styles.navRow,rtl&&{flexDirection:"row-reverse"}]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={c("previousMonth")} onPress={() => { if (month === 0) { setMonth(11); setYear(year - 1); } else setMonth(month - 1); }}>
           <Text style={styles.navBtn}>{rtl ? "›" : "‹"}</Text>
         </TouchableOpacity>
         <Text style={[styles.monthLabel, rtl && styles.rtlText]}>{monthName} {year}</Text>
-        <TouchableOpacity onPress={() => { if (month === 11) { setMonth(0); setYear(year + 1); } else setMonth(month + 1); }}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={c("nextMonth")} onPress={() => { if (month === 11) { setMonth(0); setYear(year + 1); } else setMonth(month + 1); }}>
           <Text style={styles.navBtn}>{rtl ? "‹" : "›"}</Text>
         </TouchableOpacity>
       </View>
@@ -97,10 +82,12 @@ export default function ReportScreen() {
             const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
             const entry = logs[key];
             const mood = entry?.moods?.[0];
+            const phaseColor=phaseColorForDate(key,settings.lastPeriodStart,settings.cycleLength,settings.periodLength);
             return (
               <View key={i} style={styles.cell}>
-                <Text style={styles.dayNum}>{d}</Text>
-                {settings.lastPeriodStart ? <View style={[styles.dot, { backgroundColor: phaseColorForDate(key, settings.lastPeriodStart, settings.cycleLength, settings.periodLength), width: mood ? 10 : 5, height: mood ? 10 : 5, opacity: mood ? 1 : 0.45 }]} /> : null}
+                <Text style={styles.dayNum}>{number(d)}</Text>
+                {mood?<MoodFace mood={mood} size={19} color="#2E1A24"/>:<View style={{height:19}}/>}
+                {phaseColor?<View style={[styles.dot,{backgroundColor:phaseColor,opacity:0.8}]}/>:null}
               </View>
             );
           })}
@@ -114,14 +101,22 @@ export default function ReportScreen() {
         ) : (
           moodList.map(([mood, count]) => (
             <View key={mood} style={[styles.row, rtl && { flexDirection: "row-reverse" }]}>
-              <Text style={[styles.body, rtl && styles.rtlText]}>{translateOption(settings.language, mood)}</Text>
-              <View style={[styles.bar, { width: Math.max(8, count * 12), backgroundColor: "#C97B96" }]} />
-              <Text style={styles.body}>{count}</Text>
+              <Text style={[styles.body, rtl && styles.rtlText]}>{translateOption(settings.language, moodLabel(mood))}</Text>
+              <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar, { width: `${Math.min(100,count/Math.max(1,monthLogs.length)*100)}%`, backgroundColor: "#C97B96" }]} /></View>
+              <Text style={styles.body}>{number(count)}</Text>
             </View>
           ))
         )}
       </View>
 
+      {([{key:"energy",rows:energyCounts.map(r=>({label:ENERGY[r.value-1],count:r.count}))},{key:"sleep",rows:sleepCounts.map(r=>({label:r.value,count:r.count}))}]).map(group=><View key={group.key} testID={`report-${group.key}`} style={styles.card}>
+        <Text style={[styles.sub,rtl&&styles.rtlText]}>{translate(settings.language,group.key)}</Text>
+        {group.rows.length===0?<Text style={[styles.body,rtl&&styles.rtlText]}>{c("empty")}</Text>:group.rows.map(r=><View key={r.label} style={[styles.row,rtl&&{flexDirection:"row-reverse"}]}>
+          <Text style={[styles.body,rtl&&styles.rtlText,{flex:1}]}>{translateOption(settings.language,r.label)}</Text>
+          <View style={{flex:1,alignItems:rtl?"flex-end":"flex-start"}}><View style={[styles.bar,{backgroundColor:"#9272C4",width:`${r.count/Math.max(1,monthLogs.length)*100}%`}]}/></View>
+          <Text style={styles.body}>{number(r.count)}</Text>
+        </View>)}
+      </View>)}
       <View style={styles.card}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
         {([
@@ -137,7 +132,7 @@ export default function ReportScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "phase_colours")}</Text>
+        <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "phase_colours")} · {c("estimated")}</Text>
         <View style={[{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }, rtl && { flexDirection: "row-reverse" }]}>
           {Object.entries(PHASE_COLORS).map(([p, c]) => (
             <View key={p} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>

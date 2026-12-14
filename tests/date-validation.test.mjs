@@ -204,3 +204,6 @@ test("Onboarding imports the shared helpers instead of defining its own", () => 
   assert.doesNotMatch(component, /function parseDateInput\(/);
   assert.doesNotMatch(component, /function formatISODateInput\(/);
 });
+
+// Run cycle arithmetic and localization coverage in existing CI unit-test step.
+import "./cycle-calendar.test.cjs";

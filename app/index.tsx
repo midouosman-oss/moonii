@@ -22,6 +22,8 @@ import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary, { TipCard } from "@/components/TipLibrary";
 import { getTipsForPhase } from "@/data/tipLibrary";
+import { PHASE_COLORS, phaseRange, phaseArc } from "@/lib/cycleCalendar";
+import { onboardingText } from "@/lib/onboardingI18n";
 import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
 import { translateCountry } from "@/data/localizedCountries";
@@ -53,12 +55,7 @@ const Haptics = {
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
-const PHASE_COLORS: Record<Phase, string> = {
-  menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
-};
+
 
 // ─── Cycle wheel ring (SVG) ──────────────────────────────────────────────────
 // The wheel is one real SVG ring: a pale track circle plus one quarter-arc
@@ -73,31 +70,6 @@ const PHASE_COLORS: Record<Phase, string> = {
 // top-right (270°). Butt caps make the arcs meet exactly at the joins.
 const WHEEL_R = 84;
 const WHEEL_C = 2 * Math.PI * WHEEL_R;
-const WHEEL_ARC_OFFSET: Record<Phase, number> = {
-  ovulatory: 0,
-  luteal: -WHEEL_C / 4,
-  menstrual: -WHEEL_C / 2,
-  follicular: (-3 * WHEEL_C) / 4,
-};
-
-// Day ranges of each phase for the wheel preview (mirrors the phaseForDay
-// logic in app/cycle.tsx): menstrual = first periodLength days, follicular =
-// up to the day before ovulation, ovulatory = 3 days from mid-cycle,
-// luteal = the rest. Clamped so the range is never empty.
-function phaseDayRange(phase: Phase, cycleLength: number, periodLength: number): [number, number] {
-  const ovulationStart = Math.floor(cycleLength / 2);
-  switch (phase) {
-    case "menstrual":
-      return [1, Math.max(1, periodLength)];
-    case "follicular":
-      return [periodLength + 1, Math.max(periodLength + 1, ovulationStart - 1)];
-    case "ovulatory":
-      return [ovulationStart, Math.min(cycleLength, ovulationStart + 2)];
-    case "luteal":
-      return [Math.min(cycleLength, ovulationStart + 3), cycleLength];
-  }
-}
-
 const MOODS = [
   { id: "energised", label: "Energised", icon: "activity" as const },
   { id: "happy", label: "Happy", icon: "sun" as const },
@@ -412,14 +384,18 @@ export function LogModal({
   onClose,
   onSave,
   initialLog,
+  title,
+  saveLabel,
 }: {
   visible: boolean;
   phaseColor: string;
   phase: Phase;
   language: string;
   onClose: () => void;
-  onSave: (data: DailyLog) => void;
+  onSave: (data: DailyLog) => void | Promise<void>;
   initialLog?: DailyLog;
+  title?: string;
+  saveLabel?: string;
 }) {
   const insets = useSafeAreaInsets();
   const slideAnim = useRef(new Animated.Value(0)).current;
@@ -432,9 +408,12 @@ export function LogModal({
   const [nourishment, setNourishment] = useState<string[]>([]);
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [note, setNote] = useState("");
+  const [saving,setSaving]=useState(false);
+  const [saveError,setSaveError]=useState("");
 
   useEffect(() => {
     if (visible) {
+      setSaveError("");
       setMoods(initialLog?.moods ?? []);
       setEnergy(initialLog?.energy ? ENERGY_LEVELS[initialLog.energy - 1] ?? "" : "");
       setSleep(initialLog?.sleep ?? "");
@@ -482,19 +461,15 @@ export function LogModal({
   const toggle = (arr: string[], val: string) =>
     arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
 
-  const handleSave = () => {
-    onSave({
-      moods,
-      energy: energy ? ENERGY_LEVELS.indexOf(energy) + 1 : 0,
-      sleep,
-      movement,
-      nourishment,
-      symptoms,
-      notes: note.trim(),
-    });
-
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    onClose();
+  const handleSave = async () => {
+    if(saving) return;
+    setSaving(true);setSaveError("");
+    try {
+      await onSave({moods,energy:energy?ENERGY_LEVELS.indexOf(energy)+1:0,sleep,movement,nourishment,symptoms,notes:note.trim()});
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      onClose();
+    } catch { setSaveError(onboardingText(language,"genericError")); }
+    finally {setSaving(false);}
   };
 
   return (
@@ -518,7 +493,7 @@ export function LogModal({
         <View style={styles.handle} />
 
         <View style={styles.sheetHeader}>
-          <Text style={[styles.sheetTitle, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "today_log")}</Text>
+          <Text style={[styles.sheetTitle, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{title ?? translate(language, "today_log")}</Text>
           <TouchableOpacity
             onPress={onClose}
             style={styles.closeBtn}
@@ -615,6 +590,7 @@ export function LogModal({
 
           <View style={styles.noteWrap}>
             <TextInput
+              testID="daily-log-note"
               style={[styles.noteInput, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}
               value={note}
               onChangeText={setNote}
@@ -626,12 +602,15 @@ export function LogModal({
             />
           </View>
 
+          {saveError?<Text accessibilityRole="alert" style={{color:"#8B3D55",fontFamily:FONT_BODY,marginBottom:10}}>{saveError}</Text>:null}
           <TouchableOpacity
-            style={[styles.saveBtn, { backgroundColor: phaseColor }]}
+            testID="daily-log-save"
+            disabled={saving}
+            style={[styles.saveBtn, { backgroundColor: phaseColor,opacity:saving?0.5:1 }]}
             onPress={handleSave}
             activeOpacity={0.85}
           >
-            <Text style={[styles.saveBtnText, isRTL(language) ? { textAlign: "center", writingDirection: "rtl" } : null]}>{translate(language, "save_log")}</Text>
+            <Text style={[styles.saveBtnText, isRTL(language) ? { textAlign: "center", writingDirection: "rtl" } : null]}>{saveLabel ?? translate(language, "save_log")}</Text>
           </TouchableOpacity>
         </ScrollView>
       </Animated.View>
@@ -664,7 +643,9 @@ export default function HomeScreen() {
   // Wheel interactivity: hovering the wheel grows it slightly; hovering or
   // tapping a phase tab previews that phase (its arc thickens, the others
   // dim, the centre shows its name and day range). Tap toggles the preview.
-  const [previewPhase, setPreviewPhase] = useState<Phase | null>(null);
+  const [selectedPhase, setSelectedPhase] = useState<Phase | null>(null);
+  const [hoverPhase, setHoverPhase] = useState<Phase | null>(null);
+  const previewPhase = hoverPhase ?? selectedPhase;
   const wheelScale = useRef(new Animated.Value(1)).current;
   const animateWheel = useCallback((to: number) => {
     Animated.timing(wheelScale, {
@@ -681,7 +662,7 @@ export default function HomeScreen() {
 
   const handleSave = useCallback(
     (data: DailyLog) => {
-      void saveLog(today, data);
+      return saveLog(today, data);
     },
     [saveLog, today],
   );
@@ -711,7 +692,7 @@ export default function HomeScreen() {
   // phase tab, otherwise the current phase.
   const shownPhase = previewPhase ?? currentPhase;
   const previewRange = previewPhase
-    ? phaseDayRange(previewPhase, settings.cycleLength, settings.periodLength)
+    ? phaseRange(previewPhase, settings.cycleLength, settings.periodLength)
     : null;
 
   // Phase and region define the available suggestions. Once the user checks in,
@@ -801,7 +782,7 @@ export default function HomeScreen() {
               <Animated.View style={[styles.homeWheel, { transform: [{ scale: wheelScale }] }]}>
                 <Svg width={210} height={210} style={styles.homeWheelSvg}>
                   <Circle cx={105} cy={105} r={WHEEL_R} fill="none" stroke="#F5E8EE" strokeWidth={16} />
-                  {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).map((phase) => (
+                  {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).filter(phase=>phaseRange(phase,settings.cycleLength,settings.periodLength)).map((phase) => (
                     <Circle
                       key={phase}
                       cx={105}
@@ -811,8 +792,8 @@ export default function HomeScreen() {
                       stroke={PHASE_COLORS[phase]}
                       strokeWidth={phase === shownPhase ? 21 : 16}
                       strokeLinecap="butt"
-                      strokeDasharray={`${WHEEL_C / 4} ${(3 * WHEEL_C) / 4}`}
-                      strokeDashoffset={WHEEL_ARC_OFFSET[phase]}
+                      strokeDasharray={phaseArc(phase,settings.cycleLength,settings.periodLength,WHEEL_C).dasharray}
+                      strokeDashoffset={phaseArc(phase,settings.cycleLength,settings.periodLength,WHEEL_C).dashoffset}
                       opacity={previewPhase && phase !== previewPhase ? 0.4 : 1}
                     />
                   ))}
@@ -828,7 +809,7 @@ export default function HomeScreen() {
                   ]}
                 />
                 <View style={styles.homeWheelCenter}>
-                  <Text style={[styles.homeWheelDay, { color: PHASE_COLORS[shownPhase] }]}>{cycleDay}</Text>
+                  <Text style={[styles.homeWheelDay, { color: PHASE_COLORS[shownPhase] }]}>{previewRange ? previewRange[0] : cycleDay}</Text>
                   <Text style={styles.homeWheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
                   <Text style={[styles.homeWheelPhase, { color: PHASE_COLORS[shownPhase] }]}>{translate(settings.language, shownPhase)}</Text>
                   <Text style={styles.homeWheelLength}>
@@ -846,9 +827,10 @@ export default function HomeScreen() {
                   testID={`phase-tab-${phase}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: shownPhase === phase }}
-                  onHoverIn={() => setPreviewPhase(phase)}
-                  onHoverOut={() => setPreviewPhase(null)}
-                  onPress={() => setPreviewPhase((p) => (p === phase ? null : phase))}
+                  disabled={!phaseRange(phase,settings.cycleLength,settings.periodLength)}
+                  onHoverIn={() => {if(phaseRange(phase,settings.cycleLength,settings.periodLength))setHoverPhase(phase);}}
+                  onHoverOut={() => setHoverPhase(null)}
+                  onPress={() => setSelectedPhase((p) => (p === phase ? null : phase))}
                   style={[styles.homePhaseTab, shownPhase === phase && { backgroundColor: PHASE_COLORS[phase] + "18", borderColor: PHASE_COLORS[phase] }]}
                 >
                   <View style={[styles.homePhaseDot, { backgroundColor: PHASE_COLORS[phase] }]} />
@@ -877,24 +859,6 @@ export default function HomeScreen() {
         <AnimatedCard delay={240}>
           <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_care")}</Text>
           {dailyTip ? <TipCard tip={dailyTip} language={settings.language} phase={currentPhase} /> : null}
-        </AnimatedCard>
-
-        <AnimatedCard delay={280}>
-          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact excludeTipId={dailyTip?.id} />
-          <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
-            <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
-          </TouchableOpacity>
-        </AnimatedCard>
-
-        <AnimatedCard delay={280}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
-            <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: "#8e7480", fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
-            </View>
-            <Feather name="chevron-right" size={18} color="#C97B96" />
-          </Hoverable>
         </AnimatedCard>
 
         <AnimatedCard delay={320}>
@@ -994,6 +958,26 @@ export default function HomeScreen() {
             )}
           </View>
         </AnimatedCard>
+
+        <AnimatedCard delay={280}>
+          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact excludeTipId={dailyTip?.id} />
+          <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
+            <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
+          </TouchableOpacity>
+        </AnimatedCard>
+
+        <AnimatedCard delay={280}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+            <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
+              <Text style={{ color: "#8e7480", fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
+            </View>
+            <Feather name="chevron-right" size={18} color="#C97B96" />
+          </Hoverable>
+        </AnimatedCard>
+
+
         </View>
         </View>
       </ScrollView>

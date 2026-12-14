@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import BrandLockup from "@/components/BrandLockup";
-import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet } from "react-native";
+import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -10,6 +10,9 @@ import { translateCountry } from "@/data/localizedCountries";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 import { daysUnit } from "@/lib/plural";
+import { formatDateInput, validateDateInput } from "@/lib/dateValidation";
+import { onboardingText } from "@/lib/onboardingI18n";
+import { completionLabel } from "@/lib/mooniiCompletionLabels";
 
 // Stored as ISO (YYYY-MM-DD); displayed the way the app asks for dates
 // everywhere else — DD/MM/YYYY.
@@ -24,10 +27,42 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { ready, hasOnboarded, settings, updateSettings, signOut } = useCycle();
   const [picker, setPicker] = useState<"language" | "country" | null>(null);
+  const [editing,setEditing]=useState<"cycle"|"name"|null>(null);
+  const [name,setName]=useState("");
+  const [length,setLength]=useState("");
+  const [period,setPeriod]=useState("");
+  const [date,setDate]=useState("");
+  const [error,setError]=useState("");
+  const [saving,setSaving]=useState(false);
 
   if (!ready) return null;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
+  const rtl=isRTL(settings.language);
+  const c=(key:Parameters<typeof completionLabel>[1])=>completionLabel(settings.language,key);
+  const openEditor=(kind:"cycle"|"name")=>{
+    setName(settings.name);setLength(String(settings.cycleLength));setPeriod(String(settings.periodLength));
+    setDate(displayDate(settings.lastPeriodStart)??"");setError("");setEditing(kind);
+  };
+  const persist=async()=>{
+    if(saving)return;
+    setError("");
+    if(editing==="cycle"){
+      const n=Number(length),p=Number(period);
+      if(!/^\d+$/.test(length)||!/^\d+$/.test(period)||n<15||n>60||p<1||p>10){setError(c("invalidLengths"));return;}
+      const result=validateDateInput(date);
+      if(!result.ok||!result.iso){setError(onboardingText(settings.language,result.reason==="required"?"dateRequired":"dateInvalid"));return;}
+      setSaving(true);
+      try{await updateSettings({cycleLength:n,periodLength:p,lastPeriodStart:result.iso});setEditing(null);}
+      catch{setError(onboardingText(settings.language,"genericError"));}
+      finally{setSaving(false);}
+    }else if(editing==="name"){
+      setSaving(true);
+      try{await updateSettings({name:name.trim()});setEditing(null);}
+      catch{setError(onboardingText(settings.language,"genericError"));}
+      finally{setSaving(false);}
+    }
+  };
   const options = picker === "language"
     ? LANGUAGES.map((item) => ({ value: item.code, label: item.label }))
     : COUNTRIES.map((item) => ({ value: item, label: translateCountry(settings.language, item) }));
@@ -40,6 +75,7 @@ export default function ProfileScreen() {
         <View style={styles.avatar}><Feather name="user" size={25} color="#C97B96" /></View>
         <Text style={styles.name}>{settings.name || translate(settings.language, "your_profile")}</Text>
         <Text style={styles.subtitle}>{translate(settings.language, "profile_subtitle")}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={()=>openEditor("name")} style={styles.editLink}><Text style={styles.editText}>{c("editProfile")}</Text></TouchableOpacity>
       </View>
       <Text style={styles.section}>{translate(settings.language, "preferences")}</Text>
       <TouchableOpacity style={styles.row} onPress={() => setPicker("language")}>
@@ -59,12 +95,31 @@ export default function ProfileScreen() {
         <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {daysUnit(settings.language, settings.periodLength, translate(settings.language, "period_unit"))}</Text>
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
+        <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={styles.editText}>{c("editCycle")}</Text></TouchableOpacity>
       </View>
       <TouchableOpacity style={styles.row} onPress={async () => { await signOut(); router.replace("/"); }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
         <Feather name="chevron-right" size={18} color="#b09aa5" />
       </TouchableOpacity>
+      <Modal visible={editing!==null} transparent animationType="fade" onRequestClose={()=>{if(!saving)setEditing(null);}}>
+        <View style={styles.backdrop}><View style={styles.sheet}>
+          <Text style={[styles.sheetTitle,rtl&&{textAlign:"right"}]}>{editing==="cycle"?c("editCycle"):c("editProfile")}</Text>
+          {editing==="cycle"?<>
+            <Text style={styles.fieldLabel}>{translate(settings.language,"usual_cycle_length")}</Text>
+            <TextInput testID="profile-cycle-length" accessibilityLabel={translate(settings.language,"usual_cycle_length")} value={length} onChangeText={setLength} keyboardType="number-pad" maxLength={2} style={styles.field}/>
+            <Text style={styles.fieldLabel}>{translate(settings.language,"period_length")}</Text>
+            <TextInput testID="profile-period-length" accessibilityLabel={translate(settings.language,"period_length")} value={period} onChangeText={setPeriod} keyboardType="number-pad" maxLength={2} style={styles.field}/>
+            <Text style={styles.fieldLabel}>{translate(settings.language,"last_period_started")}</Text>
+            <TextInput testID="profile-period-date" accessibilityLabel={translate(settings.language,"last_period_started")} value={date} onChangeText={v=>setDate(formatDateInput(v))} placeholder="DD/MM/YYYY" keyboardType="number-pad" maxLength={10} style={styles.field}/>
+          </>:<>
+            <Text style={styles.fieldLabel}>{c("name")}</Text><TextInput accessibilityLabel={c("name")} value={name} onChangeText={setName} maxLength={80} style={[styles.field,rtl&&{textAlign:"right"}]}/>
+          </>}
+          {error?<Text accessibilityRole="alert" style={{color:"#8B3D55",marginTop:8,fontFamily:FONT_BODY}}>{error}</Text>:null}
+          <TouchableOpacity testID="profile-save-settings" accessibilityRole="button" disabled={saving} onPress={persist} style={[styles.saveButton,{opacity:saving?0.5:1}]}><Text style={{color:"#fff",fontFamily:FONT_BOLD}}>{c("save")}</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={()=>setEditing(null)} style={styles.editLink}><Text style={styles.editText}>{translate(settings.language,"cancel")}</Text></TouchableOpacity>
+        </View></View>
+      </Modal>
       <Modal visible={!!picker} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
         <View style={styles.backdrop}>
           <View style={[styles.sheet, null]}>
@@ -94,6 +149,11 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  fieldLabel:{fontFamily:FONT_MEDIUM,color:"#2E1A24",marginTop:12,marginBottom:4},
+  field:{borderWidth:1,borderColor:"#E4D0D9",backgroundColor:"#fff",borderRadius:12,padding:12,fontFamily:FONT_BODY,fontSize:15,color:"#2E1A24",minHeight:44},
+  saveButton:{backgroundColor:"#2E1A24",padding:14,borderRadius:12,alignItems:"center",marginTop:16},
+  editLink:{minHeight:44,justifyContent:"center",alignItems:"center",marginTop:8},
+  editText:{fontFamily:FONT_BOLD,color:"#784A60",fontSize:13},
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },

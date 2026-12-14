@@ -12,7 +12,10 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
+import { phaseForCycleDay as phaseForDay, phaseArc, phaseRange, cycleStartForDate, civilDay, localDateKey, formatCivilDay } from "@/lib/cycleCalendar";
+import { completionLabel } from "@/lib/mooniiCompletionLabels";
+import TipLibrary from "@/components/TipLibrary";
 import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import Svg, { Circle } from "react-native-svg";
@@ -37,49 +40,19 @@ const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
 const WHEEL_SIZE = 244;
 const WHEEL_R = 98;
 const WHEEL_C = 2 * Math.PI * WHEEL_R;
-const WHEEL_ARC_OFFSET: Record<Phase, number> = {
-  ovulatory: 0,
-  luteal: -WHEEL_C / 4,
-  menstrual: -WHEEL_C / 2,
-  follicular: (-3 * WHEEL_C) / 4,
-};
-
-function phaseForDay(day: number, cycleLength: number, periodLength: number): Phase {
-  const ovulationStart = Math.floor(cycleLength / 2);
-  if (day <= periodLength) return "menstrual";
-  if (day < ovulationStart) return "follicular";
-  if (day < Math.min(cycleLength + 1, ovulationStart + 3)) return "ovulatory";
-  return "luteal";
-}
-
 function phaseDays(phase: Phase, cycleLength: number, periodLength: number): number[] {
   return Array.from({ length: cycleLength }, (_, index) => index + 1)
     .filter((day) => phaseForDay(day, cycleLength, periodLength) === phase);
 }
 
-function dateForCurrentCycleDay(cycleDay: number, day: number): Date {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const cycleStart = new Date(today);
-  cycleStart.setDate(cycleStart.getDate() - (cycleDay - 1));
-  cycleStart.setDate(cycleStart.getDate() + day - 1);
-  return cycleStart;
-}
-
-function nextPeriodDate(cycleDay: number, cycleLength: number): Date {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const cycleStart = new Date(today);
-  cycleStart.setDate(cycleStart.getDate() - (cycleDay - 1));
-  cycleStart.setDate(cycleStart.getDate() + cycleLength);
-  return cycleStart;
-}
-
 export default function CycleScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
-  const { ready, hasOnboarded, settings, currentPhase, cycleDay, getAllLogs } = useCycle();
+  const { ready, hasOnboarded, settings, cycleDay, getAllLogs } = useCycle();
+  const router = useRouter();
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [cycleOffset, setCycleOffset] = useState(0);
+  const wheelRef = useRef<View>(null);
 
   // Wheel interactivity (same as Home): hovering the wheel grows it slightly;
   // hovering a phase tab — or tapping an arc — previews that phase (its arc
@@ -102,49 +75,41 @@ export default function CycleScreen() {
   const cycleLength = settings.cycleLength;
   const periodLength = settings.periodLength;
   const rtl = isRTL(settings.language);
-  const activeDay = selectedDay ?? cycleDay;
+  const currentStart = cycleStartForDate(localDateKey(), settings.lastPeriodStart, cycleLength);
+  const anchor = civilDay(settings.lastPeriodStart);
+  const start = currentStart === null ? null : currentStart + cycleOffset * cycleLength;
+  const activeDay = Math.min(cycleLength, selectedDay ?? (cycleOffset === 0 ? cycleDay : 1));
+  const moveCycle = (offset: number) => { setCycleOffset(offset); setSelectedDay(null); setHoveredPhase(null); };
+  const c = (key: Parameters<typeof completionLabel>[1]) => completionLabel(settings.language, key);
+  const fmt = (day: number) => formatCivilDay(day, settings.language, {day:"numeric",month:"short",year:"numeric"});
   const activePhase = phaseForDay(activeDay, cycleLength, periodLength);
   const activeColor = COLORS[activePhase];
   // Phase shown on the wheel: the hovered one while previewing, otherwise
   // the phase of the selected day.
   const shownPhase = hoveredPhase ?? activePhase;
   const shownColor = COLORS[shownPhase];
-  const selectedDate = dateForCurrentCycleDay(cycleDay, activeDay);
-  const selectedDateLabel = selectedDate
-    ? selectedDate.toLocaleDateString(settings.language || undefined, { weekday: "long", day: "numeric", month: "long" })
-    : "";
+  const selectedDate = start === null ? null : start + activeDay - 1;
+  const selectedDateLabel = selectedDate === null ? "" : fmt(selectedDate);
   const reportLogs = getAllLogs();
   const reportDays = Object.keys(reportLogs).length;
   const reportNotes = Object.values(reportLogs).filter((entry) => !!entry.notes?.trim()).length;
-  const nextPeriod = nextPeriodDate(cycleDay, cycleLength);
-  const nextPeriodLabel = nextPeriod.toLocaleDateString(settings.language || undefined, { day: "numeric", month: "long", year: "numeric" });
-
+  const nextPeriodLabel = currentStart === null ? translate(settings.language, "not_set") : fmt(currentStart + cycleLength);
   const dayNumbers = Array.from({ length: cycleLength }, (_, index) => index + 1);
+  const firstWeekday = start === null ? 0 : (new Date(start * 86400000).getUTCDay() + 6) % 7;
+  const dateCells: (number | null)[] = [...Array(firstWeekday).fill(null), ...dayNumbers];
+  while (dateCells.length % 7 !== 0) dateCells.push(null);
+  const weeks = Array.from({length: dateCells.length / 7}, (_, i) => dateCells.slice(i*7, i*7+7));
 
   const selectPhase = (phase: Phase) => {
     const availableDays = phaseDays(phase, cycleLength, periodLength);
     if (!availableDays.length) return;
     const nearestDay = availableDays.reduce((nearest, day) =>
-      Math.abs(day - cycleDay) < Math.abs(nearest - cycleDay) ? day : nearest
+      Math.abs(day - activeDay) < Math.abs(nearest - activeDay) ? day : nearest
     , availableDays[0]);
     setSelectedDay(nearestDay);
   };
 
-  // Tap/click on a wheel arc selects that phase. The Circle onPress below
-  // only fires on native: on web react-native-svg wires it through the RN
-  // responder system, which never reaches raw <circle> elements, so a mouse
-  // click on an arc would do nothing. The wrapping Pressable DOES receive
-  // web clicks (they bubble up from the SVG), so resolve the tapped quadrant
-  // from the press coordinates here. Taps on the centre disc or outside the
-  // ring are ignored. Arc angles are clockwise from 3 o'clock (y points
-  // down): 0–90° ovulatory (bottom-right), 90–180° luteal (bottom-left),
-  // 180–270° menstrual (top-left), 270–360° follicular (top-right).
-  // Coordinate source differs by platform: on native the press event
-  // carries locationX/locationY; on web the Pressable onPress event is a
-  // DOM MouseEvent with NO locationX/locationY (reading them gives
-  // undefined → NaN → the wrong phase), so derive the tap point from
-  // clientX/clientY minus the wheel's on-screen rect instead.
-  const wheelRef = useRef<View>(null);
+  // Resolve the tapped day on the same proportional arc used for drawing.
   const handleWheelPress = (event: GestureResponderEvent) => {
     let x: number | undefined;
     let y: number | undefined;
@@ -165,9 +130,9 @@ export default function CycleScreen() {
     const radius = Math.hypot(dx, dy);
     if (radius < 70 || radius > 130) return;
     const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-    const deg = angle < 0 ? angle + 360 : angle;
-    const phase: Phase = deg < 90 ? "ovulatory" : deg < 180 ? "luteal" : deg < 270 ? "menstrual" : "follicular";
-    selectPhase(phase);
+    const degrees = (angle + 450) % 360;
+    const day = Math.min(cycleLength, Math.floor(degrees / 360 * cycleLength) + 1);
+    selectPhase(phaseForDay(day, cycleLength, periodLength));
   };
 
   return (
@@ -184,11 +149,19 @@ export default function CycleScreen() {
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "your_cycle")}</Text>
 
+      <View style={[styles.navRow, rtl && {flexDirection:"row-reverse"}]}>
+        <Pressable testID="cycle-previous" accessibilityRole="button" accessibilityLabel={c("previous")} disabled={start===null || cycleOffset<=-24} onPress={()=>moveCycle(cycleOffset-1)} style={styles.navButton}><Text style={styles.navArrow}>{rtl?"›":"‹"}</Text></Pressable>
+        <Pressable testID="cycle-current" accessibilityRole="button" onPress={()=>moveCycle(0)} style={{flex:1,alignItems:"center",paddingHorizontal:4}}>
+          <Text style={[styles.cardTitle,{fontSize:14,marginTop:0,textAlign:"center"}]}>{start===null?translate(settings.language,"not_set"):`${fmt(start)} – ${fmt(start+cycleLength-1)}`}</Text>
+          <Text style={[styles.wheelHint,{marginTop:3}]}>{cycleOffset===0?c("current"):c("estimated")}</Text>
+        </Pressable>
+        <Pressable testID="cycle-next" accessibilityRole="button" accessibilityLabel={c("next")} disabled={start===null || cycleOffset>=24} onPress={()=>moveCycle(cycleOffset+1)} style={styles.navButton}><Text style={styles.navArrow}>{rtl?"‹":"›"}</Text></Pressable>
+      </View>
       <View style={styles.wheelCard}>
         <Pressable
           ref={wheelRef}
           testID="cycle-wheel"
-          accessibilityRole="image"
+          accessibilityRole="button"
           accessibilityLabel={translate(settings.language, "your_cycle")}
           onPress={handleWheelPress}
           onHoverIn={() => animateWheel(1.04)}
@@ -198,7 +171,7 @@ export default function CycleScreen() {
           <Animated.View style={[styles.wheel, { transform: [{ scale: wheelScale }] }]}>
             <Svg width={244} height={244} style={styles.wheelSvg}>
               <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke="#F5E8EE" strokeWidth={18} />
-              {PHASES.map((phase) => (
+              {PHASES.filter(phase => phaseRange(phase, cycleLength, periodLength)).map((phase) => (
                 <Circle
                   key={phase}
                   cx={122}
@@ -208,8 +181,8 @@ export default function CycleScreen() {
                   stroke={COLORS[phase]}
                   strokeWidth={phase === shownPhase ? 23 : 18}
                   strokeLinecap="butt"
-                  strokeDasharray={`${WHEEL_C / 4} ${(3 * WHEEL_C) / 4}`}
-                  strokeDashoffset={WHEEL_ARC_OFFSET[phase]}
+                  strokeDasharray={phaseArc(phase,cycleLength,periodLength,WHEEL_C).dasharray}
+                  strokeDashoffset={phaseArc(phase,cycleLength,periodLength,WHEEL_C).dashoffset}
                   opacity={hoveredPhase && phase !== hoveredPhase ? 0.4 : 1}
                   // Native only: on web this never fires (see handleWheelPress).
                   onPress={() => selectPhase(phase)}
@@ -237,11 +210,11 @@ export default function CycleScreen() {
         </Pressable>
         <Text style={[styles.wheelDate, rtl && styles.rtlText]}>{selectedDateLabel || translate(settings.language, "cycle_meta", { cycleLength, periodLength })}</Text>
         <Text style={[styles.wheelHint, rtl && styles.rtlText]}>
-          {translate(settings.language, "cycle_day_description", { day: activeDay })}
+          {selectedDate!==null && selectedDate===anchor ? c("recorded") : c("estimated")}
         </Text>
       </View>
 
-      <Text style={[styles.sectionLabel, labelTracking(settings.language), rtl && styles.rtlText]}>{translate(settings.language, "current_phase")}</Text>
+      <Text style={[styles.sectionLabel, labelTracking(settings.language), rtl && styles.rtlText]}>{translate(settings.language, "phase")}</Text>
       <View style={styles.phaseTabs}>
         {PHASES.map((phase) => {
           const isActive = activePhase === phase;
@@ -274,32 +247,29 @@ export default function CycleScreen() {
           <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
           <Text style={[styles.daysCount, rtl && styles.rtlText]}>{cycleLength} {daysUnit(settings.language, cycleLength, translate(settings.language, "days_unit"))}</Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.daysRow, null]}>
-          {dayNumbers.map((day) => {
-            const dayPhase = phaseForDay(day, cycleLength, periodLength);
-            const isSelected = day === activeDay;
-            const isToday = day === cycleDay;
-            return (
-              <Pressable
-                key={day}
-                accessibilityRole="button"
-                accessibilityLabel={`${translate(settings.language, "day_of_cycle")} ${day}`}
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => setSelectedDay(day)}
-                style={[
-                  styles.dayButton,
-                  isSelected && { backgroundColor: COLORS[dayPhase], borderColor: COLORS[dayPhase] },
-                  !isSelected && isToday && { borderColor: COLORS[dayPhase], borderWidth: 1.5 },
-                ]}
-              >
-                <Text style={[styles.dayNumber, isSelected && styles.dayNumberSelected]}>{day}</Text>
-                <View style={[styles.dayDot, { backgroundColor: isSelected ? "#fff" : COLORS[dayPhase] }]} />
-              </Pressable>
-            );
+        <View style={[styles.weekRow,rtl && {flexDirection:"row-reverse"}]}>{["mon","tue","wed","thu","fri","sat","sun"].map(w=><Text key={w} style={styles.weekDay}>{translate(settings.language,`weekday_${w}`)}</Text>)}</View>
+        {weeks.map((week,i)=><View key={i} style={[styles.weekRow,rtl&&{flexDirection:"row-reverse"}]}>
+          {week.map((day,j)=>{
+            if(day===null) return <View key={j} style={styles.calendarCell}/>;
+            const p=phaseForDay(day,cycleLength,periodLength), selected=day===activeDay, recorded=start!==null&&start+day-1===anchor;
+            const actualToday=cycleOffset===0&&day===cycleDay;
+            return <Pressable key={j} testID={`cycle-day-${day}`} accessibilityRole="button" accessibilityState={{selected}} accessibilityLabel={`${start===null?day:fmt(start+day-1)} · ${translate(settings.language,p)} · ${recorded?c("recorded"):c("estimated")}`} onPress={()=>setSelectedDay(day)} style={styles.calendarCell}>
+              <View style={[styles.calendarDay,{backgroundColor:selected?COLORS[p]+"55":COLORS[p]+"16",borderColor:actualToday?COLORS[p]:"transparent"}]}>
+                <Text style={styles.dayNumber}>{start===null?day:new Date((start+day-1)*86400000).getUTCDate().toLocaleString(settings.language)}</Text>
+                <View style={[styles.dayDot,{backgroundColor:COLORS[p],width:recorded?8:4,height:recorded?8:4}]}/>
+              </View>
+            </Pressable>;
           })}
-        </ScrollView>
+        </View>)}
+        <Text style={[styles.wheelHint,{paddingHorizontal:14}]}>{c("estimated")} · {c("recorded")}: {anchor===null?translate(settings.language,"not_set"):fmt(anchor)}</Text>
       </View>
 
+      <View style={styles.infoCard}>
+        <Text style={[styles.cardTitle,rtl&&styles.rtlText,{marginTop:0}]}>{translate(settings.language,`phase_desc_${activePhase}`)}</Text>
+        <Text style={[styles.body,rtl&&styles.rtlText]}>{translate(settings.language,`insight_${activePhase}`)}</Text>
+      </View>
+      <TipLibrary phase={activePhase} region={settings.region} language={settings.language} compact />
+      <Pressable accessibilityRole="button" onPress={()=>router.push("/profile")} style={styles.infoCard}><Text style={[styles.cardTitle,{marginTop:0},rtl&&styles.rtlText]}>{c("editCycle")} {rtl?"‹":"›"}</Text></Pressable>
       <View style={styles.infoCard}>
         <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "next_period_estimate")}</Text>
         <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{nextPeriodLabel}</Text>
@@ -321,6 +291,13 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 22 },
   eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 22 },
+  navRow:{flexDirection:"row",alignItems:"center",marginBottom:16,gap:6},
+  navButton:{width:44,height:44,alignItems:"center",justifyContent:"center",backgroundColor:"#F5E8EE",borderRadius:14},
+  navArrow:{fontSize:25,color:"#2E1A24"},
+  weekRow:{flexDirection:"row",paddingHorizontal:10,marginBottom:4},
+  weekDay:{flex:1,textAlign:"center",fontFamily:FONT_MEDIUM,fontSize:10,color:"#6F5964"},
+  calendarCell:{flex:1,padding:2,minWidth:0},
+  calendarDay:{minHeight:42,borderRadius:12,borderWidth:1.5,alignItems:"center",justifyContent:"center"},
   wheelCard: { backgroundColor: "#fff", borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
   wheelPress: { width: 244, height: 244 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
