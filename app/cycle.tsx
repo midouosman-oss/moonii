@@ -1,4 +1,5 @@
 import { PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState, useRef, useCallback } from "react";
 import BrandLockup from "@/components/BrandLockup";
 import {
@@ -171,7 +172,7 @@ export default function CycleScreen() {
         >
           <Animated.View style={[styles.wheel, { transform: [{ scale: wheelScale }] }]}>
             <Svg width={244} height={244} style={styles.wheelSvg}>
-              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke="#f5dce6" strokeWidth={18} />
+              <Circle cx={122} cy={122} r={WHEEL_R} fill="none" stroke=BASE_THEME.soft strokeWidth={18} />
               {PHASES.filter(phase => phaseRange(phase, cycleLength, periodLength)).map((phase) => (
                 <Circle
                   key={phase}
@@ -287,45 +288,45 @@ export default function CycleScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   content: { paddingHorizontal: 22 },
-  eyebrow: { color: "#a8788c", letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 22 },
+  eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 22 },
   navRow:{flexDirection:"row",alignItems:"center",marginBottom:16,gap:6},
-  navButton:{width:44,height:44,alignItems:"center",justifyContent:"center",backgroundColor:"#f5dce6",borderRadius:14},
-  navArrow:{fontSize:25,color:"#2E1A24"},
+  navButton:{width:44,height:44,alignItems:"center",justifyContent:"center",backgroundColor:BASE_THEME.soft,borderRadius:14},
+  navArrow:{fontSize:25,color:BASE_THEME.dark},
   weekRow:{flexDirection:"row",paddingHorizontal:10,marginBottom:4},
-  weekDay:{flex:1,textAlign:"center",fontFamily:FONT_MEDIUM,fontSize:10,color:"#6F5964"},
+  weekDay:{flex:1,textAlign:"center",fontFamily:FONT_MEDIUM,fontSize:10,color:BASE_THEME.muted},
   calendarCell:{flex:1,padding:2,minWidth:0},
   calendarDay:{minHeight:42,borderRadius:12,borderWidth:1.5,alignItems:"center",justifyContent:"center"},
   wheelCard: { backgroundColor: "#fff", borderRadius: 24, padding: 22, alignItems: "center", marginBottom: 22 },
   wheelPress: { width: 244, height: 244 },
   wheel: { width: 244, height: 244, alignItems: "center", justifyContent: "center" },
   wheelSvg: { position: "absolute" },
-  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
+  wheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: BASE_THEME.dark, borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   wheelCenter: { width: 160, height: 160, borderRadius: 80, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
   wheelDay: { fontSize: 64, lineHeight: 72, fontFamily: FONT_HEADING },
-  wheelDayLabel: { color: "#a8788c", fontSize: 9, letterSpacing: 1.5, fontFamily: FONT_BOLD, textAlign: "center" },
+  wheelDayLabel: { color: BASE_THEME.muted, fontSize: 9, letterSpacing: 1.5, fontFamily: FONT_BOLD, textAlign: "center" },
   wheelPhase: { fontFamily: FONT_BOLD, fontSize: 13, marginTop: 7 },
-  wheelDate: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13, marginTop: 14, textAlign: "center" },
-  wheelHint: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 7 },
-  sectionLabel: { color: "#a8788c", fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2, marginBottom: 10 },
+  wheelDate: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 13, marginTop: 14, textAlign: "center" },
+  wheelHint: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, textAlign: "center", marginTop: 7 },
+  sectionLabel: { color: BASE_THEME.muted, fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2, marginBottom: 10 },
   phaseTabs: { flexDirection: "row", gap: 6, marginBottom: 20 },
-  phaseTab: { flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 13, borderWidth: 1, borderColor: "#fce9f0", backgroundColor: "#fff", paddingHorizontal: 3, paddingVertical: 10 },
+  phaseTab: { flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 13, borderWidth: 1, borderColor: BASE_THEME.pill, backgroundColor: "#fff", paddingHorizontal: 3, paddingVertical: 10 },
   phaseDot: { width: 7, height: 7, borderRadius: 4 },
-  phaseTabText: { color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
+  phaseTabText: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
   phaseTabDisabled: { opacity: 0.35 },
   daysCard: { backgroundColor: "#fff", borderRadius: 20, paddingVertical: 17, marginBottom: 15 },
   daysHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, marginBottom: 13 },
-  cardLabel: { color: "#a8788c", fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.5 },
-  daysCount: { color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 11 },
+  cardLabel: { color: BASE_THEME.muted, fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.5 },
+  daysCount: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 11 },
   daysRow: { paddingHorizontal: 14, gap: 7 },
   dayButton: { width: 34, height: 46, borderRadius: 17, borderWidth: 1, borderColor: "transparent", backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  dayNumber: { color: "#6f5964", fontFamily: FONT_MEDIUM, fontSize: 12 },
+  dayNumber: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 12 },
   dayNumberSelected: { color: "#fff", fontFamily: FONT_BOLD },
   dayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 5 },
   infoCard: { backgroundColor: "#fff", borderRadius: 20, padding: 20, marginBottom: 14 },
-  cardTitle: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 18, marginTop: 9 },
-  body: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 8 },
+  cardTitle: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 18, marginTop: 9 },
+  body: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 8 },
 });
