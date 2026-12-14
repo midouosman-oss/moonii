@@ -99,17 +99,6 @@ function phaseDayRange(phase: Phase, cycleLength: number, periodLength: number):
   }
 }
 
-const TODAYS_INSIGHT: Record<Phase, string> = {
-  menstrual:
-    "Your body is doing a lot right now. Keep things light today — gentle movement, warming food and early rest will go a long way.",
-  follicular:
-    "Your energy is beginning to rise. A good week to start something new and try things that felt like too much last week.",
-  ovulatory:
-    "You may feel more expressive and connected today. That warmth toward others is peak oestrogen — real, and worth leaning into.",
-  luteal:
-    "The inner critic gets louder in this phase. When you notice harsh self-talk, try treating it as information rather than truth.",
-};
-
 const MOODS = [
   { id: "energised", label: "Energised", icon: "activity" as const },
   { id: "happy", label: "Happy", icon: "sun" as const },
@@ -851,19 +840,6 @@ export default function HomeScreen() {
           </View>
         </AnimatedCard>
 
-        <AnimatedCard delay={160}>
-          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "today_insight")}</Text>
-
-          <View style={styles.insightCard}>
-            <View
-              style={[styles.insightAccent, { backgroundColor: phaseColor }]}
-            />
-            <Text style={styles.insightText}>
-              {translate(settings.language, `insight_${currentPhase}`) === `insight_${currentPhase}` ? TODAYS_INSIGHT[currentPhase] : translate(settings.language, `insight_${currentPhase}`)}
-            </Text>
-          </View>
-        </AnimatedCard>
-
         </View>
         <View style={{ flex: isDesktop ? 1 : undefined, width: "100%" }}>
         <AnimatedCard delay={220}>
@@ -877,15 +853,16 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={240}>
-          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "nav_pillars")}</Text>
-          <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
-            {(["Movement", "Mind", "Nourishment"] as const).map((pillar) => (
-              <Hoverable key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/pillars")}>
-                <Text style={{ color: "#2E1A24", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, pillar.toLowerCase()).toUpperCase()}</Text>
-              </Hoverable>
-            ))}
-          </View>
-          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact />
+          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_care")}</Text>
+          {dailyTip ? <TipCard tip={dailyTip} language={settings.language} phase={currentPhase} /> : null}
+        </AnimatedCard>
+
+        <AnimatedCard delay={280}>
+          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "today_plan")}</Text>
+          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact excludeTipId={dailyTip?.id} />
+          <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
+            <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
+          </TouchableOpacity>
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
@@ -898,13 +875,6 @@ export default function HomeScreen() {
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
         </AnimatedCard>
-
-        {dailyTip ? (
-          <AnimatedCard delay={300}>
-            <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_care")}</Text>
-            <TipCard tip={dailyTip} language={settings.language} compact phase={currentPhase} />
-          </AnimatedCard>
-        ) : null}
 
         <AnimatedCard delay={320}>
           <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_log")}</Text>
@@ -1005,30 +975,6 @@ export default function HomeScreen() {
         </View>
         </View>
       </ScrollView>
-
-      {!isLogged && (
-        <View
-          style={[
-            styles.fabWrap,
-            {
-              bottom: Platform.OS === "web" ? 88 : 68 + insets.bottom,
-              right: isDesktop ? Math.max(20, (windowWidth - DESKTOP_MAX_WIDTH) / 2 + 20) : 20,
-            },
-          ]}
-        >
-          <TouchableOpacity
-            testID="home-fab"
-            style={[styles.fab, { backgroundColor: phaseColor }]}
-            onPress={() => {
-              setModalVisible(true);
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            }}
-            activeOpacity={0.88}
-          >
-            <Feather name="plus" size={18} color="#fff" />
-          </TouchableOpacity>
-        </View>
-      )}
 
       <Modal visible={localeVisible} transparent animationType="fade" onRequestClose={() => setLocaleVisible(false)}>
         <View style={styles.localeBackdrop}>
