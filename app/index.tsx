@@ -783,7 +783,7 @@ export default function HomeScreen() {
           <View style={{ flexDirection: "row", gap: 10, marginBottom: 12 }}>
             {["Movement", "Mind", "Nourishment"].map((pillar) => (
               <TouchableOpacity key={pillar} style={{ flex: 1, padding: 12, alignItems: "center", backgroundColor: "#fff", borderRadius: 18 }} onPress={() => router.push("/tips")}>
-                <Text style={{ color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{pillar}</Text>
+                <Text style={{ color: "#1a0e14", fontFamily: "DMSans_500Medium", fontSize: 12 }}>{pillar}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -794,7 +794,7 @@ export default function HomeScreen() {
           <TouchableOpacity style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f5dce6", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14 }}>Community</Text>
+              <Text style={{ color: "#1a0e14", fontFamily: "DMSans_700Bold", fontSize: 14 }}>Community</Text>
               <Text style={{ color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 12 }}>Articles coming soon</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
@@ -1078,7 +1078,7 @@ const styles = StyleSheet.create({
   phaseDescription: {
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 15,
-    color: "#2E1A24",
+    color: "#1a0e14",
     marginTop: 2,
   },
   phaseEnergy: {
@@ -1104,7 +1104,7 @@ const styles = StyleSheet.create({
   insightText: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#2E1A24",
+    color: "#1a0e14",
     lineHeight: 24,
     fontStyle: "italic",
     flex: 1,
@@ -1145,7 +1145,7 @@ const styles = StyleSheet.create({
   planValue: {
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
-    color: "#2E1A24",
+    color: "#1a0e14",
   },
   planDivider: {
     height: 1,
@@ -1219,7 +1219,7 @@ const styles = StyleSheet.create({
   logSummaryLine: {
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
-    color: "#2E1A24",
+    color: "#1a0e14",
     marginBottom: 14,
     textTransform: "capitalize",
   },
@@ -1336,7 +1336,7 @@ const styles = StyleSheet.create({
   sliderThumb: { position: "absolute", top: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#fff", elevation: 2 },
   sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
-  sliderDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#d8c6cf" },
+  sliderDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff", borderWidth: 1.5, borderColor: "#f5dce6" },
   sliderLabel: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 8, textAlign: "center", lineHeight: 11 },
   chipsWrap: {
     flexDirection: "row",
