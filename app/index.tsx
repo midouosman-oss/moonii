@@ -512,7 +512,7 @@ export function LogModal({
         style={[
           styles.sheet,
           { transform: [{ translateY }], paddingBottom: insets.bottom + 24 },
-          isRTL(language) ? { direction: "rtl" } : null,
+          null,
         ]}
       >
         <View style={styles.handle} />
@@ -756,7 +756,7 @@ export default function HomeScreen() {
   const wheelAngle = ((cycleDay - 1) / settings.cycleLength) * Math.PI * 2 - Math.PI / 2;
 
   return (
-    <View style={[styles.container, isRTL(settings.language) ? { direction: "rtl" } : null]}>
+    <View style={[styles.container, null]}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -970,6 +970,7 @@ export default function HomeScreen() {
                 </View>
 
                 <TouchableOpacity
+                  testID="daily-log-cta"
                   style={[styles.logBtn, { backgroundColor: phaseColor }]}
                   onPress={() => {
                     setModalVisible(true);
@@ -999,7 +1000,7 @@ export default function HomeScreen() {
 
       <Modal visible={localeVisible} transparent animationType="fade" onRequestClose={() => setLocaleVisible(false)}>
         <View style={styles.localeBackdrop}>
-          <View style={[styles.localeSheet, isRTL(settings.language) ? { direction: "rtl" } : null]}>
+          <View style={[styles.localeSheet, null]}>
             <View style={styles.localeHeader}>
               <Text style={styles.localeTitle}>{translate(settings.language, "language_country")}</Text>
               <TouchableOpacity onPress={() => setLocaleVisible(false)}><Feather name="x" size={20} color="#a8788c" /></TouchableOpacity>
