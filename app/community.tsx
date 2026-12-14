@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   heading: {
     color: "#1A0E14",
     fontSize: 32,
-    fontFamily: FONT_HEADING,
+    fontFamily: FONT_HEADING, fontWeight: "300",
     marginTop: 5,
     marginBottom: 18,
   },
@@ -163,14 +163,14 @@ const styles = StyleSheet.create({
   artwork: { width: 168, height: 168 },
   artworkText: {
     color: "#2E1A24",
-    fontFamily: FONT_HEADING,
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 19,
     textAlign: "center",
   },
   sectionHeading: {
     color: "#1A0E14",
     fontSize: 27,
-    fontFamily: FONT_HEADING,
+    fontFamily: FONT_HEADING, fontWeight: "300",
     marginBottom: 6,
   },
   languageNote: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   cardHovered: { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
   cardTitle: {
     color: "#1A0E14",
-    fontFamily: FONT_HEADING,
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 24,
     lineHeight: 29,
   },
