@@ -900,10 +900,10 @@ export default function HomeScreen() {
                   <View
                     style={[
                       styles.logStatusDot,
-                      { backgroundColor: "#DFE0B0" },
+                      { backgroundColor: theme.ink },
                     ]}
                   />
-                  <Text style={[styles.logStatus, { color: "#DFE0B0" }]}>
+                  <Text style={[styles.logStatus, { color: theme.ink }]}>
                     {translate(settings.language, "checked_in")}
                   </Text>
                 </View>
