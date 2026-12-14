@@ -50,9 +50,9 @@ export default function LogScreen() {
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "daily_log")}</Text>
       <TouchableOpacity style={[styles.addButton,{backgroundColor:PHASE_THEME[currentPhase].accent,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={() => setEditingDate(today)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
       {logs.length === 0 ? (
-        <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card}]}><Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'log_empty')}</Text></View>
+        <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}><Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'log_empty')}</Text></View>
       ) : logs.map(([date, entry]) => (
-        <View key={date} style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
+        <View key={date} style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
           <Text style={[styles.date, rtl && styles.rtlText]}>{formatLogDate(date, settings.language)}</Text>
           {entry.moods?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'feeling')}: {entry.moods.map((v) => translateOption(settings.language, moodLabel(v))).join(", ")}</Text> : null}
           {entry.energy ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'energy')}: {translateOption(settings.language, ENERGY_LEVELS[entry.energy - 1] ?? "")}</Text> : null}
@@ -62,14 +62,14 @@ export default function LogScreen() {
           {entry.symptoms?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'symptoms')}: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
           {entry.notes ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'notes')}: {entry.notes}</Text> : null}
           <TouchableOpacity testID={`edit-log-${date}`} accessibilityRole="button" style={[styles.deleteButton,{backgroundColor:PHASE_THEME[currentPhase].pill}]} onPress={()=>{setConfirmingDate(null);setEditingDate(date);}}><Text style={[styles.deleteButtonText,{color:PHASE_THEME[currentPhase].accent}]}>{translate(settings.language,"update_log")}</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.deleteButton,{backgroundColor:PHASE_THEME[currentPhase].pill}]} onPress={() => {setDeleteError("");setConfirmingDate(date);}}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
+          <TouchableOpacity style={[styles.deleteButton,{backgroundColor:PHASE_THEME[currentPhase].pill}]} onPress={() => {setDeleteError("");setConfirmingDate(date);}}><Text style={[styles.deleteButtonText,{color:PHASE_THEME[currentPhase].ink}]}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
           {confirmingDate === date ? (
             <View style={styles.deleteConfirm}>
               <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'delete_log_message')}</Text>
               {deleteError?<Text accessibilityRole="alert" style={styles.body}>{deleteError}</Text>:null}
               <View style={styles.deleteConfirmRow}>
                 <TouchableOpacity style={[styles.deleteCancelButton,{backgroundColor:PHASE_THEME[currentPhase].soft}]} onPress={() => setConfirmingDate(null)}><Text style={styles.deleteCancelText}>{translate(settings.language, 'cancel')}</Text></TouchableOpacity>
-                <TouchableOpacity style={[styles.deleteButton,{backgroundColor:PHASE_THEME[currentPhase].pill},{ marginTop: 0 }]} testID={`confirm-delete-${date}`} disabled={deleting} onPress={async()=>{setDeleting(true);setDeleteError("");try{await deleteLog(date);setConfirmingDate(null);}catch{setDeleteError(onboardingText(settings.language,"genericError"));}finally{setDeleting(false);}}}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.deleteButton,{backgroundColor:PHASE_THEME[currentPhase].pill},{ marginTop: 0 }]} testID={`confirm-delete-${date}`} disabled={deleting} onPress={async()=>{setDeleting(true);setDeleteError("");try{await deleteLog(date);setConfirmingDate(null);}catch{setDeleteError(onboardingText(settings.language,"genericError"));}finally{setDeleting(false);}}}><Text style={[styles.deleteButtonText,{color:PHASE_THEME[currentPhase].ink}]}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
               </View>
             </View>
           ) : null}
