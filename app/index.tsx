@@ -761,8 +761,8 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.container, {backgroundColor:theme.bg}]}>
-      <View pointerEvents="none" style={[styles.ambient,{backgroundColor:theme.soft,filter:"blur(100px)"} as any]} />
-      <View pointerEvents="none" style={[styles.ambientSecondary,{backgroundColor:theme.accent,filter:"blur(90px)"} as any]} />
+      <View pointerEvents="none" style={[styles.ambient,{backgroundColor:theme.soft,...(Platform.OS==="web"?{filter:"blur(100px)"}:{})} as any]} />
+      <View pointerEvents="none" style={[styles.ambientSecondary,{backgroundColor:theme.accent,...(Platform.OS==="web"?{filter:"blur(90px)"}:{})} as any]} />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
