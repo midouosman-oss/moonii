@@ -6,13 +6,13 @@ export const GLASS_NAV = Platform.OS === "web" ? ({ backdropFilter: "blur(28px)"
 
 export const BASE_THEME = {
   bg: "#fdf6f4",
-  accent: "#C97B96",
+  accent: "#E8CEC8",
   soft: "#f5dce6",
-  dark: "#2a1818",
-  muted: "#9a7870",
-  card: "rgba(255,251,250,0.96)",
-  glow: "rgba(201,123,150,0.2)",
-  pill: "#f5e6e2",
+  dark: "#1a0e14",
+  muted: "#a8788c",
+  card: "rgba(255,255,255,0.82)",
+  glow: "rgba(201,123,150,0.16)",
+  pill: "#fce9f0",
   border: "rgba(255,255,255,0.9)",
 } as const;
 
