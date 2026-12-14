@@ -54,6 +54,6 @@ const styles = StyleSheet.create({
   addButtonText: { color: "#fff", fontFamily: "DMSans_700Bold", fontSize: 13 },
   deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: "#fce9f0" },
   deleteButtonText: { color: "#C97B96", fontFamily: "DMSans_500Medium", fontSize: 12 },
-  date: { color: "#2E1A24", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
+  date: { color: "#1a0e14", fontFamily: "DMSans_700Bold", fontSize: 14, marginBottom: 8 },
   body: { color: "#a8788c", fontFamily: "DMSans_400Regular", fontSize: 13, lineHeight: 21, marginTop: 3 },
 });
