@@ -1096,7 +1096,7 @@ const styles = StyleSheet.create({
   homeWheelPress: { width: WHEEL_SIZE, height: WHEEL_SIZE },
   homeWheelSvg: { position: "absolute" },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
-  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
+  homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
   homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 38, lineHeight: 42 },
   homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: "#a8788c" },
   homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
