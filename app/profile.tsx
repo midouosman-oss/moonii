@@ -98,7 +98,7 @@ export default function ProfileScreen() {
       <Text style={styles.section}>{translate(settings.language, "cycle_settings")}</Text>
       <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={styles.rowTitle}>{translate(settings.language, "usual_cycle_length")}</Text><Text style={styles.rowValue}>{settings.cycleLength} {daysUnit(settings.language, settings.cycleLength, translate(settings.language, "days_unit"))}</Text>
-        <View style={styles.settingDivider} />
+        <View style={[styles.settingDivider,{backgroundColor:PHASE_THEME[currentPhase].soft}]} />
         <Text style={styles.rowTitle}>{translate(settings.language, "period_length")}</Text><Text style={styles.rowValue}>{settings.periodLength} {daysUnit(settings.language, settings.periodLength, translate(settings.language, "period_unit"))}</Text>
         <View style={styles.settingDivider} />
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
@@ -115,13 +115,13 @@ export default function ProfileScreen() {
           <Text style={[styles.sheetTitle,rtl&&{textAlign:"right"}]}>{editing==="cycle"?c("editCycle"):c("editProfile")}</Text>
           {editing==="cycle"?<>
             <Text style={styles.fieldLabel}>{translate(settings.language,"usual_cycle_length")}</Text>
-            <TextInput testID="profile-cycle-length" accessibilityLabel={translate(settings.language,"usual_cycle_length")} value={length} onChangeText={setLength} keyboardType="number-pad" maxLength={2} style={styles.field}/>
+            <TextInput testID="profile-cycle-length" accessibilityLabel={translate(settings.language,"usual_cycle_length")} value={length} onChangeText={setLength} keyboardType="number-pad" maxLength={2} style={[styles.field,{borderColor:PHASE_THEME[currentPhase].pill,backgroundColor:PHASE_THEME[currentPhase].card}]}/>
             <Text style={styles.fieldLabel}>{translate(settings.language,"period_length")}</Text>
             <TextInput testID="profile-period-length" accessibilityLabel={translate(settings.language,"period_length")} value={period} onChangeText={setPeriod} keyboardType="number-pad" maxLength={2} style={styles.field}/>
             <Text style={styles.fieldLabel}>{translate(settings.language,"last_period_started")}</Text>
             <TextInput testID="profile-period-date" accessibilityLabel={translate(settings.language,"last_period_started")} value={date} onChangeText={v=>setDate(formatDateInput(v))} placeholder="DD/MM/YYYY" keyboardType="number-pad" maxLength={10} style={styles.field}/>
           </>:<>
-            <Text style={styles.fieldLabel}>{c("name")}</Text><TextInput accessibilityLabel={c("name")} value={name} onChangeText={setName} maxLength={80} style={[styles.field,rtl&&{textAlign:"right"}]}/>
+            <Text style={styles.fieldLabel}>{c("name")}</Text><TextInput accessibilityLabel={c("name")} value={name} onChangeText={setName} maxLength={80} style={[styles.field,{borderColor:PHASE_THEME[currentPhase].pill,backgroundColor:PHASE_THEME[currentPhase].card},rtl&&{textAlign:"right"}]}/>
           </>}
           {error?<Text accessibilityRole="alert" style={{color:"#8B3D55",marginTop:8,fontFamily:FONT_BODY}}>{error}</Text>:null}
           <TouchableOpacity testID="profile-save-settings" accessibilityRole="button" disabled={saving} onPress={persist} style={[styles.saveButton,{backgroundColor:PHASE_THEME[currentPhase].ink,opacity:saving?0.5:1}]}><Text style={{color:"#fff",fontFamily:FONT_BOLD}}>{c("save")}</Text></TouchableOpacity>
