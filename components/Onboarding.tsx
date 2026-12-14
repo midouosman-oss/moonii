@@ -379,7 +379,7 @@ export default function Onboarding({
  
 
   return (
-    <View style={[styles.screen, rtl ? { direction: "rtl" } : null]}>
+    <View style={[styles.screen, null]}>
       <View style={styles.header}>
         {step > 0 ? (
           <TouchableOpacity onPress={back} hitSlop={12}>
@@ -657,7 +657,7 @@ export default function Onboarding({
 
       <Modal visible={languageModal} transparent animationType="fade" onRequestClose={() => setLanguageModal(false)}>
         <View style={styles.modalBackdrop}>
-          <View style={[styles.languageModal, rtl ? { direction: "rtl" } : null]}>
+          <View style={[styles.languageModal, null]}>
             <Text style={styles.stepTitle}>{t("language")}</Text>
             <ScrollView style={{ maxHeight: 420 }}>
               {LANGUAGES.map((item) => (
