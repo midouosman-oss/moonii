@@ -36,8 +36,8 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FDF6F4" },
-  title: { color: "#2E1A24", fontSize: 34, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 24, marginBottom: 12, textAlign: "center" },
-  body: { color: "#8F7180", fontSize: 15, lineHeight: 24, textAlign: "center", marginBottom: 40 },
+  title: { color: "#1a0e14", fontSize: 34, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 24, marginBottom: 12, textAlign: "center" },
+  body: { color: "#a8788c", fontSize: 15, lineHeight: 24, textAlign: "center", marginBottom: 40 },
   cta: { backgroundColor: "#C97B96", borderRadius: 30, paddingVertical: 16, alignItems: "center" },
   ctaText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
