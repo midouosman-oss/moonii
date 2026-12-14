@@ -34,7 +34,7 @@ export default function CommunityScreen() {
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24 },
-        rtl && { direction: "rtl" },
+        
         desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH),
       ]}
       showsVerticalScrollIndicator={false}
