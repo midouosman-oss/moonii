@@ -1,0 +1,4 @@
+# Release boundaries
+The existing Cloudflare Pages build is the production target. Workers Builds is a separate integration and must be checked in the Cloudflare dashboard rather than changing the Expo deployment to Workers.
+
+Email confirmation and resend now explicitly use /auth-callback. Apple is optional: enable the Apple provider in Supabase, configure the Apple service credentials and allowed callback URL, then set EXPO_PUBLIC_ENABLE_APPLE_AUTH=true in the Pages environment. No Apple credentials are stored in code. The reminder centre displays a real daily check-in based on the saved preference and whether today's log exists; background push delivery is not configured and is not advertised as working. Profile explains local and account storage. Account deletion is not exposed until a verified server-side deletion endpoint exists. Do not execute remote auth or destructive data tests on real user accounts; use dedicated test accounts.

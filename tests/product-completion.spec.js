@@ -48,3 +48,25 @@ test("report renders energy and sleep counts from entries",async({page})=>{
  await expect(page.getByTestId("report-energy")).toContainText("High");
  await expect(page.getByTestId("report-sleep")).toContainText("Good");
 });
+
+test("privacy, daily reminder and past log deletion",async({page})=>{
+ const previous=await seed(page);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("http://localhost:8081/profile");
+ await expect(page.getByTestId("profile-privacy")).toBeVisible({timeout:30000});
+ await page.getByRole("switch").click();
+ await page.goto("http://localhost:8081/");
+ await page.getByTestId("home-reminders").click();
+ await expect(page.getByTestId("reminder-check-in")).toBeVisible();
+ await page.getByTestId("reminder-check-in").click();
+ await expect(page.getByTestId("daily-log-note")).toBeVisible();
+ await page.goto("http://localhost:8081/log");
+ await page.getByText("Delete",{exact:true}).first().click();
+ await page.getByTestId("confirm-delete-"+previous).click();
+ await expect(page.getByTestId("edit-log-"+previous)).toHaveCount(0);
+});
+test("existing completed account does not reopen questionnaire",async({page})=>{
+ await seed(page);await page.goto("http://localhost:8081/onboarding");
+ await expect(page.getByTestId("home-wheel")).toBeVisible({timeout:30000});
+ await expect(page.getByPlaceholder("DD/MM/YYYY")).toHaveCount(0);
+});

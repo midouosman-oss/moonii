@@ -9,6 +9,7 @@ import { translate, translateOption, isRTL } from "@/lib/i18n";
 import { LogModal, ENERGY_LEVELS } from "@/app/index";
 import { cycleDayForDate, phaseForCycleDay, moodLabel } from "@/lib/cycleCalendar";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
+import { onboardingText } from "@/lib/onboardingI18n";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 
@@ -31,6 +32,8 @@ export default function LogScreen() {
   // (react-native-web implements it as an empty function), so Delete did
   // nothing at all in the web build — the confirmation lives in the card.
   const [confirmingDate, setConfirmingDate] = React.useState<string | null>(null);
+  const [deleting,setDeleting]=React.useState(false);
+  const [deleteError,setDeleteError]=React.useState("");
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#B8CEC0", ovulatory: "#DFE0B0", luteal: "#E5C4B5" };
@@ -59,13 +62,14 @@ export default function LogScreen() {
           {entry.symptoms?.length ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'symptoms')}: {entry.symptoms.map((v) => translateOption(settings.language, v)).join(", ")}</Text> : null}
           {entry.notes ? <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'notes')}: {entry.notes}</Text> : null}
           <TouchableOpacity testID={`edit-log-${date}`} accessibilityRole="button" style={styles.deleteButton} onPress={()=>{setConfirmingDate(null);setEditingDate(date);}}><Text style={styles.deleteButtonText}>{translate(settings.language,"update_log")}</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.deleteButton} onPress={() => setConfirmingDate(date)}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.deleteButton} onPress={() => {setDeleteError("");setConfirmingDate(date);}}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
           {confirmingDate === date ? (
             <View style={styles.deleteConfirm}>
               <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, 'delete_log_message')}</Text>
+              {deleteError?<Text accessibilityRole="alert" style={styles.body}>{deleteError}</Text>:null}
               <View style={styles.deleteConfirmRow}>
                 <TouchableOpacity style={styles.deleteCancelButton} onPress={() => setConfirmingDate(null)}><Text style={styles.deleteCancelText}>{translate(settings.language, 'cancel')}</Text></TouchableOpacity>
-                <TouchableOpacity style={[styles.deleteButton, { marginTop: 0 }]} onPress={() => { void deleteLog(date); setConfirmingDate(null); }}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
+                <TouchableOpacity style={[styles.deleteButton, { marginTop: 0 }]} testID={`confirm-delete-${date}`} disabled={deleting} onPress={async()=>{setDeleting(true);setDeleteError("");try{await deleteLog(date);setConfirmingDate(null);}catch{setDeleteError(onboardingText(settings.language,"genericError"));}finally{setDeleting(false);}}}><Text style={styles.deleteButtonText}>{translate(settings.language, 'delete')}</Text></TouchableOpacity>
               </View>
             </View>
           ) : null}

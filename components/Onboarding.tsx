@@ -652,7 +652,7 @@ export default function Onboarding({
             <StepShell
               rtl={rtl}
               title={t("notificationsTitle")}
-              subtitle={completionLabel(language,"reminderUnavailable")}
+              subtitle={completionLabel(language,"reminderBody")}
             >
               <TouchableOpacity
                 onPress={() => update("notificationsEnabled", true)}

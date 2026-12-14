@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import Onboarding from "@/components/Onboarding";
 import AuthLanding from "@/components/AuthLanding";
 import { useCycle } from "@/context/CycleContext";
@@ -11,13 +11,14 @@ import { FONT_HEADING } from "@/lib/fonts";
 export default function OnboardingScreen() {
   const params = useLocalSearchParams<{ restore?: string; lang?:string; mode?:string }>();
   const restore = params.restore === "1";
-  const { completeOnboarding, settings, updateSettings, currentUserId, ready } = useCycle();
+  const { completeOnboarding, settings, updateSettings, currentUserId, ready, hasOnboarded } = useCycle();
   const requestedLanguage=typeof params.lang==="string"&&LANGUAGES.some(l=>l.code===params.lang)?params.lang:undefined;
   const [languageOverride,setLanguageOverride]=useState<string|undefined>(requestedLanguage);
   const language=languageOverride??settings.language;
   const t = (key: string) => translate(language, key);
   const [restoring, setRestoring] = useState(restore);
   const [completed, setCompleted] = useState(false);
+  const enteredQuestionnaire=useRef(false);
 
   // The questionnaire is gated on a real Supabase session, never on a URL
   // parameter: a query flag is not proof of a session and must not
@@ -84,6 +85,9 @@ export default function OnboardingScreen() {
   if (restoring) {
     return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
   }
+
+  if(!restore && hasOnboarded && !enteredQuestionnaire.current && !completed)return <Redirect href="/"/>;
+  if(!hasOnboarded)enteredQuestionnaire.current=true;
 
   if (completed) {
     return (

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
+import {readAuthLanguage,authRedirectUrl} from "@/lib/authRedirect";
 
 export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<{
@@ -63,7 +64,8 @@ export default function AuthCallbackScreen() {
           }
           const responses = (profile?.responses ?? {}) as Record<string, any>;
           const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
-          router.replace(saved.lastPeriodStart ? "/" : "/welcome");
+          const lang=await readAuthLanguage();
+          if(active)router.replace(saved.lastPeriodStart ? "/" : {pathname:"/onboarding",params:{lang:lang??language}});
         }
       } catch (caught: any) {
         if (active) {
@@ -97,8 +99,7 @@ export default function AuthCallbackScreen() {
     }
     setRetrying(true);
     try {
-      const redirectTo =
-        Platform.OS === "web" ? `${window.location.origin}/auth-callback` : "moonii://auth-callback";
+      const redirectTo = authRedirectUrl();
       const { data, error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo, skipBrowserRedirect: Platform.OS !== "web" },

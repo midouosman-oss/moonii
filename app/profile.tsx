@@ -91,7 +91,7 @@ export default function ProfileScreen() {
       </TouchableOpacity>
       <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:!!settings.notificationsEnabled}} style={styles.row} onPress={async()=>{try{await updateSettings({notificationsEnabled:!settings.notificationsEnabled});}catch{setError(onboardingText(settings.language,"genericError"));}}}>
         <View style={styles.rowIcon}><Feather name="bell" size={17} color="#C97B96"/></View>
-        <View style={styles.rowText}><Text style={styles.rowTitle}>{c("reminderPreference")}</Text><Text style={styles.rowValue}>{c("reminderUnavailable")}</Text></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{c("reminderPreference")}</Text><Text style={styles.rowValue}>{c("reminderBody")}</Text></View>
         <Text style={styles.rowValue}>{c(settings.notificationsEnabled?"enabled":"disabled")}</Text>
       </TouchableOpacity>
       {error && !editing?<Text accessibilityRole="alert" style={styles.rowValue}>{error}</Text>:null}
@@ -104,6 +104,7 @@ export default function ProfileScreen() {
         <Text style={styles.rowTitle}>{translate(settings.language, "last_period_started")}</Text><Text style={styles.rowValue}>{displayDate(settings.lastPeriodStart) || translate(settings.language, "not_set")}</Text>
         <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={styles.editText}>{c("editCycle")}</Text></TouchableOpacity>
       </View>
+      <View style={styles.settingCard} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text></View>
       <TouchableOpacity style={styles.row} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
         <View style={styles.rowIcon}><Feather name="log-out" size={17} color="#C97B96" /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>

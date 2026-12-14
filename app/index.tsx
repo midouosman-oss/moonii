@@ -472,7 +472,7 @@ export function LogModal({
       await onSave({moods,energy:energy?ENERGY_LEVELS.indexOf(energy)+1:0,sleep,movement,nourishment,symptoms,notes:note.trim()});
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onClose();
-    } catch { setSaveError(onboardingText(language,"genericError")); }
+    } catch(error) { setSaveError(error instanceof Error && error.message==="MOONII_LOG_SYNC_FAILED"?completionLabel(language,"syncFailed"):onboardingText(language,"genericError")); }
     finally {setSaving(false);}
   };
 
@@ -643,6 +643,7 @@ export default function HomeScreen() {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [localeVisible, setLocaleVisible] = useState(false);
+  const [remindersVisible,setRemindersVisible]=useState(false);
 
   // Wheel interactivity: hovering the wheel grows it slightly; hovering or
   // tapping a phase tab previews that phase (its arc thickens, the others
@@ -776,10 +777,11 @@ export default function HomeScreen() {
         <AnimatedCard delay={0}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <BrandLockup large />
-            <TouchableOpacity onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
+            <View style={{flexDirection:"row",alignItems:"center",gap:6}}><TouchableOpacity testID="home-reminders" accessibilityRole="button" accessibilityLabel={completionLabel(settings.language,"reminders")} onPress={()=>setRemindersVisible(true)} style={[styles.headerCircle,{backgroundColor:theme.card}]}><Feather name="bell" size={17} color={theme.ink}/>{settings.notificationsEnabled&&!isLogged?<View style={[styles.reminderDot,{backgroundColor:theme.ink}]}/>:null}</TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"nav_profile")} onPress={()=>router.push("/profile")} style={[styles.headerCircle,{backgroundColor:theme.soft}]}><Feather name="user" size={17} color={theme.ink}/></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"choose_language")} onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
               <Feather name="globe" size={13} color="#a8788c" />
               <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()} · {settings.country ? translateCountry(settings.language, settings.country) : translate(settings.language, "choose_country")}</Text>
-            </TouchableOpacity>
+            </TouchableOpacity></View>
           </View>
           <View style={[styles.greetingRow,rtl&&{flexDirection:"row-reverse"}]}><Text style={[styles.greeting,{color:theme.ink}]}>{greeting}{settings.name ? `, ${settings.name.split(" ")[0]}` : ""}</Text><Text style={[styles.greetingDate,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{day:"numeric",month:"short"})}</Text></View>
         </AnimatedCard>
@@ -877,6 +879,15 @@ export default function HomeScreen() {
           <View style={[styles.snapshot,{backgroundColor:theme.card}]}><Text style={[styles.snapshotTitle,{color:theme.dark}]}>{translate(settings.language,`phase_desc_${shownPhase}`)}</Text><View style={[styles.snapshotInsight,{backgroundColor:theme.pill,borderLeftColor:theme.ink}]}><Text style={[styles.snapshotLabel,{color:theme.ink}]}>{translate(settings.language,"today_insight")}</Text><Text style={[styles.snapshotText,{color:theme.dark}]}>{translate(settings.language,`insight_${shownPhase}`)}</Text></View></View>
         </AnimatedCard>
 
+
+
+        <AnimatedCard delay={280}>
+          <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTipId={dailyTip?.id} />
+          <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
+            <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
+          </TouchableOpacity>
+        </AnimatedCard>
+
         <AnimatedCard delay={320}>
           <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_log")}</Text>
 
@@ -938,13 +949,6 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
-          <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTipId={dailyTip?.id} />
-          <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
-            <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
-          </TouchableOpacity>
-        </AnimatedCard>
-
-        <AnimatedCard delay={280}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
@@ -960,6 +964,7 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
+      <Modal visible={remindersVisible} transparent animationType="fade" onRequestClose={()=>setRemindersVisible(false)}><View style={styles.localeBackdrop}><View style={[styles.localeSheet,{backgroundColor:theme.card}]}><View style={styles.localeHeader}><Text style={styles.localeTitle}>{completionLabel(settings.language,"reminders")}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"done")} onPress={()=>setRemindersVisible(false)}><Feather name="x" size={20} color={theme.ink}/></TouchableOpacity></View><Text style={[styles.snapshotText,{color:theme.dark,marginBottom:12},rtl&&{textAlign:"right"}]}>{completionLabel(settings.language,"reminderBody")}</Text>{settings.notificationsEnabled&&!isLogged?<TouchableOpacity testID="reminder-check-in" onPress={()=>{setRemindersVisible(false);setModalVisible(true);}} style={[styles.localeDone,{backgroundColor:theme.ink}]}><Text style={styles.localeDoneText}>{translate(settings.language,"log_today")}</Text></TouchableOpacity>:<Text style={[styles.snapshotText,{color:theme.ink}]}>{isLogged?translate(settings.language,"log_saved"):completionLabel(settings.language,"disabled")}</Text>}<TouchableOpacity accessibilityRole="button" onPress={()=>{setRemindersVisible(false);router.push("/profile");}} style={{paddingVertical:14,alignItems:"center"}}><Text style={[styles.snapshotText,{color:theme.ink}]}>{translate(settings.language,"preferences")}</Text></TouchableOpacity></View></View></Modal>
       <Modal visible={localeVisible} transparent animationType="fade" onRequestClose={() => setLocaleVisible(false)}>
         <View style={styles.localeBackdrop}>
           <View style={[styles.localeSheet, null]}>
@@ -1004,6 +1009,8 @@ export default function HomeScreen() {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+  headerCircle:{width:34,height:34,borderRadius:17,alignItems:"center",justifyContent:"center",position:"relative",marginBottom:7},
+  reminderDot:{width:7,height:7,borderRadius:4,position:"absolute",right:4,top:4},
   localeButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 20, backgroundColor: "#fff", marginBottom: 7 },
   localeButtonText: { fontFamily: FONT_MEDIUM, fontSize: 9, color: "#a8788c", maxWidth: 125 },
   localeBackdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.35)", justifyContent: "center", padding: 18 },

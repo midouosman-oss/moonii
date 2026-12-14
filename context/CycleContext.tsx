@@ -99,6 +99,7 @@ function normalizeSettings(
     return (
       year >= 1900 &&
       year <= 2100 &&
+      date.getTime() <= new Date().setHours(23,59,59,999) &&
       date.getFullYear() === year &&
       date.getMonth() === month - 1 &&
       date.getDate() === day
@@ -547,9 +548,7 @@ export function CycleProvider({
         JSON.stringify(next)
       );
       if (!userId) return;
-      void syncRemoteState(userId, { dailyLogs: next }).catch((error) => {
-        console.warn("Moonii: could not sync daily logs to Supabase", error);
-      });
+      try { await syncRemoteState(userId, { dailyLogs: next }); } catch { throw new Error("MOONII_LOG_SYNC_FAILED"); }
     },
     []
   );
@@ -569,16 +568,9 @@ export function CycleProvider({
       if (!dateKey || !(dateKey in currentLogs)) return;
       const next = { ...currentLogs };
       delete next[dateKey];
-      logsRef.current = next;
-      setLogs(next);
-      await AsyncStorage.setItem(
-        userId ? logsKey(userId) : LOCAL_LOGS_KEY,
-        JSON.stringify(next)
-      );
-      if (!userId) return;
-      void syncRemoteState(userId, { dailyLogs: next }).catch((error) => {
-        console.warn("Moonii: could not sync daily logs to Supabase", error);
-      });
+      if(userId)await syncRemoteState(userId,{dailyLogs:next});
+      await AsyncStorage.setItem(userId?logsKey(userId):LOCAL_LOGS_KEY,JSON.stringify(next));
+      if(currentUserIdRef.current===userId){logsRef.current=next;setLogs(next);}
     },
     []
   );

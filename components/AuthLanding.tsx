@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { router } from "expo-router";
 import BrandLockup from "@/components/BrandLockup";
@@ -7,6 +7,9 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { useCycle } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import { FONT_HEADING } from "@/lib/fonts";
+import { authRedirectUrl, rememberAuthLanguage, appleAuthEnabled } from "@/lib/authRedirect";
+import { completionLabel } from "@/lib/mooniiCompletionLabels";
+import { Feather } from "@expo/vector-icons";
 
 export default function AuthLanding({initialMode="signup",languageOverride}: {initialMode?:"signup"|"login";languageOverride?:string}={}) {
   const { settings } = useCycle();
@@ -54,7 +57,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
         const responses = (profile?.responses ?? {}) as Record<string, any>;
         const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
         if (active) {
-          router.replace(saved.lastPeriodStart ? "/" : "/welcome");
+          router.replace(saved.lastPeriodStart ? "/" : {pathname:"/onboarding",params:{lang:language}});
         }
       } catch (caught: any) {
         if (active) setError(caught?.message || t("authErrorLoad"));
@@ -82,7 +85,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
     if (!current.user || current.user.id !== userId) return;
     const responses = (profile?.responses ?? {}) as Record<string, any>;
     const saved = (responses.cycleSettings ?? responses) as Record<string, any>;
-    router.replace(saved.lastPeriodStart ? "/" : "/welcome");
+    router.replace(saved.lastPeriodStart ? "/" : {pathname:"/onboarding",params:{lang:language}});
   }
 
   async function handleEmailAuth() {
@@ -95,7 +98,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
       setError(t("authEmailInvalid"));
       return;
     }
-    if (password.length < 8) {
+    if (mode === "signup" ? password.length < 8 : password.length === 0) {
       setError(t("authPasswordShort"));
       return;
     }
@@ -106,7 +109,8 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { data, error: signUpError } = await supabase.auth.signUp({ email: trimmed, password });
+        await rememberAuthLanguage(language);
+        const { data, error: signUpError } = await supabase.auth.signUp({ email: trimmed, password,options:{emailRedirectTo:authRedirectUrl()} });
         if (signUpError) {
           const msg = signUpError.message.toLowerCase();
           if (msg.includes("already registered") || msg.includes("already exists")) {
@@ -156,7 +160,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
     setResending(true);
     setError("");
     try {
-      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: pendingEmail });
+      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: pendingEmail,options:{emailRedirectTo:authRedirectUrl()} });
       if (resendError) throw resendError;
       setInfo(t("authResendSent"));
       setCooldown(60);
@@ -167,7 +171,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
     }
   }
 
-  async function continueWithGoogle() {
+  async function continueWithProvider(provider:"google"|"apple") {
     if (loading) return;
     if (!isSupabaseConfigured || !supabase) {
       setError(t("authTempUnavailable"));
@@ -176,11 +180,10 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
     setLoading(true);
     setError("");
     try {
-      const redirectTo = Platform.OS === "web"
-        ? `${window.location.origin}/auth-callback`
-        : "moonii://auth-callback";
+      await rememberAuthLanguage(language);
+      const redirectTo = authRedirectUrl();
       const { data, error: authError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
+        provider,
         options: { redirectTo, skipBrowserRedirect: Platform.OS !== "web" },
       });
       if (authError) throw authError;
@@ -198,7 +201,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
   }
 
   return (
-    <View style={[styles.screen, null]}>
+    <ScrollView style={{flex:1,backgroundColor:"#fdf0f5"}} contentContainerStyle={[styles.screen,{flexGrow:1,flex:undefined}]} keyboardShouldPersistTaps="handled">
       <View style={styles.brand}><BrandLockup large /></View>
       <View style={styles.content}>
         <Text style={[styles.title, rtl && styles.rtlDir]}>{t("authTitle")}</Text>
@@ -245,7 +248,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           <Text style={[styles.buttonText, rtl && styles.rtlDir]}>{loading ? t("authConnecting") : mode === "signup" ? t("authButtonCreate") : t("authButtonSignIn")}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.googleButton, loading && styles.disabled]} onPress={continueWithGoogle} disabled={loading}>
+        <TouchableOpacity style={[styles.googleButton, loading && styles.disabled]} onPress={()=>continueWithProvider("google")} disabled={loading}>
           <Svg width={20} height={20} viewBox="0 0 24 24">
             <Path fill="#4285F4" d="M23.49 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45c-.28 1.48-1.12 2.73-2.38 3.57v2.97h3.86c2.26-2.09 3.56-5.16 3.56-8.73z" />
             <Path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-2.97c-1.07.72-2.44 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07C3.26 21.3 7.31 24 12 24z" />
@@ -255,7 +258,8 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           <Text style={[styles.googleButtonText, rtl && styles.rtlDir]}>{t("authButtonGoogle")}</Text>
         </TouchableOpacity>
 
-        {error ? <Text style={[styles.error, rtl && styles.rtlDir]}>{error}</Text> : null}
+        {appleAuthEnabled?<TouchableOpacity style={[styles.googleButton,loading&&styles.disabled]} accessibilityRole="button" onPress={()=>continueWithProvider("apple")} disabled={loading}><Feather name="smartphone" size={20} color="#2E1A24"/><Text style={[styles.googleButtonText,rtl&&styles.rtlDir]}>{completionLabel(language,"apple")}</Text></TouchableOpacity>:null}
+        {error ? <Text accessibilityRole="alert" style={[styles.error, rtl && styles.rtlDir]}>{error}</Text> : null}
         {info ? <Text style={[styles.info, rtl && styles.rtlDir]}>{info}</Text> : null}
         {pendingEmail ? (
           <TouchableOpacity
@@ -271,7 +275,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
         ) : null}
         <Text style={[styles.footnote, rtl && styles.rtlDir]}>{t("authFootnote")}</Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
