@@ -198,8 +198,8 @@ export default function OnboardingSite({
   ];
   const steps = [
     { title: t("step1Title"), body: t("step1Body"), color: BASE_THEME.accent },
-    { title: t("step2Title"), body: t("step2Body"), color: "#D4906A" },
-    { title: t("step3Title"), body: t("step3Body"), color: "#9272C4" },
+    { title: t("step2Title"), body: t("step2Body"), color: PHASE_THEME[previewPhase].accent },
+    { title: t("step3Title"), body: t("step3Body"), color: PHASE_THEME[previewPhase].accent },
   ];
 
   return (
@@ -502,7 +502,7 @@ export default function OnboardingSite({
             <Text style={styles.cardBody}>{t("trustBody")}</Text>
           </View>
           <View style={[styles.trustCard, medium && styles.trustCardMedium]}>
-            <Feather name="globe" size={20} color="#9272C4" />
+            <Feather name="globe" size={20} color={PHASE_THEME[previewPhase].accent} />
             <Text style={styles.trustTitle}>17</Text>
             <Text style={styles.cardBody}>{t("languagesLine")}</Text>
           </View>
