@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import { ActivityIndicator, View } from "react-native";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -71,14 +72,14 @@ function AppTabs() {
         tabBarHideOnKeyboard: true,
         tabBarLabelPosition: "below-icon",
         tabBarActiveTintColor: "#C97B96",
-        tabBarInactiveTintColor: "#a8788c",
+        tabBarInactiveTintColor: BASE_THEME.muted,
         tabBarStyle: {
           display: hasOnboarded ? "flex" : "none",
           height: 66 + insets.bottom,
           paddingTop: 7,
           paddingBottom: Math.max(insets.bottom, 8),
           backgroundColor: "#FFFFFF",
-          borderTopColor: "#fce9f0",
+          borderTopColor: BASE_THEME.pill,
           borderTopWidth: 1,
           elevation: 12,
           // Desktop: keep the tab bar aligned with the centred content
