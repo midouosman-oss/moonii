@@ -34,7 +34,7 @@ const web = Platform.OS === "web";
 
 /** Headings follow the approved HTML reference: Playfair Display. */
 export const FONT_HEADING = web
-  ? `"Playfair Display", ${SCRIPT_REGULAR}, serif`
+  ? `"Playfair Display", CormorantGaramond_300Light_Italic, ${SCRIPT_REGULAR}, serif`
   : "CormorantGaramond_300Light_Italic";
 
 /** The lowercase wordmark uses Tenor Sans in the approved HTML reference. */
