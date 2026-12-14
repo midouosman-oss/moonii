@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   artworkCard: {
-    backgroundColor: "#F5E8EE",
+    backgroundColor: "#f5dce6",
     borderRadius: 22,
     padding: 24,
     alignItems: "center",
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   languageNote: {
-    color: "#8e7480",
+    color: "#a8788c",
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
     marginBottom: 14,
@@ -205,5 +205,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 2,
   },
-  readTime: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 12 },
+  readTime: { color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 },
 });
