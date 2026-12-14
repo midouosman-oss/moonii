@@ -1,8 +1,24 @@
 // Moonii visual tokens, transcribed from the supplied moonii-v6-fixed HTML.
 import { Platform } from "react-native";
 import type { CalendarPhase } from "./cycleCalendar";
-export const GLASS_SURFACE = Platform.OS === "web" ? ({ backdropFilter: "blur(18px)" } as any) : {};
-export const GLASS_NAV = Platform.OS === "web" ? ({ backdropFilter: "blur(28px)" } as any) : {};
+// Web uses real backdrop blur. React Native keeps the same frosted-glass
+// language with translucent phase-tinted fills, a bright edge and native
+// elevation/shadow; this avoids introducing an extra native module solely
+// for a decorative effect.
+export const GLASS_SURFACE = Platform.OS === "web"
+  ? ({ backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)" } as any)
+  : ({
+      borderWidth: 1,
+      borderColor: "rgba(255,255,255,0.9)",
+      elevation: 3,
+    } as any);
+export const GLASS_NAV = Platform.OS === "web"
+  ? ({ backdropFilter: "blur(28px)", WebkitBackdropFilter: "blur(28px)" } as any)
+  : ({
+      backgroundColor: "rgba(255,255,255,0.9)",
+      borderTopColor: "rgba(255,255,255,0.95)",
+      elevation: 12,
+    } as any);
 
 export const BASE_THEME = {
   bg: "#fdf6f4",
