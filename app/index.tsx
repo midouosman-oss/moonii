@@ -1028,7 +1028,7 @@ const styles = StyleSheet.create({
   localeButton: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 20, backgroundColor: "#fff", marginBottom: 7 },
   localeButtonText: { fontFamily: FONT_MEDIUM, fontSize: 9, color: BASE_THEME.muted, maxWidth: 125 },
   localeBackdrop: { flex: 1, backgroundColor: "rgba(26,16,21,0.35)", justifyContent: "center", padding: 18 },
-  localeSheet: { maxHeight: "85%", backgroundColor: theme.bg, borderRadius: 22, padding: 18 },
+  localeSheet: { maxHeight: "85%", backgroundColor: BASE_THEME.bg, borderRadius: 22, padding: 18 },
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   localeTitle: { fontFamily: FONT_BOLD, fontSize: 17, color: BASE_THEME.dark },
   localeSection: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.4, color: BASE_THEME.muted, marginTop: 14, marginBottom: 5 },
