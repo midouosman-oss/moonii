@@ -10,7 +10,7 @@ async function seed(page){
  return previous;
 }
 test("cycle navigation, settings and return to current cycle",async({page})=>{
- await seed(page);await page.setViewportSize({width:390,height:844});await page.goto("/cycle");
+ await seed(page);await page.setViewportSize({width:390,height:844});await page.goto("http://localhost:8081/cycle");
  await expect(page.getByTestId("cycle-wheel")).toBeVisible({timeout:30000});
  const range=await page.getByTestId("cycle-current").innerText();
  await page.getByTestId("cycle-next").click();
@@ -19,7 +19,7 @@ test("cycle navigation, settings and return to current cycle",async({page})=>{
  await expect(page.getByTestId("cycle-current")).toHaveText(range);
  await page.getByTestId("cycle-day-5").click();
  await expect(page.getByTestId("cycle-wheel")).toContainText("Menstrual");
- await page.goto("/profile");
+ await page.goto("http://localhost:8081/profile");
  await page.getByTestId("edit-cycle-settings").click();
  await page.getByTestId("profile-cycle-length").fill("30");
  await page.getByTestId("profile-save-settings").click();
@@ -29,7 +29,7 @@ test("cycle navigation, settings and return to current cycle",async({page})=>{
  await expect(page.getByTestId("profile-cycle-length")).toHaveValue("30");
 });
 test("edit a historical daily log without writing today's log",async({page})=>{
- const previous=await seed(page);await page.goto("/log");
+ const previous=await seed(page);await page.goto("http://localhost:8081/log");
  await page.getByTestId("edit-log-"+previous).click({timeout:30000});
  await expect(page.getByTestId("daily-log-note")).toHaveValue("Original note");
  await page.getByTestId("daily-log-note").fill("Edited historical note");
@@ -41,7 +41,7 @@ test("edit a historical daily log without writing today's log",async({page})=>{
  expect(Object.keys(logs)).toEqual([previous]);expect(logs[previous].notes).toBe("Edited historical note");
 });
 test("report renders energy and sleep counts from entries",async({page})=>{
- await seed(page);await page.goto("/report");
+ await seed(page);await page.goto("http://localhost:8081/report");
  await expect(page.getByTestId("report-energy")).toBeVisible({timeout:30000});
  // On the first of the month the historical seed belongs to last month.
  if(new Date().getDate()===1)await page.getByRole("button",{name:"Previous month"}).click();
