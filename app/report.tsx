@@ -1,4 +1,4 @@
-import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState } from "react";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
@@ -88,7 +88,7 @@ export default function ReportScreen() {
             return (
               <View key={i} style={styles.cell}>
                 <Text style={styles.dayNum}>{number(d)}</Text>
-                {mood?<MoodFace mood={mood} size={19} color=BASE_THEME.dark/>:<View style={{height:19}}/>}
+                {mood?<MoodFace mood={mood} size={19} color={BASE_THEME.dark}/>:<View style={{height:19}}/>}
                 {phaseColor?<View style={[styles.dot,{backgroundColor:phaseColor,opacity:0.8}]}/>:null}
               </View>
             );
