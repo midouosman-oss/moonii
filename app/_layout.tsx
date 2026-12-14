@@ -92,7 +92,9 @@ function AppTabs() {
         },
         tabBarLabelStyle: {
           fontFamily: FONT_MEDIUM,
-          fontSize: 10,
+          fontSize: 9,
+          letterSpacing: 1.2,
+          textTransform: "uppercase",
           marginTop: 1,
         },
         tabBarIcon: ({ color, size }) => {
