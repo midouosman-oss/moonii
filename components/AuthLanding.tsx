@@ -281,7 +281,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fdf0f5", justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 76, paddingBottom: 48 },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg, justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 76, paddingBottom: 48 },
   rtlDir: { writingDirection: "rtl" },
   brand: { alignItems: "center" },
   content: { width: "100%", maxWidth: 420, alignSelf: "center", marginBottom: 42 },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   eyeLtr: { right: 12 },
   eyeRtl: { left: 12 },
   eyeText: { color: BASE_THEME.accent, fontSize: 12, fontWeight: "600" },
-  button: { minHeight: 54, borderRadius: 30, backgroundColor: "#8a4060", alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
+  button: { minHeight: 54, borderRadius: 30, backgroundColor: BASE_THEME.accent, alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
   googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: BASE_THEME.soft, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
   disabled: { opacity: 0.65 },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
