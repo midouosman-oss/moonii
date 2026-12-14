@@ -45,5 +45,5 @@ export default function TipsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 19, lineHeight: 24, fontFamily: FONT_HEADING, fontWeight: "400", marginTop: 5, marginBottom: 14 },
 });
