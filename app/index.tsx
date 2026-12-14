@@ -1,5 +1,5 @@
 
-import { BASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
@@ -24,7 +24,6 @@ import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
 import { getTipsForPhase } from "@/data/tipLibrary";
 import { phaseRange, phaseArc, phaseForCycleDay } from "@/lib/cycleCalendar";
-import { PHASE_THEME } from "@/lib/phaseTheme";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
 import BrandLockup from "@/components/BrandLockup";
