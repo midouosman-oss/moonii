@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import Onboarding from "@/components/Onboarding";
@@ -79,11 +80,11 @@ export default function OnboardingScreen() {
   }, [restore, authenticated]);
 
   if (!ready || (restore && restoring && authenticated)) {
-    return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
+    return <View style={styles.loading}><ActivityIndicator color=BASE_THEME.accent size="large" /></View>;
   }
   if (!authenticated) return <AuthLanding initialMode={params.mode==="login"?"login":"signup"} languageOverride={language}/>;
   if (restoring) {
-    return <View style={styles.loading}><ActivityIndicator color="#C97B96" size="large" /></View>;
+    return <View style={styles.loading}><ActivityIndicator color=BASE_THEME.accent size="large" /></View>;
   }
 
   if(!restore && hasOnboarded && !enteredQuestionnaire.current && !completed)return <Redirect href="/"/>;
@@ -133,11 +134,11 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  screen: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center", padding: 28 },
+  loading: { flex: 1, backgroundColor: BASE_THEME.bg, alignItems: "center", justifyContent: "center" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg, alignItems: "center", justifyContent: "center", padding: 28 },
   content: { alignItems: "center", textAlign: "center", maxWidth: 320 },
-  title: { color: "#2E1A24", fontSize: 28, fontFamily: FONT_HEADING, fontWeight: "300", marginBottom: 12 },
-  body: { color: "#a8788c", fontSize: 15, lineHeight: 24, marginBottom: 28 },
-  button: { backgroundColor: "#C97B96", borderRadius: 30, paddingVertical: 16, paddingHorizontal: 32 },
+  title: { color: BASE_THEME.dark, fontSize: 28, fontFamily: FONT_HEADING, fontWeight: "300", marginBottom: 12 },
+  body: { color: BASE_THEME.muted, fontSize: 15, lineHeight: 24, marginBottom: 28 },
+  button: { backgroundColor: BASE_THEME.accent, borderRadius: 30, paddingVertical: 16, paddingHorizontal: 32 },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
