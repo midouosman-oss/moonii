@@ -1,4 +1,4 @@
-import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, GLASS_SURFACE, PHASE_THEME } from "@/lib/phaseTheme";
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
   heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
-  card: { shadowColor: "#C97B96", shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 16 },
+  card: { ...GLASS_SURFACE,  shadowColor: "#C97B96", shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 16 },
   addButton: { backgroundColor: "#C97B96", borderRadius: 50, padding: 15, alignItems: "center", marginBottom: 16, shadowColor: "#C97B96", shadowOpacity: 0.22, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   addButtonText: { color: "#fff", fontFamily: FONT_BOLD, fontSize: 13 },
   deleteButton: { marginTop: 10, alignSelf: "flex-end", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: BASE_THEME.pill },
