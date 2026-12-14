@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { BASE_THEME } from "@/lib/phaseTheme";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet, View, Image, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -132,28 +133,28 @@ function ArticleCard({
         <Text style={styles.readTime}>
           {translate(language, "article_min_read", { minutes })}
         </Text>
-        <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color="#C97B96" />
+        <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color=BASE_THEME.accent />
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#FDF6F4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   content: { paddingHorizontal: 22, paddingBottom: 40, alignItems: "center" },
   column: { width: "100%", maxWidth: 720 },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   // Article titles/intros are English or Russian (LTR) even in an RTL UI.
   ltrText: { textAlign: "left", writingDirection: "ltr" },
   heading: {
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
     fontSize: 32,
     fontFamily: FONT_HEADING, fontWeight: "300",
     marginTop: 5,
     marginBottom: 18,
   },
   artworkCard: {
-    backgroundColor: "#f5dce6",
+    backgroundColor: BASE_THEME.soft,
     borderRadius: 22,
     padding: 24,
     alignItems: "center",
@@ -162,19 +163,19 @@ const styles = StyleSheet.create({
   },
   artwork: { width: 168, height: 168 },
   artworkText: {
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
     fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 19,
     textAlign: "center",
   },
   sectionHeading: {
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
     fontSize: 27,
     fontFamily: FONT_HEADING, fontWeight: "300",
     marginBottom: 6,
   },
   languageNote: {
-    color: "#a8788c",
+    color: BASE_THEME.muted,
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
     marginBottom: 14,
@@ -188,7 +189,7 @@ const styles = StyleSheet.create({
   },
   cardHovered: { backgroundColor: "#F9E9EF", transform: [{ scale: 1.01 }] },
   cardTitle: {
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
     fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 24,
     lineHeight: 29,
@@ -205,5 +206,5 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 2,
   },
-  readTime: { color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 },
+  readTime: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 12 },
 });
