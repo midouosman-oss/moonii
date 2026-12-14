@@ -1,5 +1,5 @@
 
-import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, GLASS_SURFACE, PHASE_THEME } from "@/lib/phaseTheme";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
 
-  cycleCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
+  cycleCard: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 28,
     marginBottom: 18,
     paddingTop: 28,
@@ -1157,7 +1157,7 @@ const styles = StyleSheet.create({
     color: BASE_THEME.muted,
   },
 
-  insightCard: { borderWidth: 1, borderColor: BASE_THEME.border, flexDirection: "row",
+  insightCard: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, flexDirection: "row",
     backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     padding: 20,
@@ -1179,7 +1179,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  planCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
+  planCard: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 20,
     padding: 6,
     marginBottom: 20,
@@ -1224,7 +1224,7 @@ const styles = StyleSheet.create({
   logTrigger:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,minHeight:58,padding:16,borderRadius:20,marginBottom:16,backgroundColor:BASE_THEME.card,borderWidth:1,borderColor:BASE_THEME.border,shadowColor:"#C97B96",shadowOpacity:0.16,shadowRadius:20,shadowOffset:{width:0,height:4},elevation:2},
   logTriggerTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:23,marginBottom:4},
   logPlus:{width:40,height:40,borderRadius:20,alignItems:"center",justifyContent:"center"},
-  logCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
+  logCard: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     padding: 22,
     marginBottom: 20,
