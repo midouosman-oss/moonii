@@ -133,7 +133,7 @@ function ArticleCard({
         <Text style={styles.readTime}>
           {translate(language, "article_min_read", { minutes })}
         </Text>
-        <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color=BASE_THEME.accent />
+        <Feather name={rtl ? "chevron-left" : "chevron-right"} size={18} color={BASE_THEME.accent} />
       </View>
     </Pressable>
   );
