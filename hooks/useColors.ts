@@ -1,15 +1,14 @@
-// Central Moonii palette — matched to the approved HTML visual reference.
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
+
+// Kept as a hook-compatible accessor for existing and future screens.
 export function useColors() {
   return {
-    bg: "#fdf6f4",
-    accent: "#C97B96",
-    soft: "#f5dce6",
-    card: "rgba(255,255,255,0.82)",
-    dark: "#1a0e14",
-    muted: "#a8788c",
-    glow: "rgba(201,123,150,0.16)",
-    pill: "#fce9f0",
-    border: "rgba(255,255,255,0.9)",
-    phases: { menstrual: "#C97B96", follicular: "#B8CEC0", ovulatory: "#DFE0B0", luteal: "#E5C4B5" },
+    ...BASE_THEME,
+    phases: {
+      menstrual: PHASE_THEME.menstrual.accent,
+      follicular: PHASE_THEME.follicular.accent,
+      ovulatory: PHASE_THEME.ovulatory.accent,
+      luteal: PHASE_THEME.luteal.accent,
+    },
   };
 }
