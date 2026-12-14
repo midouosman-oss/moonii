@@ -78,8 +78,8 @@ function AppTabs() {
           height: 66 + insets.bottom,
           paddingTop: 7,
           paddingBottom: Math.max(insets.bottom, 8),
-          backgroundColor: "#FFFFFF",
-          borderTopColor: BASE_THEME.pill,
+          backgroundColor: "rgba(255,255,255,0.9)",
+          borderTopColor: "rgba(255,255,255,0.95)",
           borderTopWidth: 1,
           elevation: 12,
           // Desktop: keep the tab bar aligned with the centred content
@@ -90,7 +90,9 @@ function AppTabs() {
         },
         tabBarLabelStyle: {
           fontFamily: FONT_MEDIUM,
-          fontSize: 10,
+          fontSize: 9,
+          letterSpacing: 1.2,
+          textTransform: "uppercase",
           marginTop: 1,
         },
         tabBarIcon: ({ color, size }) => {
