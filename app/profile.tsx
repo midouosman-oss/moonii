@@ -1,3 +1,4 @@
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import React, { useState } from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet, TextInput } from "react-native";
@@ -25,7 +26,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
   const router = useRouter();
-  const { ready, hasOnboarded, settings, updateSettings, signOut } = useCycle();
+  const { currentPhase, ready, hasOnboarded, settings, updateSettings, signOut } = useCycle();
   const [picker, setPicker] = useState<"language" | "country" | null>(null);
   const [editing,setEditing]=useState<"cycle"|"name"|null>(null);
   const [name,setName]=useState("");
@@ -68,7 +69,7 @@ export default function ProfileScreen() {
     : COUNTRIES.map((item) => ({ value: item, label: translateCountry(settings.language, item) }));
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       <Text style={styles.heading}>{translate(settings.language, "nav_profile")}</Text>
       <View style={styles.profileCard}>

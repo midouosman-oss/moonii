@@ -74,10 +74,10 @@ function AppTabs() {
         tabBarInactiveTintColor: "#b09aa5",
         tabBarStyle: {
           display: hasOnboarded ? "flex" : "none",
-          height: 58 + insets.bottom,
+          height: 66 + insets.bottom,
           paddingTop: 7,
           paddingBottom: Math.max(insets.bottom, 8),
-          backgroundColor: "#FDF6F4",
+          backgroundColor: "#FFFFFF",
           borderTopColor: "#f0e2e8",
           borderTopWidth: 1,
           elevation: 12,

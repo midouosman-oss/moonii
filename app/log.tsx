@@ -1,3 +1,4 @@
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
@@ -32,7 +33,7 @@ export default function LogScreen() {
   const [confirmingDate, setConfirmingDate] = React.useState<string | null>(null);
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#D4906A", ovulatory: "#72AA5A", luteal: "#9272C4" };
+  const phaseColors: Record<Phase, string> = { menstrual: "#C97B96", follicular: "#B8CEC0", ovulatory: "#DFE0B0", luteal: "#E5C4B5" };
   const day = editingDate ? cycleDayForDate(editingDate,settings.lastPeriodStart,settings.cycleLength) : null;
   const editPhase=day===null?currentPhase:phaseForCycleDay(day,settings.cycleLength,settings.periodLength);
   const handleSave = (data: DailyLog) => editingDate ? saveLog(editingDate,data) : Promise.resolve();
@@ -41,7 +42,7 @@ export default function LogScreen() {
   const rtl = isRTL(settings.language);
   const logs = Object.entries(getAllLogs()).sort(([a], [b]) => b.localeCompare(a));
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), null]}>
+    <ScrollView style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), null]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "daily_log")}</Text>
       <TouchableOpacity style={styles.addButton} onPress={() => setEditingDate(today)}><Text style={[styles.addButtonText, rtl && styles.rtlText]}>{translate(settings.language, "today_log")}</Text></TouchableOpacity>
@@ -70,7 +71,7 @@ export default function LogScreen() {
           ) : null}
         </View>
       ))}
-      <LogModal visible={editingDate!==null} phaseColor={phaseColors[editPhase]} phase={editPhase} language={settings.language} onClose={()=>setEditingDate(null)} onSave={handleSave} initialLog={editingDate?getLog(editingDate):undefined} title={editingDate && editingDate!==today?formatLogDate(editingDate,settings.language):undefined} saveLabel={editingDate && editingDate!==today?completionLabel(settings.language,"save"):undefined} />
+      <LogModal visible={editingDate!==null} phaseColor={PHASE_THEME[editPhase].ink} phase={editPhase} language={settings.language} onClose={()=>setEditingDate(null)} onSave={handleSave} initialLog={editingDate?getLog(editingDate):undefined} title={editingDate && editingDate!==today?formatLogDate(editingDate,settings.language):undefined} saveLabel={editingDate && editingDate!==today?completionLabel(settings.language,"save"):undefined} />
     </ScrollView>
   );
 }

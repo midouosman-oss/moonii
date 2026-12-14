@@ -95,7 +95,7 @@ test('Home wheel grows on hover and a phase tab previews that phase', async ({ p
   await page.waitForTimeout(300);
   const arcWidth = await page.locator('[data-testid="home-wheel"] svg circle').nth(4).getAttribute('stroke-width');
   console.log('LUTEAL ARC stroke-width on hover:', arcWidth);
-  expect(arcWidth).toBe('21');
+  expect(arcWidth).toBe('36');
   await expect(wheel).toContainText('Luteal');
 
   // Move away -> the arc returns to normal and the centre shows the current phase.
@@ -103,7 +103,7 @@ test('Home wheel grows on hover and a phase tab previews that phase', async ({ p
   await page.waitForTimeout(300);
   const arcWidthAfter = await page.locator('[data-testid="home-wheel"] svg circle').nth(4).getAttribute('stroke-width');
   console.log('LUTEAL ARC stroke-width after leave:', arcWidthAfter);
-  expect(arcWidthAfter).toBe('16');
+  expect(arcWidthAfter).toBe('32');
   await expect(wheel).toContainText('Follicular');
 });
 

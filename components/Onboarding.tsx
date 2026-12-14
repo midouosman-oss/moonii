@@ -20,8 +20,8 @@ import { formatDateInput, parseDateInput, validateDateInput } from "@/lib/dateVa
 import { onboardingText as ot } from "@/lib/onboardingI18n";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 
-const ACCENT = "#C97B96";
-const BG = "#fdf6f4";
+const ACCENT = "#8a4060";
+const BG = "#fdf0f5";
 const CARD = "#ffffff";
 const DARK = "#1a0e14";
 const MUTED = "#a8788c";

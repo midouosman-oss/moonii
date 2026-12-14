@@ -1,5 +1,7 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import React, {useState} from "react";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import type { Phase } from "@/context/CycleContext";
 import { getTipsForPhase, type Tip } from "@/data/tipLibrary";
 import { translate, isRTL } from "@/lib/i18n";
@@ -89,9 +91,9 @@ const PILLAR_KEYS: Record<Tip["pillar"], string> = {
 
 const PHASE_COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
+  follicular: "#B8CEC0",
+  ovulatory: "#DFE0B0",
+  luteal: "#E5C4B5",
 };
 
 export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; language: string; compact?: boolean; phase: Phase }) {
@@ -106,6 +108,9 @@ export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; l
     : "";
   const color = PHASE_COLORS[phase];
   const rtl = isRTL(language);
+  const [expanded,setExpanded]=useState(false);
+  const theme=PHASE_THEME[phase];
+  if(compact)return <View style={[styles.card,styles.compactCard,{backgroundColor:theme.card}]}><Pressable testID={`pillar-tip-${tip.pillar.toLowerCase()}`} accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(!expanded)} style={[styles.pillarRow,rtl&&styles.rtlRow]}><View style={[styles.pillarIcon,{backgroundColor:theme.soft}]}><Feather name={tip.pillar==="Movement"?"activity":tip.pillar==="Mind"?"moon":"coffee"} size={25} color={theme.ink}/></View><View style={{flex:1}}><Text style={[styles.pillarName,{color:theme.dark},rtl&&styles.rtlText]}>{pillar}</Text><Text style={[styles.pillarNudge,{color:theme.ink},rtl&&styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text></View><Feather name={expanded?"chevron-down":rtl?"chevron-left":"chevron-right"} size={18} color={theme.ink}/></Pressable>{expanded?<View style={[styles.expanded,{borderTopColor:theme.pill}]}><Text style={[styles.explanation,rtl&&styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text></View>:null}</View>;
 
   return (
     <View style={[styles.card, compact && styles.compactCard]}>
@@ -129,7 +134,7 @@ export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; l
   );
 }
 
-export default function TipLibrary({ phase, region, language = "en", compact = false, pillar, excludeTipId }: { phase: Phase; region?: string; language?: string; compact?: boolean; pillar?: Tip["pillar"]; excludeTipId?: string }) {
+export default function TipLibrary({ phase, region, language = "en", compact = false, pillar, excludeTipId, preferredTipId }: { phase: Phase; region?: string; language?: string; compact?: boolean; pillar?: Tip["pillar"]; excludeTipId?: string; preferredTipId?:string }) {
   const allTips = getTipsForPhase(phase, region);
   const pillarTips = pillar ? allTips.filter((tip) => tip.pillar === pillar) : allTips;
   const tips = excludeTipId ? pillarTips.filter((tip) => tip.id !== excludeTipId) : pillarTips;
@@ -138,7 +143,7 @@ export default function TipLibrary({ phase, region, language = "en", compact = f
         const matching=tips.filter(t=>t.pillar===p);
         const fallback=pillarTips.filter(t=>t.pillar===p);
         const pool=matching.length?matching:fallback;
-        return pool.length?[pool[0]]:[];
+        return pool.length?[pool.find(t=>t.id===preferredTipId) ?? pool[0]]:[];
       })
     : tips;
   const rtl = isRTL(language);
@@ -161,7 +166,12 @@ const styles = StyleSheet.create({
   heading: { fontFamily: FONT_HEADING, fontSize: 25, lineHeight: 30, color: "#1A0E14", marginBottom: 5 },
   subheading: { fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, color: "#a8788c", marginBottom: 14 },
   card: { backgroundColor: "#fff", borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  compactCard: { paddingVertical: 12, paddingHorizontal: 15, marginBottom: 8, shadowOpacity: 0, elevation: 0 },
+  compactCard: { borderRadius:20,paddingVertical: 16, paddingHorizontal: 18, marginBottom: 10, shadowOpacity: 0.04, elevation: 1 },
+  pillarRow:{flexDirection:"row",alignItems:"center",gap:14},
+  pillarIcon:{width:52,height:52,borderRadius:14,alignItems:"center",justifyContent:"center"},
+  pillarName:{fontFamily:FONT_BOLD,fontSize:14,marginBottom:4},
+  pillarNudge:{fontFamily:FONT_BODY,fontSize:12,lineHeight:18},
+  expanded:{borderTopWidth:1,marginTop:14,paddingTop:12},
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 9 },
   pillar: { fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.8 },
   energy: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.2, color: "#b09aa5" },

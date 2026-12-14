@@ -20,9 +20,11 @@ import { Image, PanResponder } from "react-native";
 import MoodFace from "@/components/MoodFace";
 import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
-import TipLibrary, { TipCard } from "@/components/TipLibrary";
+import TipLibrary from "@/components/TipLibrary";
 import { getTipsForPhase } from "@/data/tipLibrary";
-import { PHASE_COLORS, phaseRange, phaseArc } from "@/lib/cycleCalendar";
+import { PHASE_COLORS, phaseRange, phaseArc, phaseForCycleDay } from "@/lib/cycleCalendar";
+import { PHASE_THEME } from "@/lib/phaseTheme";
+import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
 import BrandLockup from "@/components/BrandLockup";
 import { COUNTRIES, LANGUAGES, translate, translateOption, isRTL } from "@/lib/i18n";
@@ -68,7 +70,9 @@ const Haptics = {
 // rotates its quarter to the right quadrant: ovulatory bottom-right (0°),
 // luteal bottom-left (90°), menstrual top-left (180°), follicular
 // top-right (270°). Butt caps make the arcs meet exactly at the joins.
-const WHEEL_R = 84;
+const WHEEL_R = 90;
+const WHEEL_SIZE = 260;
+const WHEEL_CENTER = 130;
 const WHEEL_C = 2 * Math.PI * WHEEL_R;
 const MOODS = [
   { id: "energised", label: "Energised", icon: "activity" as const },
@@ -687,7 +691,7 @@ export default function HomeScreen() {
     existingLog?.notes?.trim()
   );
 
-  const phaseColor = PHASE_COLORS[currentPhase];
+  const phaseColor = PHASE_THEME[currentPhase].ink;
   // Phase shown on the wheel: the previewed one while hovering/tapping a
   // phase tab, otherwise the current phase.
   const shownPhase = previewPhase ?? currentPhase;
@@ -698,7 +702,9 @@ export default function HomeScreen() {
   // Phase and region define the available suggestions. Once the user checks in,
   // today's gift is re-ranked using their own energy, mood, sleep and symptoms.
   // The cycle phase organises the library; it does not predict how someone feels.
-  const phaseTips = getTipsForPhase(currentPhase, settings.region);
+  const theme=PHASE_THEME[shownPhase];
+  const rtl=isRTL(settings.language);
+  const phaseTips = getTipsForPhase(shownPhase, settings.region);
   const dayOfYear = Math.floor(
     (Date.UTC(nowLocal.getFullYear(), nowLocal.getMonth(), nowLocal.getDate()) -
       Date.UTC(nowLocal.getFullYear(), 0, 0)) / 86400000,
@@ -734,10 +740,11 @@ export default function HomeScreen() {
   })();
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 8);
-  const wheelAngle = (((previewRange?.[0] ?? cycleDay) - 1) / settings.cycleLength) * Math.PI * 2 - Math.PI / 2;
+  const shownDay=previewRange?.[0] ?? cycleDay;
 
   return (
-    <View style={[styles.container, null]}>
+    <View style={[styles.container, {backgroundColor:theme.bg}]}>
+      <View pointerEvents="none" style={[styles.ambient,{backgroundColor:theme.soft}]} />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -758,18 +765,14 @@ export default function HomeScreen() {
               <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()} · {settings.country ? translateCountry(settings.language, settings.country) : translate(settings.language, "choose_country")}</Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.greeting}>
-            {greeting}
-            {settings.name ? `, ${settings.name.split(" ")[0]}` : ""}
-          </Text>
+          <View style={[styles.greetingRow,rtl&&{flexDirection:"row-reverse"}]}><Text style={[styles.greeting,{color:theme.ink}]}>{greeting}{settings.name ? `, ${settings.name.split(" ")[0]}` : ""}</Text><Text style={[styles.greetingDate,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{day:"numeric",month:"short"})}</Text></View>
         </AnimatedCard>
 
         <View style={{ flexDirection: isDesktop ? "row" : "column", gap: isDesktop ? 24 : 0, alignItems: "flex-start" }}>
         <View style={{ flex: isDesktop ? 1.05 : undefined, width: "100%" }}>
         <AnimatedCard delay={80}>
-          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "your_cycle")}</Text>
-
-          <View style={styles.cycleCard}>
+          <View style={[styles.cycleCard,{backgroundColor:theme.card,shadowColor:theme.accent}]}>
+            <View style={[styles.calendarHeader,rtl&&{flexDirection:"row-reverse"}]}><View style={{flex:1}}><Text style={[styles.calendarTitle,{color:theme.dark},rtl&&{textAlign:"right"}]}>{translate(settings.language,"your_cycle")}</Text><Text style={[styles.calendarSub,{color:theme.ink},rtl&&{textAlign:"right"}]}>{completionLabel(settings.language,"estimated")}</Text></View><Text style={[styles.calendarMonth,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{month:"short",year:"numeric"})}</Text></View>
             <Pressable
               testID="home-wheel"
               accessibilityRole="button"
@@ -780,38 +783,34 @@ export default function HomeScreen() {
               style={({ pressed }) => [styles.homeWheelPress, pressed && { opacity: 0.94 }]}
             >
               <Animated.View style={[styles.homeWheel, { transform: [{ scale: wheelScale }] }]}>
-                <Svg width={210} height={210} style={styles.homeWheelSvg}>
-                  <Circle cx={105} cy={105} r={WHEEL_R} fill="none" stroke="#F5E8EE" strokeWidth={16} />
+                <Svg width={WHEEL_SIZE} height={WHEEL_SIZE} style={styles.homeWheelSvg}>
+                  <Circle cx={WHEEL_CENTER} cy={WHEEL_CENTER} r={WHEEL_R} fill="none" stroke="#f0e8ed" strokeWidth={36} />
                   {(["menstrual", "follicular", "ovulatory", "luteal"] as Phase[]).filter(phase=>phaseRange(phase,settings.cycleLength,settings.periodLength)).map((phase) => (
                     <Circle
                       key={phase}
-                      cx={105}
-                      cy={105}
+                      cx={WHEEL_CENTER}
+                      cy={WHEEL_CENTER}
                       r={WHEEL_R}
                       fill="none"
-                      stroke={PHASE_COLORS[phase]}
-                      strokeWidth={phase === shownPhase ? 21 : 16}
+                      stroke={PHASE_THEME[phase].accent}
+                      strokeWidth={phase === shownPhase ? 36 : 32}
                       strokeLinecap="butt"
                       strokeDasharray={phaseArc(phase,settings.cycleLength,settings.periodLength,WHEEL_C).dasharray}
                       strokeDashoffset={phaseArc(phase,settings.cycleLength,settings.periodLength,WHEEL_C).dashoffset}
-                      opacity={previewPhase && phase !== previewPhase ? 0.4 : 1}
+                      opacity={phase === shownPhase ? 1 : 0.35}
                     />
                   ))}
+                  {Array.from({length:settings.cycleLength},(_,i)=>{
+                    const d=i+1,angle=i/settings.cycleLength*Math.PI*2-Math.PI/2,active=d===shownDay;
+                    const p=phaseForCycleDay(d,settings.cycleLength,settings.periodLength),color=PHASE_THEME[p].accent;
+                    const x=WHEEL_CENTER+122*Math.cos(angle),y=WHEEL_CENTER+122*Math.sin(angle);
+                    return <React.Fragment key={d}>{active?<Circle cx={x} cy={y} r={8} fill={color} opacity={0.2}/>:null}<Circle cx={x} cy={y} r={active?6:3.5} fill={d<=shownDay?color:"#e8dde2"} opacity={active?1:d<shownDay?0.65:0.4}/></React.Fragment>;
+                  })}
                 </Svg>
-                <View
-                  pointerEvents="none"
-                  style={[
-                    styles.homeWheelMarker,
-                    {
-                      left: 105 + WHEEL_R * Math.cos(wheelAngle) - 4,
-                      top: 105 + WHEEL_R * Math.sin(wheelAngle) - 4,
-                    },
-                  ]}
-                />
-                <View style={styles.homeWheelCenter}>
-                  <Text style={[styles.homeWheelDay, { color: PHASE_COLORS[shownPhase] }]}>{previewRange ? previewRange[0] : cycleDay}</Text>
+                <View pointerEvents="none" style={[styles.homeWheelCenter,{backgroundColor:theme.card}]}>
+                  <Text style={[styles.homeWheelDay, { color: theme.ink }]}>{previewRange ? previewRange[0] : cycleDay}</Text>
                   <Text style={styles.homeWheelDayLabel}>{translate(settings.language, "day_of_cycle")}</Text>
-                  <Text style={[styles.homeWheelPhase, { color: PHASE_COLORS[shownPhase] }]}>{translate(settings.language, shownPhase)}</Text>
+                  <Text style={[styles.homeWheelPhase, { color: theme.ink }]}>{translate(settings.language, shownPhase)}</Text>
                   <Text style={styles.homeWheelLength}>
                     {previewRange
                       ? `${previewRange[0]}–${previewRange[1]} ${translate(settings.language, "days_unit")}`
@@ -831,10 +830,10 @@ export default function HomeScreen() {
                   onHoverIn={() => {if(phaseRange(phase,settings.cycleLength,settings.periodLength))setHoverPhase(phase);}}
                   onHoverOut={() => setHoverPhase(null)}
                   onPress={() => setSelectedPhase((p) => (p === phase ? null : phase))}
-                  style={[styles.homePhaseTab, shownPhase === phase && { backgroundColor: PHASE_COLORS[phase] + "18", borderColor: PHASE_COLORS[phase] }]}
+                  style={[styles.homePhaseTab, shownPhase === phase && { backgroundColor: PHASE_THEME[phase].pill, borderColor: PHASE_THEME[phase].accent }]}
                 >
-                  <View style={[styles.homePhaseDot, { backgroundColor: PHASE_COLORS[phase] }]} />
-                  <Text style={[styles.homePhaseText, shownPhase === phase && { color: PHASE_COLORS[phase] }]} numberOfLines={1}>
+                  <View style={[styles.homePhaseDot, { backgroundColor: PHASE_THEME[phase].accent }]} />
+                  <Text style={[styles.homePhaseText, shownPhase === phase && { color: PHASE_THEME[phase].ink }]} numberOfLines={1}>
                     {translate(settings.language, phase)}
                   </Text>
                 </Pressable>
@@ -858,7 +857,7 @@ export default function HomeScreen() {
 
         <AnimatedCard delay={240}>
           <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_care")}</Text>
-          {dailyTip ? <TipCard tip={dailyTip} language={settings.language} phase={currentPhase} compact /> : null}
+          <View style={[styles.snapshot,{backgroundColor:theme.card}]}><Text style={[styles.snapshotTitle,{color:theme.dark}]}>{translate(settings.language,`phase_desc_${shownPhase}`)}</Text><View style={[styles.snapshotInsight,{backgroundColor:theme.pill,borderLeftColor:theme.ink}]}><Text style={[styles.snapshotLabel,{color:theme.ink}]}>{translate(settings.language,"today_insight")}</Text><Text style={[styles.snapshotText,{color:theme.dark}]}>{translate(settings.language,`insight_${shownPhase}`)}</Text></View></View>
         </AnimatedCard>
 
         <AnimatedCard delay={320}>
@@ -960,7 +959,7 @@ export default function HomeScreen() {
         </AnimatedCard>
 
         <AnimatedCard delay={280}>
-          <TipLibrary phase={currentPhase} region={settings.region} language={settings.language} compact excludeTipId={dailyTip?.id} />
+          <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTipId={dailyTip?.id} />
           <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
             <Text style={{ color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
           </TouchableOpacity>
@@ -1037,6 +1036,18 @@ const styles = StyleSheet.create({
   localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: "#5b4550" },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
+  ambient:{position:"absolute",width:360,height:360,borderRadius:180,top:-180,left:-120,opacity:0.25},
+  greetingRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
+  greetingDate:{fontFamily:FONT_HEADING,fontSize:15,marginBottom:24},
+  calendarHeader:{width:"100%",flexDirection:"row",alignItems:"center",paddingHorizontal:6,marginBottom:6},
+  calendarTitle:{fontFamily:FONT_HEADING,fontSize:23},
+  calendarSub:{fontFamily:FONT_BODY,fontSize:11,marginTop:2},
+  calendarMonth:{fontFamily:FONT_MEDIUM,fontSize:10},
+  snapshot:{borderRadius:22,padding:20,marginBottom:16},
+  snapshotTitle:{fontFamily:FONT_HEADING,fontSize:26,marginBottom:12},
+  snapshotInsight:{borderRadius:14,borderLeftWidth:3,padding:13},
+  snapshotLabel:{fontFamily:FONT_BOLD,fontSize:10,marginBottom:5},
+  snapshotText:{fontFamily:FONT_BODY,fontSize:13,lineHeight:21},
   container: { flex: 1, backgroundColor: "#fdf6f4" },
   scroll: { flex: 1 },
 
@@ -1067,7 +1078,7 @@ const styles = StyleSheet.create({
 
   cycleCard: {
     backgroundColor: "#fff",
-    borderRadius: 22,
+    borderRadius: 28,
     marginBottom: 20,
     paddingTop: 16,
     paddingHorizontal: 14,
@@ -1079,12 +1090,12 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
-  homeWheel: { width: 210, height: 210, alignItems: "center", justifyContent: "center" },
-  homeWheelPress: { width: 210, height: 210 },
+  homeWheel: { width: WHEEL_SIZE, height: WHEEL_SIZE, alignItems: "center", justifyContent: "center" },
+  homeWheelPress: { width: WHEEL_SIZE, height: WHEEL_SIZE },
   homeWheelSvg: { position: "absolute" },
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
-  homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 55, lineHeight: 59 },
+  homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 42, lineHeight: 48 },
   homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
   homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
   homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: "#a8788c", marginTop: 2 },

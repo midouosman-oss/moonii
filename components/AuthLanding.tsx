@@ -276,7 +276,7 @@ export default function AuthLanding() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#FDF6F4", justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 76, paddingBottom: 48 },
+  screen: { flex: 1, backgroundColor: "#fdf0f5", justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 76, paddingBottom: 48 },
   rtlDir: { writingDirection: "rtl" },
   brand: { alignItems: "center" },
   content: { width: "100%", maxWidth: 420, alignSelf: "center", marginBottom: 42 },
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   eyeLtr: { right: 12 },
   eyeRtl: { left: 12 },
   eyeText: { color: "#C97B96", fontSize: 12, fontWeight: "600" },
-  button: { minHeight: 54, borderRadius: 30, backgroundColor: "#C97B96", alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
+  button: { minHeight: 54, borderRadius: 30, backgroundColor: "#8a4060", alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
   googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
   disabled: { opacity: 0.65 },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },

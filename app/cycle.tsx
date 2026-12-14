@@ -1,3 +1,4 @@
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import React, { useState, useRef, useCallback } from "react";
 import BrandLockup from "@/components/BrandLockup";
 import {
@@ -25,9 +26,9 @@ import { daysUnit } from "@/lib/plural";
 
 const COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
+  follicular: "#B8CEC0",
+  ovulatory: "#DFE0B0",
+  luteal: "#E5C4B5",
 };
 
 const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
@@ -137,7 +138,7 @@ export default function CycleScreen() {
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen,{backgroundColor:PHASE_THEME[shownPhase].bg}]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: 36 },

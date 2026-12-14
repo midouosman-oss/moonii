@@ -18,6 +18,8 @@ import BrandLockup from "@/components/BrandLockup";
 import { LANGUAGES, translate, isRTL } from "@/lib/i18n";
 import { landingText } from "@/lib/landingI18n";
 import type { Phase } from "@/context/CycleContext";
+import { PHASE_THEME } from "@/lib/phaseTheme";
+import { phaseArc,phaseForCycleDay } from "@/lib/cycleCalendar";
 
 // ─── Moonii onboarding site ──────────────────────────────────────────────────
 // The public landing/intro experience Mandeep asked for alongside the app.
@@ -31,9 +33,9 @@ import type { Phase } from "@/context/CycleContext";
 const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
 const PHASE_COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
+  follicular: "#B8CEC0",
+  ovulatory: "#DFE0B0",
+  luteal: "#E5C4B5",
 };
 // Same arc geometry as the Home wheel: an SVG circle starts at
 // 3 o'clock and runs clockwise, so each dash offset rotates its
@@ -179,7 +181,7 @@ export default function OnboardingSite({
   );
 
   const wheelSize = Math.min(330, Math.max(240, width - 72));
-  const ringR = wheelSize / 2 - 18;
+  const ringR = wheelSize * 90 / 260;
   const ringC = 2 * Math.PI * ringR;
   const centre = wheelSize / 2;
 
@@ -206,7 +208,7 @@ export default function OnboardingSite({
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen,{backgroundColor:PHASE_THEME[previewPhase].bg}]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + (Platform.OS === "web" ? 28 : 16) },
@@ -331,7 +333,7 @@ export default function OnboardingSite({
                   r={ringR}
                   fill="none"
                   stroke="#F5E8EE"
-                  strokeWidth={17}
+                  strokeWidth={wheelSize*36/260}
                 />
                 {PHASES.map((phase) => (
                   <Circle
@@ -340,18 +342,19 @@ export default function OnboardingSite({
                     cy={centre}
                     r={ringR}
                     fill="none"
-                    stroke={PHASE_COLORS[phase]}
-                    strokeWidth={phase === previewPhase ? 23 : 17}
+                    stroke={PHASE_THEME[phase].accent}
+                    strokeWidth={phase === previewPhase ? wheelSize*36/260 : wheelSize*32/260}
                     strokeLinecap="butt"
-                    strokeDasharray={`${ringC / 4} ${(3 * ringC) / 4}`}
+                    strokeDasharray={phaseArc(phase,28,5,ringC).dasharray}
                     strokeDashoffset={ARC_OFFSET_FRACTION[phase] * ringC}
                     opacity={phase === previewPhase ? 1 : 0.45}
                   />
                 ))}
+              {Array.from({length:28},(_,i)=>{const a=i/28*Math.PI*2-Math.PI/2,p=phaseForCycleDay(i+1,28,5),r=wheelSize*122/260;return <Circle key={i} cx={centre+r*Math.cos(a)} cy={centre+r*Math.sin(a)} r={3.2} fill={PHASE_THEME[p].accent} opacity={p===previewPhase?1:0.4}/>;})}
               </Svg>
               <View style={styles.wheelCentre} pointerEvents="none">
                 <Text
-                  style={[styles.wheelPhase, { color: PHASE_COLORS[previewPhase] }]}
+                  style={[styles.wheelPhase, { color: PHASE_THEME[previewPhase].ink }]}
                 >
                   {app(previewPhase)}
                 </Text>
@@ -373,18 +376,18 @@ export default function OnboardingSite({
                 style={[
                   styles.phaseTab,
                   previewPhase === phase && {
-                    backgroundColor: PHASE_COLORS[phase] + "18",
-                    borderColor: PHASE_COLORS[phase],
+                    backgroundColor: PHASE_THEME[phase].accent + "18",
+                    borderColor: PHASE_THEME[phase].accent,
                   },
                 ]}
               >
                 <View
-                  style={[styles.phaseDot, { backgroundColor: PHASE_COLORS[phase] }]}
+                  style={[styles.phaseDot, { backgroundColor: PHASE_THEME[phase].accent }]}
                 />
                 <Text
                   style={[
                     styles.phaseTabText,
-                    previewPhase === phase && { color: PHASE_COLORS[phase] },
+                    previewPhase === phase && { color: PHASE_THEME[phase].ink },
                   ]}
                   numberOfLines={1}
                 >
@@ -413,13 +416,13 @@ export default function OnboardingSite({
                 styles.phaseCard,
                 medium && styles.phaseCardMedium,
                 wide && styles.phaseCardWide,
-                previewPhase === phase && { borderColor: PHASE_COLORS[phase] },
+                previewPhase === phase && { borderColor: PHASE_THEME[phase].accent },
               ]}
             >
               <View
-                style={[styles.phaseAccent, { backgroundColor: PHASE_COLORS[phase] }]}
+                style={[styles.phaseAccent, { backgroundColor: PHASE_THEME[phase].accent }]}
               />
-              <Text style={[styles.phaseCardName, { color: PHASE_COLORS[phase] }]}>
+              <Text style={[styles.phaseCardName, { color: PHASE_THEME[phase].ink }]}>
                 {app(phase)}
               </Text>
               <Text style={styles.phaseCardDays}>{t(PHASE_DAYS_KEY[phase])}</Text>
@@ -900,7 +903,7 @@ const styles = StyleSheet.create({
     color: "#1A0E14",
   },
   finalCard: {
-    backgroundColor: "#1A0E14",
+    backgroundColor: "#2E1A24",
     borderRadius: 28,
     paddingVertical: 48,
     paddingHorizontal: 28,

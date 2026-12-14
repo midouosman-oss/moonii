@@ -1,3 +1,4 @@
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet, View, TouchableOpacity } from "react-native";
@@ -13,9 +14,9 @@ import { useIsDesktop, desktopContentStyle } from "@/lib/layout";
 
 const PHASE_COLORS: Record<Phase, string> = {
   menstrual: "#C97B96",
-  follicular: "#D4906A",
-  ovulatory: "#72AA5A",
-  luteal: "#9272C4",
+  follicular: "#B8CEC0",
+  ovulatory: "#DFE0B0",
+  luteal: "#E5C4B5",
 };
 
 /** The three pillars, exactly Movement / Mind / Nourishment. Cycle is a
@@ -36,11 +37,11 @@ export default function PillarsScreen() {
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
   const rtl = isRTL(settings.language);
-  const phaseColor = PHASE_COLORS[currentPhase];
+  const phaseColor = PHASE_THEME[currentPhase].ink;
   const phaseTips = getTipsForPhase(currentPhase, settings.region);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }, desktopContentStyle(isDesktop)]} showsVerticalScrollIndicator={false}>
+    <ScrollView style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }, desktopContentStyle(isDesktop)]} showsVerticalScrollIndicator={false}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
       <Text style={[styles.subheading, rtl && styles.rtlText]}>

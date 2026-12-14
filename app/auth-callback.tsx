@@ -45,7 +45,7 @@ export default function AuthCallbackScreen() {
           await supabase.auth.exchangeCodeForSession(code);
 
         if (exchangeError) throw exchangeError;
-        if (!data.session) throw new Error("Google sign-in did not create a session.");
+        if (!data.session) throw new Error(t("callbackErrorFailed"));
 
         if (active) {
           setMessage(t("callbackChecking"));
@@ -59,7 +59,7 @@ export default function AuthCallbackScreen() {
           // this code exchange actually signed in.
           const { data: current } = await supabase.auth.getUser();
           if (!current.user || current.user.id !== data.session.user.id) {
-            throw new Error("Google sign-in did not create a session.");
+            throw new Error(t("callbackErrorFailed"));
           }
           const responses = (profile?.responses ?? {}) as Record<string, any>;
           const saved = (responses.cycleSettings ?? responses) as Record<string, any>;

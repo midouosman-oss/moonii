@@ -1,3 +1,4 @@
+import { PHASE_THEME } from "@/lib/phaseTheme";
 import React, { useState } from "react";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,7 +25,7 @@ const SLEEP = ["Poor","Broken","OK","Good","Great"];
 export default function ReportScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
-  const { ready, hasOnboarded, settings, getAllLogs } = useCycle();
+  const { currentPhase, ready, hasOnboarded, settings, getAllLogs } = useCycle();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -55,7 +56,7 @@ export default function ReportScreen() {
   const number=(value:number)=>value.toLocaleString(settings.language);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]}>
+    <ScrollView style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 22, paddingBottom: 36 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH)]}>
       <BrandLockup />
       <Text style={[styles.heading, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
 
