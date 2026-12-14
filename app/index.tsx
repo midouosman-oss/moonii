@@ -742,7 +742,7 @@ export default function HomeScreen() {
     return h < 12 ? translate(settings.language, "greeting_morning") : h < 17 ? translate(settings.language, "greeting_afternoon") : translate(settings.language, "greeting_evening");
   })();
 
-  const topPad = insets.top + (Platform.OS === "web" ? 67 : 8);
+  const topPad = insets.top + 24;
   const shownDay=hoverPhase ? previewRange?.[0] ?? cycleDay : Math.min(settings.cycleLength,selectedDay ?? previewRange?.[0] ?? cycleDay);
   const handleWheelPress=(event:import("react-native").GestureResponderEvent)=>{
     let x=event.nativeEvent.locationX,y=event.nativeEvent.locationY;
@@ -776,14 +776,14 @@ export default function HomeScreen() {
       >
         <AnimatedCard delay={0}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <BrandLockup large />
+            <BrandLockup />
             <View style={{flexDirection:"row",alignItems:"center",gap:6}}><TouchableOpacity testID="home-reminders" accessibilityRole="button" accessibilityLabel={completionLabel(settings.language,"reminders")} onPress={()=>setRemindersVisible(true)} style={[styles.headerCircle,{backgroundColor:theme.card}]}><Feather name="bell" size={17} color={theme.ink}/>{settings.notificationsEnabled&&!isLogged?<View style={[styles.reminderDot,{backgroundColor:theme.ink}]}/>:null}</TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"nav_profile")} onPress={()=>router.push("/profile")} style={[styles.headerCircle,{backgroundColor:theme.soft}]}><Feather name="user" size={17} color={theme.ink}/></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"choose_language")} onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
               <Feather name="globe" size={13} color="#a8788c" />
-              <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()} · {settings.country ? translateCountry(settings.language, settings.country) : translate(settings.language, "choose_country")}</Text>
+              <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()}</Text>
             </TouchableOpacity></View>
           </View>
-          <View style={[styles.greetingRow,rtl&&{flexDirection:"row-reverse"}]}><Text style={[styles.greeting,{color:theme.ink}]}>{greeting}{settings.name ? `, ${settings.name.split(" ")[0]}` : ""}</Text><Text style={[styles.greetingDate,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{day:"numeric",month:"short"})}</Text></View>
+          <View style={[styles.greetingRow,rtl&&{flexDirection:"row-reverse"}]}><Text style={[styles.greeting,{color:theme.ink}]}>{greeting}{settings.name ? `, ${settings.name.split(" ")[0]}` : ""}</Text><Text style={[styles.greetingDate,{color:theme.ink}]}>{nowLocal.toLocaleDateString(settings.language,{weekday:"short",day:"numeric",month:"long"})}</Text></View>
         </AnimatedCard>
 
         <View style={{ flexDirection: isDesktop ? "row" : "column", gap: isDesktop ? 24 : 0, alignItems: "flex-start" }}>
@@ -851,10 +851,10 @@ export default function HomeScreen() {
                   onPress={() => {setSelectedDay(null);setSelectedPhase((p) => (p === phase ? null : phase));}}
                   style={[styles.homePhaseTab, shownPhase === phase && { backgroundColor: PHASE_THEME[phase].pill, borderColor: PHASE_THEME[phase].accent }]}
                 >
-                  <View style={[styles.homePhaseDot, { backgroundColor: PHASE_THEME[phase].accent }]} />
                   <Text style={[styles.homePhaseText, shownPhase === phase && { color: PHASE_THEME[phase].ink }]} numberOfLines={1}>
                     {translate(settings.language, phase)}
                   </Text>
+                  <Text style={[styles.phaseDays,{color:PHASE_THEME[phase].ink}]}>{(()=>{const range=phaseRange(phase,settings.cycleLength,settings.periodLength);return range?`${range[0].toLocaleString(settings.language)}–${range[1].toLocaleString(settings.language)}`:"–";})()}</Text>
                 </Pressable>
               ))}
             </View>
@@ -864,6 +864,7 @@ export default function HomeScreen() {
 
         </View>
         <View style={{ flex: isDesktop ? 1 : undefined, width: "100%" }}>
+        {isDesktop?(
         <AnimatedCard delay={220}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
             <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
@@ -873,9 +874,9 @@ export default function HomeScreen() {
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
         </AnimatedCard>
+        ):null}
 
         <AnimatedCard delay={240}>
-          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_care")}</Text>
           <View style={[styles.snapshot,{backgroundColor:theme.card}]}><Text style={[styles.snapshotTitle,{color:theme.dark}]}>{translate(settings.language,`phase_desc_${shownPhase}`)}</Text><View style={[styles.snapshotInsight,{backgroundColor:theme.pill,borderLeftColor:theme.ink}]}><Text style={[styles.snapshotLabel,{color:theme.ink}]}>{translate(settings.language,"today_insight")}</Text><Text style={[styles.snapshotText,{color:theme.dark}]}>{translate(settings.language,`insight_${shownPhase}`)}</Text></View></View>
         </AnimatedCard>
 
@@ -947,6 +948,18 @@ export default function HomeScreen() {
             )}
           </View>
         </AnimatedCard>
+        {!isDesktop?(
+        <AnimatedCard delay={220}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
+              <Feather name="bar-chart-2" size={17} color="#C97B96" />
+            </View>
+            <Text style={{ flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
+            <Feather name="chevron-right" size={18} color="#C97B96" />
+          </Hoverable>
+        </AnimatedCard>
+        ):null}
+
 
         <AnimatedCard delay={280}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
@@ -1065,8 +1078,8 @@ const styles = StyleSheet.create({
   cycleCard: {
     backgroundColor: "#fff",
     borderRadius: 28,
-    marginBottom: 20,
-    paddingTop: 16,
+    marginBottom: 18,
+    paddingTop: 24,
     paddingHorizontal: 14,
     paddingBottom: 14,
     alignItems: "center",
@@ -1086,9 +1099,10 @@ const styles = StyleSheet.create({
   homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
   homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: "#a8788c", marginTop: 2 },
   homePhaseTabs: { flexDirection: "row", width: "100%", gap: 5, marginTop: 12 },
-  homePhaseTab: { flex: 1, minHeight: 34, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
+  homePhaseTab: { flex: 1, minHeight: 42, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
   homePhaseDot: { width: 5, height: 5, borderRadius: 3 },
-  homePhaseText: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 8, textAlign: "center" },
+  homePhaseText: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
+  phaseDays:{fontFamily:FONT_BODY,fontSize:9,textAlign:"center"},
   homeWheelHint: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
   cycleCardInner: {
     flexDirection: "row",

@@ -37,3 +37,12 @@ jobs:
         run: npx playwright test
       - name: Web production export
         run: npx expo export -p web
+      - name: Production browser smoke test and screenshots
+        run: node scripts/production-qa.mjs
+      - name: Save production screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moonii-production-qa
+          path: qa-screenshots/
+          if-no-files-found: ignore

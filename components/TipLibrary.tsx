@@ -96,7 +96,7 @@ const PHASE_COLORS: Record<Phase, string> = {
   luteal: "#E5C4B5",
 };
 
-export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; language: string; compact?: boolean; phase: Phase }) {
+export function TipCard({ tip, language, compact = false, phase, onOpen }: { tip: Tip; language: string; compact?: boolean; phase: Phase; onOpen?:()=>void }) {
   const localized = (language === "ru" ? RU_TIPS[tip.id] : undefined) ?? getLocalizedTip(language, tip.id);
   const pillar = translate(language, PILLAR_KEYS[tip.pillar]);
   // Tip energy values include ranges ("Low - Medium") and "All", none of which
@@ -110,7 +110,7 @@ export function TipCard({ tip, language, compact = false, phase }: { tip: Tip; l
   const rtl = isRTL(language);
   const [expanded,setExpanded]=useState(false);
   const theme=PHASE_THEME[phase];
-  if(compact)return <View style={[styles.card,styles.compactCard,{backgroundColor:theme.card}]}><Pressable testID={`pillar-tip-${tip.pillar.toLowerCase()}`} accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(!expanded)} style={[styles.pillarRow,rtl&&styles.rtlRow]}><View style={[styles.pillarIcon,{backgroundColor:theme.soft}]}><Feather name={tip.pillar==="Movement"?"activity":tip.pillar==="Mind"?"moon":"coffee"} size={25} color={theme.ink}/></View><View style={{flex:1}}><Text style={[styles.pillarName,{color:theme.dark},rtl&&styles.rtlText]}>{pillar}</Text><Text style={[styles.pillarNudge,{color:theme.ink},rtl&&styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text></View><Feather name={expanded?"chevron-down":rtl?"chevron-left":"chevron-right"} size={18} color={theme.ink}/></Pressable>{expanded?<View style={[styles.expanded,{borderTopColor:theme.pill}]}><Text style={[styles.explanation,rtl&&styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text></View>:null}</View>;
+  if(compact)return <View style={[styles.card,styles.compactCard,{backgroundColor:theme.card}]}><Pressable testID={`pillar-tip-${tip.pillar.toLowerCase()}`} accessibilityRole="button" accessibilityState={onOpen?undefined:{expanded}} onPress={()=>onOpen?onOpen():setExpanded(!expanded)} style={[styles.pillarRow,rtl&&styles.rtlRow]}><View style={[styles.pillarIcon,{backgroundColor:theme.soft}]}><Feather name={tip.pillar==="Movement"?"activity":tip.pillar==="Mind"?"moon":"coffee"} size={25} color={theme.ink}/></View><View style={{flex:1}}><Text style={[styles.pillarName,{color:theme.dark},rtl&&styles.rtlText]}>{pillar}</Text><Text style={[styles.pillarNudge,{color:theme.ink},rtl&&styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text></View><Feather name={expanded?"chevron-down":rtl?"chevron-left":"chevron-right"} size={18} color={theme.ink}/></Pressable>{expanded?<View style={[styles.expanded,{borderTopColor:theme.pill}]}><Text style={[styles.explanation,rtl&&styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text></View>:null}</View>;
 
   return (
     <View style={[styles.card, compact && styles.compactCard]}>

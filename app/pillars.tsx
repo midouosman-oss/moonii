@@ -53,21 +53,9 @@ export default function PillarsScreen() {
         const tip = phaseTips.find((item) => item.pillar === name);
         if (!tip) return null;
         return (
-          <TouchableOpacity
-            key={name}
-            activeOpacity={0.92}
-            accessibilityRole="button"
-            accessibilityLabel={translate(settings.language, key)}
-            onPress={() => router.push({ pathname: "/tips", params: { pillar: name } })}
-            style={styles.pillarBlock}
-          >
-            <View style={[styles.pillarHeader, rtl && styles.rtlRow]}>
-              <View style={[styles.pillarDot, { backgroundColor: phaseColor }]} />
-              <Text style={[styles.pillarName, rtl && styles.rtlText]}>{translate(settings.language, key).toUpperCase()}</Text>
-              <Feather name="chevron-right" size={16} color="#b09aa5" />
-            </View>
-            <TipCard tip={tip} language={settings.language} compact phase={currentPhase} />
-          </TouchableOpacity>
+          <View key={name} style={styles.pillarBlock}>
+            <TipCard tip={tip} language={settings.language} compact phase={currentPhase} onOpen={()=>router.push({pathname:"/tips",params:{pillar:name}})}/>
+          </View>
         );
       })}
 
