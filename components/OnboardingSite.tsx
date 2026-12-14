@@ -18,8 +18,9 @@ import BrandLockup from "@/components/BrandLockup";
 import { LANGUAGES, translate, isRTL } from "@/lib/i18n";
 import { landingText } from "@/lib/landingI18n";
 import type { Phase } from "@/context/CycleContext";
-import { PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import { phaseArc,phaseForCycleDay } from "@/lib/cycleCalendar";
+import { FONT_HEADING } from "@/lib/fonts";
 
 // ─── Moonii onboarding site ──────────────────────────────────────────────────
 // The public landing/intro experience Mandeep asked for alongside the app.
@@ -174,6 +175,7 @@ export default function OnboardingSite({
     [wheelScale],
   );
 
+  const theme = PHASE_THEME[previewPhase];
   const wheelSize = Math.min(330, Math.max(240, width - 72));
   const ringR = wheelSize * 90 / 260;
   const ringC = 2 * Math.PI * ringR;
@@ -183,19 +185,19 @@ export default function OnboardingSite({
     {
       key: "movement",
       icon: "activity" as const,
-      color: "#D4906A",
+      color: theme.accent,
       line: t("pillarMovementLine"),
     },
-    { key: "mind", icon: "moon" as const, color: "#9272C4", line: t("pillarMindLine") },
+    { key: "mind", icon: "moon" as const, color: theme.accent, line: t("pillarMindLine") },
     {
       key: "nourishment",
       icon: "coffee" as const,
-      color: "#72AA5A",
+      color: theme.accent,
       line: t("pillarNourishmentLine"),
     },
   ];
   const steps = [
-    { title: t("step1Title"), body: t("step1Body"), color: "#C97B96" },
+    { title: t("step1Title"), body: t("step1Body"), color: BASE_THEME.accent },
     { title: t("step2Title"), body: t("step2Body"), color: "#D4906A" },
     { title: t("step3Title"), body: t("step3Body"), color: "#9272C4" },
   ];
@@ -225,14 +227,14 @@ export default function OnboardingSite({
                 pressed && { opacity: 0.8 },
               ]}
             >
-              <Feather name="globe" size={15} color="#8F7180" />
+              <Feather name="globe" size={15} color={BASE_THEME.muted} />
               <Text style={styles.langMenuButtonText}>
                 {currentLanguage.label}
               </Text>
               <Feather
                 name={langMenuOpen ? "chevron-up" : "chevron-down"}
                 size={15}
-                color="#8F7180"
+                color={BASE_THEME.muted}
               />
             </Pressable>
             {langMenuOpen ? (
@@ -264,7 +266,7 @@ export default function OnboardingSite({
                       {item.label}
                     </Text>
                     {language === item.code ? (
-                      <Feather name="check" size={15} color="#C97B96" />
+                      <Feather name="check" size={15} color={BASE_THEME.accent} />
                     ) : null}
                   </Pressable>
                 ))}
@@ -326,7 +328,7 @@ export default function OnboardingSite({
                   cy={centre}
                   r={ringR}
                   fill="none"
-                  stroke="#F5E8EE"
+                  stroke={BASE_THEME.pill}
                   strokeWidth={wheelSize*36/260}
                 />
                 {PHASES.map((phase) => (
@@ -495,7 +497,7 @@ export default function OnboardingSite({
       <FadeIn delay={80}>
         <View style={styles.cardGrid}>
           <View style={[styles.trustCard, medium && styles.trustCardMedium]}>
-            <Feather name="lock" size={20} color="#C97B96" />
+            <Feather name="lock" size={20} color={BASE_THEME.accent} />
             <Text style={styles.trustTitle}>{t("trustTitle")}</Text>
             <Text style={styles.cardBody}>{t("trustBody")}</Text>
           </View>
@@ -527,7 +529,7 @@ export default function OnboardingSite({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#FDF6F4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   content: {
     width: "100%",
     maxWidth: 1080,
@@ -553,15 +555,15 @@ const styles = StyleSheet.create({
     gap: 7,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#EADBE2",
-    backgroundColor: "#FFFFFF",
+    borderColor: BASE_THEME.border,
+    backgroundColor: BASE_THEME.card,
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
   langMenuButtonText: {
     fontFamily: "DMSans_500Medium",
     fontSize: 13,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
   },
   langMenu: {
     position: "absolute",
@@ -573,10 +575,10 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#EADBE2",
-    backgroundColor: "#FFFFFF",
+    borderColor: BASE_THEME.border,
+    backgroundColor: BASE_THEME.card,
     paddingVertical: 6,
-    shadowColor: "#2E1A24",
+    shadowColor: BASE_THEME.dark,
     shadowOpacity: 0.12,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -590,18 +592,18 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
-  langMenuItemActive: { backgroundColor: "#F5E8EE" },
+  langMenuItemActive: { backgroundColor: BASE_THEME.pill },
   langMenuItemText: {
     fontFamily: "DMSans_500Medium",
     fontSize: 14,
-    color: "#5B4550",
+    color: BASE_THEME.dark,
   },
-  langMenuItemTextActive: { color: "#2E1A24", fontFamily: "DMSans_700Bold" },
+  langMenuItemTextActive: { color: BASE_THEME.dark, fontFamily: "DMSans_700Bold" },
   signInLink: { paddingVertical: 8, paddingHorizontal: 4 },
   signInLinkText: {
     fontFamily: "DMSans_700Bold",
     fontSize: 14,
-    color: "#C97B96",
+    color: BASE_THEME.accent,
   },
   hero: { alignItems: "center", marginBottom: 64 },
   heroWide: {
@@ -616,15 +618,15 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 10,
     letterSpacing: 2.5,
-    color: "#C97B96",
+    color: BASE_THEME.accent,
     marginBottom: 16,
     textAlign: "center",
   },
   heroTitle: {
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING, fontWeight: "300",
     fontSize: 42,
     lineHeight: 50,
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
     textAlign: "center",
     marginBottom: 18,
   },
@@ -633,7 +635,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 16,
     lineHeight: 26,
-    color: "#5B4550",
+    color: BASE_THEME.dark,
     textAlign: "center",
     marginBottom: 28,
   },
@@ -649,7 +651,7 @@ const styles = StyleSheet.create({
   heroNote: {
     fontFamily: "DMSans_400Regular",
     fontSize: 12,
-    color: "#A78C99",
+    color: BASE_THEME.muted,
     textAlign: "center",
   },
   cta: {
@@ -662,18 +664,18 @@ const styles = StyleSheet.create({
     borderRadius: 30,
   },
   ctaPrimary: {
-    backgroundColor: "#C97B96",
-    shadowColor: "#C97B96",
+    backgroundColor: BASE_THEME.accent,
+    shadowColor: BASE_THEME.accent,
     shadowOpacity: 0.25,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },
     elevation: 3,
   },
-  ctaGhost: { borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF" },
-  ctaLight: { backgroundColor: "#FDF6F4" },
+  ctaGhost: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card },
+  ctaLight: { backgroundColor: BASE_THEME.bg },
   ctaText: { fontFamily: "DMSans_700Bold", fontSize: 15, color: "#FFFFFF" },
-  ctaTextGhost: { color: "#2E1A24" },
-  ctaTextLight: { color: "#2E1A24" },
+  ctaTextGhost: { color: BASE_THEME.dark },
+  ctaTextLight: { color: BASE_THEME.dark },
   heroWheelWrap: { alignItems: "center", marginTop: 40 },
   wheelSvg: { position: "absolute" },
   wheelCentre: {
@@ -696,7 +698,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 10,
     letterSpacing: 1.4,
-    color: "#A78C99",
+    color: BASE_THEME.muted,
     textAlign: "center",
     marginTop: 4,
     marginBottom: 8,
@@ -705,7 +707,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 12,
     lineHeight: 17,
-    color: "#5B4550",
+    color: BASE_THEME.dark,
     textAlign: "center",
   },
   phaseTabs: {
@@ -725,19 +727,19 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#F0E2E8",
-    backgroundColor: "#FFFFFF",
+    borderColor: BASE_THEME.soft,
+    backgroundColor: BASE_THEME.card,
   },
   phaseDot: { width: 6, height: 6, borderRadius: 3 },
   phaseTabText: {
     fontFamily: "DMSans_500Medium",
     fontSize: 11,
-    color: "#8E7480",
+    color: BASE_THEME.muted,
   },
   previewHint: {
     fontFamily: "DMSans_400Regular",
     fontSize: 11,
-    color: "#B09AA5",
+    color: BASE_THEME.muted,
     marginTop: 10,
     textAlign: "center",
   },
@@ -745,7 +747,7 @@ const styles = StyleSheet.create({
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 36,
     lineHeight: 42,
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
     textAlign: "center",
     marginTop: 24,
     marginBottom: 12,
@@ -754,7 +756,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 15,
     lineHeight: 25,
-    color: "#5B4550",
+    color: BASE_THEME.dark,
     textAlign: "center",
     maxWidth: 640,
     alignSelf: "center",
@@ -770,16 +772,16 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 14,
     lineHeight: 22,
-    color: "#5B4550",
+    color: BASE_THEME.dark,
   },
   phaseCard: {
     flexBasis: "100%",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#F0E2E8",
+    borderColor: BASE_THEME.soft,
     padding: 20,
-    shadowColor: "#C97B96",
+    shadowColor: BASE_THEME.accent,
     shadowOpacity: 0.06,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 3 },
@@ -797,19 +799,19 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 10,
     letterSpacing: 1.4,
-    color: "#A78C99",
+    color: BASE_THEME.muted,
     marginTop: 4,
     marginBottom: 10,
   },
   pillarCard: {
     flexBasis: "100%",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#F0E2E8",
+    borderColor: BASE_THEME.soft,
     padding: 22,
     alignItems: "flex-start",
-    shadowColor: "#C97B96",
+    shadowColor: BASE_THEME.accent,
     shadowOpacity: 0.06,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 3 },
@@ -828,12 +830,12 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 12,
     letterSpacing: 2,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
     marginBottom: 8,
   },
   stepCard: {
     flexBasis: "100%",
-    backgroundColor: "#F5E8EE",
+    backgroundColor: BASE_THEME.pill,
     borderRadius: 22,
     padding: 22,
   },
@@ -847,11 +849,11 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 15,
     lineHeight: 21,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
     marginBottom: 8,
   },
   communityCard: {
-    backgroundColor: "#F5E8EE",
+    backgroundColor: BASE_THEME.pill,
     borderRadius: 26,
     padding: 26,
     alignItems: "center",
@@ -864,7 +866,7 @@ const styles = StyleSheet.create({
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 34,
     lineHeight: 40,
-    color: "#2E1A24",
+    color: BASE_THEME.dark,
     marginBottom: 10,
     textAlign: "center",
   },
@@ -873,19 +875,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: BASE_THEME.card,
   },
   comingSoonText: {
     fontFamily: "DMSans_500Medium",
     fontSize: 12,
-    color: "#C97B96",
+    color: BASE_THEME.accent,
   },
   trustCard: {
     flexBasis: "100%",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#F0E2E8",
+    borderColor: BASE_THEME.soft,
     padding: 22,
     gap: 10,
   },
@@ -894,10 +896,10 @@ const styles = StyleSheet.create({
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 28,
     lineHeight: 32,
-    color: "#1A0E14",
+    color: BASE_THEME.dark,
   },
   finalCard: {
-    backgroundColor: "#2E1A24",
+    backgroundColor: BASE_THEME.dark,
     borderRadius: 28,
     paddingVertical: 48,
     paddingHorizontal: 28,
@@ -909,14 +911,14 @@ const styles = StyleSheet.create({
     fontSize: 34,
     lineHeight: 40,
     letterSpacing: 1,
-    color: "#F5E8EE",
+    color: BASE_THEME.pill,
     marginBottom: 18,
   },
   finalTitle: {
     fontFamily: "CormorantGaramond_300Light_Italic",
     fontSize: 36,
     lineHeight: 44,
-    color: "#FDF6F4",
+    color: BASE_THEME.bg,
     textAlign: "center",
     maxWidth: 560,
     marginBottom: 14,
@@ -925,7 +927,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 15,
     lineHeight: 24,
-    color: "#E8D5DE",
+    color: BASE_THEME.soft,
     textAlign: "center",
     maxWidth: 480,
     marginBottom: 28,
@@ -934,7 +936,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_400Regular",
     fontSize: 11,
     lineHeight: 17,
-    color: "#B09AA5",
+    color: BASE_THEME.muted,
     textAlign: "center",
     maxWidth: 560,
     alignSelf: "center",
