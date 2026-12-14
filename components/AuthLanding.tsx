@@ -219,7 +219,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
         <TextInput
           style={styles.input}
           placeholder={t("authEmailPlaceholder")}
-          placeholderTextColor="#A78C99"
+          placeholderTextColor="#a8788c"
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -233,7 +233,7 @@ export default function AuthLanding({initialMode="signup",languageOverride}: {in
           <TextInput
             style={[styles.input, styles.passwordInput, rtl && styles.passwordInputRtl]}
             placeholder={t("authPasswordPlaceholder")}
-            placeholderTextColor="#A78C99"
+            placeholderTextColor="#a8788c"
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
@@ -285,13 +285,13 @@ const styles = StyleSheet.create({
   brand: { alignItems: "center" },
   content: { width: "100%", maxWidth: 420, alignSelf: "center", marginBottom: 42 },
   title: { color: "#2E1A24", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: FONT_HEADING, marginBottom: 12 },
-  subtitle: { color: "#8F7180", fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
-  toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "#EADBE2" },
+  subtitle: { color: "#a8788c", fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
+  toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "#f5dce6" },
   toggle: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#FFFFFF" },
-  toggleActive: { backgroundColor: "#F5E8EE" },
-  toggleText: { color: "#8F7180", fontSize: 13, fontWeight: "600" },
+  toggleActive: { backgroundColor: "#f5dce6" },
+  toggleText: { color: "#a8788c", fontSize: 13, fontWeight: "600" },
   toggleTextActive: { color: "#2E1A24" },
-  input: { minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontSize: 14, color: "#2E1A24", marginBottom: 12 },
+  input: { minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontSize: 14, color: "#2E1A24", marginBottom: 12 },
   passwordRow: { position: "relative" },
   passwordInput: { paddingRight: 70 },
   passwordInputRtl: { paddingRight: 16, paddingLeft: 70, textAlign: "right", writingDirection: "rtl" },
@@ -300,13 +300,13 @@ const styles = StyleSheet.create({
   eyeRtl: { left: 12 },
   eyeText: { color: "#C97B96", fontSize: 12, fontWeight: "600" },
   button: { minHeight: 54, borderRadius: 30, backgroundColor: "#8a4060", alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
-  googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
+  googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
   disabled: { opacity: 0.65 },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   googleButtonText: { color: "#2E1A24", fontSize: 15, fontWeight: "600" },
   error: { color: "#B42318", fontSize: 12, textAlign: "center", marginTop: 14 },
   info: { color: "#72AA5A", fontSize: 12, textAlign: "center", marginTop: 14 },
-  resendButton: { minHeight: 48, borderRadius: 30, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14 },
+  resendButton: { minHeight: 48, borderRadius: 30, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14 },
   resendButtonText: { color: "#2E1A24", fontSize: 14, fontWeight: "600" },
-  footnote: { color: "#A78C99", fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
+  footnote: { color: "#a8788c", fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
 });
