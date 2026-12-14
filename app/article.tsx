@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { PHASE_THEME } from "@/lib/phaseTheme";
+import { FONT_HEADING } from "@/lib/fonts";
 import { ScrollView, Text, StyleSheet, View, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
   backText: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 14 },
   notFound: {
     color: "#8e7480",
-    fontFamily: "CormorantGaramond_300Light_Italic",
+    fontFamily: FONT_HEADING,
     fontSize: 24,
   },
   metaRow: {
