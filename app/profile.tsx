@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   editText:{fontFamily:FONT_BOLD,color:"#784A60",fontSize:13},
   screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   eyebrow: { color: BASE_THEME.muted, letterSpacing: 3, fontSize: 10, fontFamily: FONT_BOLD },
-  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
   profileCard: { shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 22, alignItems: "center", marginBottom: 25 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: BASE_THEME.soft, alignItems: "center", justifyContent: "center", marginBottom: 10 },
   name: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 17 },
