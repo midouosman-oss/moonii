@@ -96,7 +96,7 @@ export default function ReportScreen() {
         </View>
       </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{monthLogs.length} {loggedDaysLabel(settings.language, monthLogs.length, translate(settings.language, "logged_days"))}</Text>
         {moodList.length === 0 ? (
           <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "no_mood_data")}</Text>
@@ -111,7 +111,7 @@ export default function ReportScreen() {
         )}
       </View>
 
-      {([{key:"energy",rows:energyCounts.map(r=>({label:ENERGY[r.value-1],count:r.count}))},{key:"sleep",rows:sleepCounts.map(r=>({label:r.value,count:r.count}))}]).map(group=><View key={group.key} testID={`report-${group.key}`} style={styles.card}>
+      {([{key:"energy",rows:energyCounts.map(r=>({label:ENERGY[r.value-1],count:r.count}))},{key:"sleep",rows:sleepCounts.map(r=>({label:r.value,count:r.count}))}]).map(group=><View key={group.key} testID={`report-${group.key}`} style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub,rtl&&styles.rtlText]}>{translate(settings.language,group.key)}</Text>
         {group.rows.length===0?<Text style={[styles.body,rtl&&styles.rtlText]}>{c("empty")}</Text>:group.rows.map(r=><View key={r.label} style={[styles.row,rtl&&{flexDirection:"row-reverse"}]}>
           <Text style={[styles.body,rtl&&styles.rtlText,{flex:1}]}>{translateOption(settings.language,r.label)}</Text>
@@ -119,7 +119,7 @@ export default function ReportScreen() {
           <Text style={styles.body}>{number(r.count)}</Text>
         </View>)}
       </View>)}
-      <View style={styles.card}>
+      <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
         {([
           ["movement", movementDays],
@@ -133,7 +133,7 @@ export default function ReportScreen() {
         ))}
       </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "phase_colours")} · {c("estimated")}</Text>
         <View style={[{ flexDirection: "row", gap: 8, marginTop: 8, flexWrap: "wrap" }, rtl && { flexDirection: "row-reverse" }]}>
           {Object.entries(PHASE_COLORS).map(([p, c]) => (
