@@ -195,7 +195,8 @@ export default function CycleScreen() {
               style={[
                 styles.wheelMarker,
                 {
-                  backgroundColor: PHASE_THEME[shownPhase].dark,\n                  left: 122 + WHEEL_R * Math.cos(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
+                  backgroundColor: PHASE_THEME[shownPhase].dark,
+                  left: 122 + WHEEL_R * Math.cos(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
                   top: 122 + WHEEL_R * Math.sin(((activeDay - 1) / cycleLength) * Math.PI * 2 - Math.PI / 2) - 4,
                 },
               ]}
