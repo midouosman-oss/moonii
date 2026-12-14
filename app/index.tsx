@@ -878,7 +878,7 @@ export default function HomeScreen() {
         ):null}
 
         <AnimatedCard delay={240}>
-          <View style={[styles.snapshot,{backgroundColor:theme.card}]}><Text style={[styles.snapshotTitle,{color:theme.dark}]}>{translate(settings.language,`phase_desc_${shownPhase}`)}</Text><View style={[styles.snapshotInsight,{backgroundColor:theme.pill,borderLeftColor:theme.ink}]}><Text style={[styles.snapshotLabel,{color:theme.ink}]}>{translate(settings.language,"today_insight")}</Text><Text style={[styles.snapshotText,{color:theme.dark}]}>{translate(settings.language,`insight_${shownPhase}`)}</Text></View></View>
+          <View style={[styles.snapshot,{backgroundColor:theme.card,shadowColor:theme.accent}]}><Text style={[styles.snapshotTitle,{color:theme.dark}]}>{translate(settings.language,`phase_desc_${shownPhase}`)}</Text><View style={[styles.snapshotInsight,{backgroundColor:theme.pill,borderLeftColor:theme.ink}]}><Text style={[styles.snapshotLabel,{color:theme.ink}]}>{translate(settings.language,"today_insight")}</Text><Text style={[styles.snapshotText,{color:theme.dark}]}>{translate(settings.language,`insight_${shownPhase}`)}</Text></View></View>
         </AnimatedCard>
 
 
@@ -941,7 +941,7 @@ export default function HomeScreen() {
               </>
             ) : (
               <>
-                <TouchableOpacity testID="daily-log-cta" accessibilityRole="button" onPress={()=>{setModalVisible(true);Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);}} activeOpacity={0.85} style={[styles.logTrigger,rtl&&{flexDirection:"row-reverse"}]}>
+                <TouchableOpacity testID="daily-log-cta" accessibilityRole="button" onPress={()=>{setModalVisible(true);Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);}} activeOpacity={0.85} style={[styles.logTrigger,{backgroundColor:theme.card,shadowColor:theme.accent},rtl&&{flexDirection:"row-reverse"}]}>
                   <View style={{flex:1}}><Text style={[styles.snapshotLabel,{color:theme.ink},rtl&&{textAlign:"right"}]}>{translate(settings.language,"check_in")}</Text><Text style={[styles.logTriggerTitle,{color:theme.dark},rtl&&{textAlign:"right"}]}>{translate(settings.language,"log_today")}</Text><Text style={[styles.logHint,{textAlign:rtl?"right":"left",color:theme.ink}]}>{translate(settings.language,"log_hint")}</Text></View>
                   <View style={[styles.logPlus,{backgroundColor:theme.ink}]}><Feather name="plus" size={22} color="#fff"/></View>
                 </TouchableOpacity>
