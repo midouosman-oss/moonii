@@ -71,14 +71,14 @@ function AppTabs() {
         tabBarHideOnKeyboard: true,
         tabBarLabelPosition: "below-icon",
         tabBarActiveTintColor: "#C97B96",
-        tabBarInactiveTintColor: "#b09aa5",
+        tabBarInactiveTintColor: "#a8788c",
         tabBarStyle: {
           display: hasOnboarded ? "flex" : "none",
           height: 66 + insets.bottom,
           paddingTop: 7,
           paddingBottom: Math.max(insets.bottom, 8),
           backgroundColor: "#FFFFFF",
-          borderTopColor: "#f0e2e8",
+          borderTopColor: "#fce9f0",
           borderTopWidth: 1,
           elevation: 12,
           // Desktop: keep the tab bar aligned with the centred content
