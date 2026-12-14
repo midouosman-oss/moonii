@@ -115,7 +115,7 @@ export default function AuthCallbackScreen() {
   }
 
   return (
-    <View style={[styles.container, rtl && { direction: "rtl" }]}>
+    <View style={[styles.container, null]}>
       {loading && !failed ? <ActivityIndicator color="#C97B96" size="large" /> : null}
       <Text style={[styles.message, rtl && { writingDirection: "rtl" }]}>{message}</Text>
       {failed ? (
