@@ -779,7 +779,7 @@ export default function HomeScreen() {
             <BrandLockup />
             <View style={{flexDirection:"row",alignItems:"center",gap:6}}><TouchableOpacity testID="home-reminders" accessibilityRole="button" accessibilityLabel={completionLabel(settings.language,"reminders")} onPress={()=>setRemindersVisible(true)} style={[styles.headerCircle,{backgroundColor:theme.card}]}><Feather name="bell" size={17} color={theme.ink}/>{settings.notificationsEnabled&&!isLogged?<View style={[styles.reminderDot,{backgroundColor:theme.ink}]}/>:null}</TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"nav_profile")} onPress={()=>router.push("/profile")} style={[styles.headerCircle,{backgroundColor:theme.soft}]}><Feather name="user" size={17} color={theme.ink}/></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"choose_language")} onPress={() => setLocaleVisible(true)} style={styles.localeButton}>
-              <Feather name="globe" size={13} color=BASE_THEME.muted />
+              <Feather name="globe" size={13} color={BASE_THEME.muted} />
               <Text style={styles.localeButtonText}>{(settings.language || "en").toUpperCase()}</Text>
             </TouchableOpacity></View>
           </View>
@@ -983,7 +983,7 @@ export default function HomeScreen() {
           <View style={[styles.localeSheet, null]}>
             <View style={styles.localeHeader}>
               <Text style={styles.localeTitle}>{translate(settings.language, "language_country")}</Text>
-              <TouchableOpacity onPress={() => setLocaleVisible(false)}><Feather name="x" size={20} color=BASE_THEME.muted /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setLocaleVisible(false)}><Feather name="x" size={20} color={BASE_THEME.muted} /></TouchableOpacity>
             </View>
             <ScrollView showsVerticalScrollIndicator={false}>
               <Text style={styles.localeSection}>{translate(settings.language, "choose_language")}</Text>
