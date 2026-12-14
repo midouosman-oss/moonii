@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import { BASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, GLASS_SURFACE } from "@/lib/phaseTheme";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { PHASE_THEME } from "@/lib/phaseTheme";
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2.5, color: "#a8788c", marginBottom: 8, marginLeft: 2 },
   heading: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 25, lineHeight: 30, color: "#1A0E14", marginBottom: 5 },
   subheading: { fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, color: "#a8788c", marginBottom: 14 },
-  card: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  card: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 24, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   compactCard: { borderRadius:20,paddingVertical: 16, paddingHorizontal: 18, marginBottom: 10, shadowOpacity: 0.08, elevation: 1 },
   pillarRow:{flexDirection:"row",alignItems:"center",gap:14},
   pillarIcon:{width:52,height:52,borderRadius:14,alignItems:"center",justifyContent:"center"},
