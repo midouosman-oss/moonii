@@ -228,11 +228,11 @@ function MoodChip({
       ]}
       activeOpacity={0.75}
     >
-      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : "#b09aa5"} />
+      <MoodFace mood={mood.id} size={22} color={selected ? phaseColor : "#a8788c"} />
       <Text
         style={[
           styles.moodChipText,
-          { color: selected ? "#1A0E14" : "#b09aa5" },
+          { color: selected ? "#1A0E14" : "#a8788c" },
         ]}
       >
         {translateOption(language, mood.label)}
@@ -599,7 +599,7 @@ export function LogModal({
               value={note}
               onChangeText={setNote}
               placeholder={translate(language, "note_placeholder")}
-              placeholderTextColor="#c0a0b0"
+              placeholderTextColor="#a8788c"
               multiline
               numberOfLines={3}
               textAlignVertical="top"
@@ -867,7 +867,7 @@ export default function HomeScreen() {
         {isDesktop?(
         <AnimatedCard delay={220}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
-            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#f5dce6", alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color="#C97B96" />
             </View>
             <Text style={{ flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
@@ -899,10 +899,10 @@ export default function HomeScreen() {
                   <View
                     style={[
                       styles.logStatusDot,
-                      { backgroundColor: "#72AA5A" },
+                      { backgroundColor: "#DFE0B0" },
                     ]}
                   />
-                  <Text style={[styles.logStatus, { color: "#72AA5A" }]}>
+                  <Text style={[styles.logStatus, { color: "#DFE0B0" }]}>
                     {translate(settings.language, "checked_in")}
                   </Text>
                 </View>
@@ -951,7 +951,7 @@ export default function HomeScreen() {
         {!isDesktop?(
         <AnimatedCard delay={220}>
           <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 18, padding: 14, marginBottom: 20 }} onPress={() => router.push("/report")} accessibilityRole="button" testID="reports-row">
-            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#F5E8EE", alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: "#f5dce6", alignItems: "center", justifyContent: "center" }}>
               <Feather name="bar-chart-2" size={17} color="#C97B96" />
             </View>
             <Text style={{ flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 13 }}>{translate(settings.language, "reports")}</Text>
@@ -962,11 +962,11 @@ export default function HomeScreen() {
 
 
         <AnimatedCard delay={280}>
-          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F5E8EE", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
+          <Hoverable style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f5dce6", borderRadius: 18, padding: 12 }} onPress={() => router.push("/community")}>
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: "#8e7480", fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
+              <Text style={{ color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color="#C97B96" />
           </Hoverable>
@@ -1031,8 +1031,8 @@ const styles = StyleSheet.create({
   localeHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   localeTitle: { fontFamily: FONT_BOLD, fontSize: 17, color: "#1A0E14" },
   localeSection: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.4, color: "#a8788c", marginTop: 14, marginBottom: 5 },
-  localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eddde5", paddingVertical: 7 },
-  localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: "#5b4550" },
+  localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#fce9f0", paddingVertical: 7 },
+  localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: "#1a0e14" },
   localeDone: { backgroundColor: "#C97B96", borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
   ambient:{position:"absolute",width:360,height:360,borderRadius:180,top:-180,left:-120,opacity:0.25},
@@ -1069,7 +1069,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 2.5,
-    color: "#c0a0b0",
+    color: "#a8788c",
     textTransform: "uppercase",
     marginBottom: 10,
     marginLeft: 2,
@@ -1095,13 +1095,13 @@ const styles = StyleSheet.create({
   homeWheelMarker: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#1A0E14", borderWidth: 2, borderColor: "#fff", zIndex: 3 },
   homeWheelCenter: { width: 140, height: 140, borderRadius: 70, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center" },
   homeWheelDay: { fontFamily: FONT_HEADING, fontSize: 42, lineHeight: 48 },
-  homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: "#b09aa5" },
+  homeWheelDayLabel: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.4, color: "#a8788c" },
   homeWheelPhase: { fontFamily: FONT_BOLD, fontSize: 12, marginTop: 6 },
   homeWheelLength: { fontFamily: FONT_BODY, fontSize: 10, color: "#a8788c", marginTop: 2 },
   homePhaseTabs: { flexDirection: "row", width: "100%", gap: 5, marginTop: 12 },
-  homePhaseTab: { flex: 1, minHeight: 42, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#f0e2e8", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
+  homePhaseTab: { flex: 1, minHeight: 42, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 11, borderWidth: 1, borderColor: "#fce9f0", backgroundColor: "#fff", paddingHorizontal: 2, paddingVertical: 5 },
   homePhaseDot: { width: 5, height: 5, borderRadius: 3 },
-  homePhaseText: { color: "#8e7480", fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
+  homePhaseText: { color: "#a8788c", fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
   phaseDays:{fontFamily:FONT_BODY,fontSize:9,textAlign:"center"},
   homeWheelHint: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 15, color: "#a8788c", textAlign: "center", marginTop: 9 },
   cycleCardInner: {
@@ -1120,7 +1120,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 8,
     letterSpacing: 2,
-    color: "#c0a0b0",
+    color: "#a8788c",
     textTransform: "uppercase",
     marginTop: -4,
   },
@@ -1218,7 +1218,7 @@ const styles = StyleSheet.create({
   },
   planDivider: {
     height: 1,
-    backgroundColor: "#F5E8EE",
+    backgroundColor: "#f5dce6",
     marginHorizontal: 16,
   },
 
@@ -1252,7 +1252,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: "#b09aa5",
+    color: "#a8788c",
     flex: 1,
   },
   checkInBadge: {
@@ -1285,7 +1285,7 @@ const styles = StyleSheet.create({
   logHint: {
     fontFamily: FONT_BODY,
     fontSize: 11,
-    color: "#c0a0b0",
+    color: "#a8788c",
     textAlign: "center",
   },
   logSummaryLine: {
@@ -1344,7 +1344,7 @@ const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: "#eddde5",
+    backgroundColor: "#fce9f0",
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 14,
@@ -1366,7 +1366,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: "#F5E8EE",
+    backgroundColor: "#f5dce6",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1375,7 +1375,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 2.5,
-    color: "#c0a0b0",
+    color: "#a8788c",
     marginLeft: 24,
     marginBottom: 10,
     marginTop: 18,
@@ -1396,7 +1396,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: "#fdf6f4",
     borderWidth: 1,
-    borderColor: "#eddde5",
+    borderColor: "#fce9f0",
   },
   moodChipText: {
     fontFamily: FONT_BODY,
@@ -1405,7 +1405,7 @@ const styles = StyleSheet.create({
   sliderWrap: { height: 58, justifyContent: "flex-start", marginBottom: 8, position: "relative" },
   // The track spans exactly between the first and last label centres (10%
   // insets), so the thumb sits above the active label at every step.
-  sliderTrack: { position: "absolute", left: "10%", right: "10%", top: 7, height: 4, backgroundColor: "#F5E8EE", borderRadius: 2 },
+  sliderTrack: { position: "absolute", left: "10%", right: "10%", top: 7, height: 4, backgroundColor: "#f5dce6", borderRadius: 2 },
   sliderFill: { height: 4, borderRadius: 2, position: "absolute", left: 0, top: 0 },
   sliderThumb: { position: "absolute", top: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#fff", elevation: 2 },
   // Labels sit below the track: the track is absolutely positioned, so
@@ -1428,7 +1428,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     backgroundColor: "#fdf6f4",
     borderWidth: 1,
-    borderColor: "#eddde5",
+    borderColor: "#fce9f0",
   },
   chipText: {
     fontFamily: FONT_BODY,
@@ -1441,7 +1441,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#eddde5",
+    borderColor: "#fce9f0",
     marginBottom: 4,
   },
   noteInput: {
