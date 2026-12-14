@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FDF6F4", alignItems: "center", justifyContent: "center", padding: 28 },
   content: { alignItems: "center", textAlign: "center", maxWidth: 320 },
   title: { color: "#2E1A24", fontSize: 28, fontFamily: "CormorantGaramond_300Light_Italic", marginBottom: 12 },
-  body: { color: "#8F7180", fontSize: 15, lineHeight: 24, marginBottom: 28 },
+  body: { color: "#a8788c", fontSize: 15, lineHeight: 24, marginBottom: 28 },
   button: { backgroundColor: "#C97B96", borderRadius: 30, paddingVertical: 16, paddingHorizontal: 32 },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });
