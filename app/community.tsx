@@ -26,9 +26,9 @@ export default function CommunityScreen() {
 }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
-  eyebrow: { color: "#c0a0b0", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
+  eyebrow: { color: "#a8788c", letterSpacing: 3, fontSize: 10, fontFamily: "DMSans_700Bold" },
   heading: { color: "#1A0E14", fontSize: 32, fontFamily: "CormorantGaramond_300Light_Italic", marginTop: 5, marginBottom: 22 },
   empty: { backgroundColor: "#fff", borderRadius: 22, padding: 34, alignItems: "center", gap: 14, minHeight: 190, justifyContent: "center" },
-  title: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 15 },
+  title: { color: "#a8788c", fontFamily: "DMSans_500Medium", fontSize: 15 },
   artwork: { width: 180, height: 180, marginBottom: 8 },
 });
