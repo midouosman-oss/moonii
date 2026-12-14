@@ -1,5 +1,4 @@
-import { PHASE_THEME } from "@/lib/phaseTheme";
-import { BASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
