@@ -114,7 +114,7 @@ export function TipCard({ tip, language, compact = false, phase, onOpen }: { tip
   if(compact)return <View style={[styles.card,styles.compactCard,{backgroundColor:theme.card,shadowColor:theme.accent}]}><Pressable testID={`pillar-tip-${tip.pillar.toLowerCase()}`} accessibilityRole="button" accessibilityState={onOpen?undefined:{expanded}} onPress={()=>onOpen?onOpen():setExpanded(!expanded)} style={[styles.pillarRow,rtl&&styles.rtlRow]}><View style={[styles.pillarIcon,{backgroundColor:theme.soft}]}><Feather name={tip.pillar==="Movement"?"activity":tip.pillar==="Mind"?"moon":"coffee"} size={25} color={theme.ink}/></View><View style={{flex:1}}><Text style={[styles.pillarName,{color:theme.dark},rtl&&styles.rtlText]}>{pillar}</Text><Text style={[styles.pillarNudge,{color:theme.ink},rtl&&styles.rtlText]}>{localized?.nudge ?? tip.nudge}</Text></View><Feather name={expanded?"chevron-down":rtl?"chevron-left":"chevron-right"} size={18} color={theme.ink}/></Pressable>{expanded?<View style={[styles.expanded,{borderTopColor:theme.pill}]}><Text style={[styles.explanation,rtl&&styles.rtlText]}>{localized?.explanation ?? tip.explanation}</Text></View>:null}</View>;
 
   return (
-    <View style={[styles.card, compact && styles.compactCard, {backgroundColor:theme.card}]}>
+    <View style={[styles.card, compact && styles.compactCard, {backgroundColor:theme.card,shadowColor:theme.accent}]}>
       <View style={[styles.topRow, rtl && styles.rtlRow]}>
         <Text style={[styles.pillar, { color }, rtl && styles.rtlText]}>{pillar.toUpperCase()}</Text>
         {energy ? <Text style={[styles.energy, rtl && styles.rtlText]}>{energy.toUpperCase()}</Text> : null}
@@ -163,10 +163,10 @@ const styles = StyleSheet.create({
   section: { marginBottom: 22 },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   rtlRow: { flexDirection: "row-reverse" },
-  eyebrow: { fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2.5, color: "#a8788c", marginBottom: 8, marginLeft: 2 },
-  heading: { fontFamily: FONT_HEADING, fontWeight: "400", fontSize: 19, lineHeight: 24, color: "#1a0e14", marginBottom: 5 },
+  eyebrow: { fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 2.5, color: BASE_THEME.muted, marginBottom: 8, marginLeft: 2 },
+  heading: { fontFamily: FONT_HEADING, fontWeight: "400", fontSize: 19, lineHeight: 24, color: BASE_THEME.dark, marginBottom: 5 },
   subheading: { fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, color: "#a8788c", marginBottom: 14 },
-  card: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: "#C97B96", shadowOpacity: 0.04, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  card: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 20, padding: 18, marginBottom: 12, shadowColor: BASE_THEME.accent, shadowOpacity: 0.04, shadowRadius: 14, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   compactCard: { borderRadius:20,paddingVertical: 16, paddingHorizontal: 18, marginBottom: 10, shadowOpacity: 0.08, elevation: 1 },
   pillarRow:{flexDirection:"row",alignItems:"center",gap:14},
   pillarIcon:{width:52,height:52,borderRadius:14,alignItems:"center",justifyContent:"center"},
@@ -176,11 +176,11 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 9 },
   pillar: { fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.8 },
   energy: { fontFamily: FONT_BOLD, fontSize: 8, letterSpacing: 1.2, color: "#a8788c" },
-  nudge: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 22, lineHeight: 27, color: "#1A0E14", marginBottom: 5 },
+  nudge: { fontFamily: FONT_HEADING, fontWeight: "300", fontSize: 22, lineHeight: 27, color: BASE_THEME.dark, marginBottom: 5 },
   topic: { fontFamily: FONT_MEDIUM, fontSize: 10, color: "#a8788c", marginBottom: 9 },
   explanation: { fontFamily: FONT_BODY, fontSize: 12, lineHeight: 20, color: "#1a0e14" },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
-  tag: { backgroundColor: "#fdf6f4", borderRadius: 30, paddingHorizontal: 9, paddingVertical: 5 },
+  tag: { backgroundColor: BASE_THEME.bg, borderRadius: 30, paddingHorizontal: 9, paddingVertical: 5 },
   tagText: { fontFamily: FONT_BODY, fontSize: 9, color: "#a8788c" },
   disclaimer: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 16, color: "#a8788c", marginTop: 2 },
 });
