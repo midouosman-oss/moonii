@@ -89,12 +89,12 @@ test('Home wheel grows on hover and a phase tab previews that phase', async ({ p
   console.log('WHEEL TRANSFORM ON HOVER:', transform);
   expect(transform).toContain('1.05');
 
-  // Hover the Follicular phase tab -> its arc thickens, centre shows it.
+  // Hover the Luteal phase tab -> its arc thickens, centre shows it.
   // Circles: 0 = track, 1 = menstrual, 2 = follicular, 3 = ovulatory, 4 = luteal.
-  await page.locator('[data-testid="phase-tab-follicular"]').hover();
+  await page.locator('[data-testid="phase-tab-luteal"]').hover();
   await page.waitForTimeout(300);
-  const arcWidth = await page.locator('[data-testid="home-wheel"] svg circle').nth(2).getAttribute('stroke-width');
-  console.log('FOLLICULAR ARC stroke-width on hover:', arcWidth);
+  const arcWidth = await page.locator('[data-testid="home-wheel"] svg circle').nth(4).getAttribute('stroke-width');
+  console.log('LUTEAL ARC stroke-width on hover:', arcWidth);
   expect(arcWidth).toBe('21');
   await expect(wheel).toContainText('Follicular');
 
@@ -102,7 +102,7 @@ test('Home wheel grows on hover and a phase tab previews that phase', async ({ p
   await page.mouse.move(10, 10);
   await page.waitForTimeout(300);
   const arcWidthAfter = await page.locator('[data-testid="home-wheel"] svg circle').nth(2).getAttribute('stroke-width');
-  console.log('FOLLICULAR ARC stroke-width after leave:', arcWidthAfter);
+  console.log('LUTEAL ARC stroke-width after leave:', arcWidthAfter);
   expect(arcWidthAfter).toBe('16');
 });
 
