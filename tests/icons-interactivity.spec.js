@@ -52,8 +52,8 @@ test('Feather font loads and the five tabs read Home / Cycle / Pillars / Log / P
   console.log('FEATHER LOADED:', featherLoaded);
   expect(featherLoaded).toBe(true);
 
-  // The Cormorant + DM Sans text fonts must be loaded too.
-  for (const family of ['CormorantGaramond_300Light_Italic', 'DMSans_400Regular', 'DMSans_500Medium', 'DMSans_700Bold']) {
+  // The approved Playfair Display + Tenor Sans + DM Sans fonts must load.
+  for (const family of ['PlayfairDisplay', 'TenorSans', 'DMSans_400Regular', 'DMSans_500Medium', 'DMSans_700Bold']) {
     const loaded = await page.evaluate((f) => document.fonts.check(`16px ${f}`), family);
     console.log('FONT LOADED:', family, loaded);
     expect(loaded).toBe(true);
