@@ -26,7 +26,7 @@ export default function WelcomeScreen() {
   }
   if (hasOnboarded) return <Redirect href="/" />;
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 40, paddingHorizontal: 28, paddingBottom: 40 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), rtl && { direction: "rtl" }]}>
+    <ScrollView style={styles.screen} contentContainerStyle={[{ paddingTop: insets.top + 40, paddingHorizontal: 28, paddingBottom: 40 }, desktopContentStyle(isDesktop, DESKTOP_READING_WIDTH), null]}>
       <BrandLockup large />
       <Text style={[styles.title, rtl && styles.rtlDir]}>{t("welcomeTitle")}</Text>
       <Text style={[styles.body, rtl && styles.rtlDir]}>{t("welcomeBody")}</Text>
