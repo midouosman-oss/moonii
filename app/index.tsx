@@ -1075,8 +1075,7 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
 
-  cycleCard: {
-    backgroundColor: "#fff",
+  cycleCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 28,
     marginBottom: 18,
     paddingTop: 24,
@@ -1156,9 +1155,8 @@ const styles = StyleSheet.create({
     color: BASE_THEME.muted,
   },
 
-  insightCard: {
-    flexDirection: "row",
-    backgroundColor: "#fff",
+  insightCard: { borderWidth: 1, borderColor: BASE_THEME.border, flexDirection: "row",
+    backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     padding: 20,
     marginBottom: 20,
@@ -1179,8 +1177,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  planCard: {
-    backgroundColor: "#fff",
+  planCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     padding: 6,
     marginBottom: 20,
@@ -1225,8 +1222,7 @@ const styles = StyleSheet.create({
   logTrigger:{flexDirection:"row",alignItems:"center",gap:12,minHeight:58},
   logTriggerTitle:{fontFamily:FONT_HEADING,fontSize:23,marginBottom:4},
   logPlus:{width:40,height:40,borderRadius:20,alignItems:"center",justifyContent:"center"},
-  logCard: {
-    backgroundColor: "#fff",
+  logCard: { borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     padding: 22,
     marginBottom: 20,
