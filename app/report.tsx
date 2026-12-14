@@ -150,7 +150,7 @@ export default function ReportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fdf6f4" },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 18 },
+  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 5, marginBottom: 18 },
   navRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   navBtn: { fontSize: 24, color: "#C97B96", paddingHorizontal: 12 },
   monthLabel: { color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 16 },
