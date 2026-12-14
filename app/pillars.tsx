@@ -65,15 +65,15 @@ export default function PillarsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fdf6f4" },
+  screen: { flex: 1, backgroundColor: BASE_THEME.bg },
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   rtlRow: { flexDirection: "row-reverse" },
-  heading: { color: "#1A0E14", fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 6 },
-  subheading: { color: "#1A0E14", fontFamily: FONT_HEADING, fontSize: 20, lineHeight: 26, marginBottom: 6 },
-  intro: { color: "#a8788c", fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, marginBottom: 18 },
+  heading: { color: BASE_THEME.dark, fontSize: 32, fontFamily: FONT_HEADING, marginTop: 5, marginBottom: 6 },
+  subheading: { color: BASE_THEME.dark, fontFamily: FONT_HEADING, fontSize: 20, lineHeight: 26, marginBottom: 6 },
+  intro: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 12, lineHeight: 19, marginBottom: 18 },
   pillarBlock: { marginBottom: 18 },
   pillarHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8, marginLeft: 2 },
   pillarDot: { width: 8, height: 8, borderRadius: 4 },
-  pillarName: { flex: 1, color: "#2E1A24", fontFamily: FONT_BOLD, fontSize: 11, letterSpacing: 2 },
-  disclaimer: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 16, color: "#a8788c", marginTop: 2 },
+  pillarName: { flex: 1, color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 11, letterSpacing: 2 },
+  disclaimer: { fontFamily: FONT_BODY, fontSize: 10, lineHeight: 16, color: BASE_THEME.muted, marginTop: 2 },
 });
