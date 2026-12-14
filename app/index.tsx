@@ -1040,7 +1040,7 @@ const styles = StyleSheet.create({
   ambientSecondary:{position:"absolute",width:300,height:300,borderRadius:150,bottom:-80,right:-80,opacity:0.18},
   greetingRow:{flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
   greetingDate:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:13,marginBottom:14},
-  calendarHeader:{width:"100%",flexDirection:"row",alignItems:"center",paddingHorizontal:4,marginBottom:6,
+  calendarHeader:{width:"100%",flexDirection:"row",alignItems:"center",paddingHorizontal:4,marginBottom:6},
   calendarTitle:{fontFamily: FONT_HEADING, fontWeight: "400",fontSize:18},
   calendarSub:{fontFamily:FONT_BODY,fontSize:11,marginTop:2},
   calendarMonth:{fontFamily:FONT_MEDIUM,fontSize:11,letterSpacing:2,textTransform:"uppercase"},
