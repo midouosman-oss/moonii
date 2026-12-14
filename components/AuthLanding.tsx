@@ -151,7 +151,7 @@ export default function AuthLanding() {
         <TextInput
           style={styles.input}
           placeholder="Email"
-          placeholderTextColor="#A78C99"
+          placeholderTextColor="#a8788c"
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -161,7 +161,7 @@ export default function AuthLanding() {
           <TextInput
             style={[styles.input, styles.passwordInput]}
             placeholder="Password (min 8 characters)"
-            placeholderTextColor="#A78C99"
+            placeholderTextColor="#a8788c"
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
@@ -172,7 +172,7 @@ export default function AuthLanding() {
         </View>
 
         <TouchableOpacity style={[styles.button, loading && styles.disabled]} onPress={handleEmailAuth} disabled={loading}>
-          {loading ? <ActivityIndicator color="#2E1A24" /> : null}
+          {loading ? <ActivityIndicator color="#1a0e14" /> : null}
           <Text style={styles.buttonText}>{loading ? "Connecting…" : mode === "signup" ? "Create account" : "Sign in"}</Text>
         </TouchableOpacity>
 
@@ -193,25 +193,25 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#FDF6F4", justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 76, paddingBottom: 48 },
   brand: { alignItems: "center" },
   content: { width: "100%", maxWidth: 420, alignSelf: "center", marginBottom: 42 },
-  title: { color: "#2E1A24", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: "CormorantGaramond_300Light_Italic", marginBottom: 12 },
-  subtitle: { color: "#8F7180", fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
-  toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "#EADBE2" },
+  title: { color: "#1a0e14", fontSize: 30, lineHeight: 38, textAlign: "center", fontFamily: "CormorantGaramond_300Light_Italic", marginBottom: 12 },
+  subtitle: { color: "#a8788c", fontSize: 14, lineHeight: 22, textAlign: "center", marginBottom: 28 },
+  toggleRow: { flexDirection: "row", marginBottom: 16, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "#f5dce6" },
   toggle: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#FFFFFF" },
-  toggleActive: { backgroundColor: "#F5E8EE" },
-  toggleText: { color: "#8F7180", fontSize: 13, fontWeight: "600" },
-  toggleTextActive: { color: "#2E1A24" },
-  input: { minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontSize: 14, color: "#2E1A24", marginBottom: 12 },
+  toggleActive: { backgroundColor: "#f5dce6" },
+  toggleText: { color: "#a8788c", fontSize: 13, fontWeight: "600" },
+  toggleTextActive: { color: "#1a0e14" },
+  input: { minHeight: 50, borderRadius: 16, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", paddingHorizontal: 16, fontSize: 14, color: "#1a0e14", marginBottom: 12 },
   passwordRow: { position: "relative" },
   passwordInput: { paddingRight: 70 },
   eye: { position: "absolute", right: 12, top: 14 },
   eyeText: { color: "#C97B96", fontSize: 12, fontWeight: "600" },
   button: { minHeight: 54, borderRadius: 30, backgroundColor: "#C97B96", alignItems: "center", justifyContent: "center", marginTop: 4, flexDirection: "row", gap: 8 },
-  googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: "#EADBE2", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
+  googleButton: { minHeight: 54, borderRadius: 30, borderWidth: 1, borderColor: "#f5dce6", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 12 },
   disabled: { opacity: 0.65 },
   google: { fontSize: 19, fontWeight: "700", color: "#4285F4" },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
-  googleButtonText: { color: "#2E1A24", fontSize: 15, fontWeight: "600" },
+  googleButtonText: { color: "#1a0e14", fontSize: 15, fontWeight: "600" },
   error: { color: "#B42318", fontSize: 12, textAlign: "center", marginTop: 14 },
-  info: { color: "#72AA5A", fontSize: 12, textAlign: "center", marginTop: 14 },
-  footnote: { color: "#A78C99", fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
+  info: { color: "#DFE0B0", fontSize: 12, textAlign: "center", marginTop: 14 },
+  footnote: { color: "#a8788c", fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 22 },
 });
