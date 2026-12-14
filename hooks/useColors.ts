@@ -10,11 +10,6 @@ export function useColors() {
     glow: "rgba(201,123,150,0.16)",
     pill: "#fce9f0",
     border: "rgba(255,255,255,0.9)",
-    phases: {
-      menstrual: "#C97B96",
-      follicular: "#B8CEC0",
-      ovulatory: "#DFE0B0",
-      luteal: "#E5C4B5",
-    },
+    phases: { menstrual: "#C97B96", follicular: "#B8CEC0", ovulatory: "#DFE0B0", luteal: "#E5C4B5" },
   };
 }
