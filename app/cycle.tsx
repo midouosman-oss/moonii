@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   phaseDot: { width: 7, height: 7, borderRadius: 4 },
   phaseTabText: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 9, textAlign: "center" },
   phaseTabDisabled: { opacity: 0.35 },
-  daysCard: { ...GLASS_SURFACE,  shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, paddingVertical: 17, marginBottom: 15 },
+  daysCard: { ...GLASS_SURFACE,  shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, paddingVertical: 17, marginBottom: 15 },
   daysHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, marginBottom: 13 },
   cardLabel: { color: BASE_THEME.muted, fontFamily: FONT_BOLD, fontSize: 9, letterSpacing: 1.5 },
   daysCount: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 11 },
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   dayNumber: { color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 12 },
   dayNumberSelected: { color: "#fff", fontFamily: FONT_BOLD },
   dayDot: { width: 4, height: 4, borderRadius: 2, marginTop: 5 },
-  infoCard: { ...GLASS_SURFACE,  shadowColor: "#C97B96", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 20, marginBottom: 14 },
+  infoCard: { ...GLASS_SURFACE,  shadowColor: "#C97B96", shadowOpacity: 0.06, shadowRadius: 20, shadowOffset: { width: 0, height: 4 }, elevation: 2, borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 20, marginBottom: 14 },
   cardTitle: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 18, marginTop: 9 },
   body: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21, marginTop: 8 },
 });
