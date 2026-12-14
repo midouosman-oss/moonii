@@ -158,7 +158,7 @@ export default function CycleScreen() {
         </Pressable>
         <Pressable testID="cycle-next" accessibilityRole="button" accessibilityLabel={c("next")} disabled={start===null || cycleOffset>=24} onPress={()=>moveCycle(cycleOffset+1)} style={styles.navButton}><Text style={styles.navArrow}>{rtl?"‹":"›"}</Text></Pressable>
       </View>
-      <View style={styles.wheelCard}>
+      <View style={[styles.wheelCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
         <Pressable
           ref={wheelRef}
           testID="cycle-wheel"
@@ -243,7 +243,7 @@ export default function CycleScreen() {
         })}
       </View>
 
-      <View style={styles.daysCard}>
+      <View style={[styles.daysCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
         <View style={styles.daysHeader}>
           <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
           <Text style={[styles.daysCount, rtl && styles.rtlText]}>{cycleLength} {daysUnit(settings.language, cycleLength, translate(settings.language, "days_unit"))}</Text>
@@ -265,19 +265,19 @@ export default function CycleScreen() {
         <Text style={[styles.wheelHint,{paddingHorizontal:14}]}>{c("estimated")} · {c("recorded")}: {anchor===null?translate(settings.language,"not_set"):fmt(anchor)}</Text>
       </View>
 
-      <View style={styles.infoCard}>
+      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
         <Text style={[styles.cardTitle,rtl&&styles.rtlText,{marginTop:0}]}>{translate(settings.language,`phase_desc_${activePhase}`)}</Text>
         <Text style={[styles.body,rtl&&styles.rtlText]}>{translate(settings.language,`insight_${activePhase}`)}</Text>
       </View>
       <TipLibrary phase={activePhase} region={settings.region} language={settings.language} compact />
-      <Pressable accessibilityRole="button" onPress={()=>router.push("/profile")} style={styles.infoCard}><Text style={[styles.cardTitle,{marginTop:0},rtl&&styles.rtlText]}>{c("editCycle")} {rtl?"‹":"›"}</Text></Pressable>
-      <View style={styles.infoCard}>
+      <Pressable accessibilityRole="button" onPress={()=>router.push("/profile")} style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}><Text style={[styles.cardTitle,{marginTop:0},rtl&&styles.rtlText]}>{c("editCycle")} {rtl?"‹":"›"}</Text></Pressable>
+      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
         <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "next_period_estimate")}</Text>
         <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{nextPeriodLabel}</Text>
         <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "next_period_description")}</Text>
       </View>
 
-      <View style={styles.infoCard}>
+      <View style={[styles.infoCard,{backgroundColor:PHASE_THEME[shownPhase].card}]}>
         <Text style={[styles.cardLabel, rtl && styles.rtlText]}>{translate(settings.language, "reports")}</Text>
         <Text style={[styles.cardTitle, rtl && styles.rtlText]}>{translate(settings.language, "cycle_history")}</Text>
         <Text style={[styles.body, rtl && styles.rtlText]}>{translate(settings.language, "report_summary", { days: reportDays, notes: reportNotes })}</Text>
