@@ -13,8 +13,6 @@
     "audit:localization": "node scripts/audit-localization.mjs"
   },
   "dependencies": {
-    "@expo-google-fonts/cormorant-garamond": "^0.2.3",
-    "@expo-google-fonts/dm-sans": "^0.2.3",
     "@expo/vector-icons": "^14.0.0",
     "@react-native-async-storage/async-storage": "1.23.1",
     "@supabase/supabase-js": "^2.119.0",
@@ -26,7 +24,6 @@
     "expo-localization": "~15.0.3",
     "expo-router": "~3.5.0",
     "expo-status-bar": "~1.12.0",
-    "i18n-js": "^4.5.4",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-native": "0.74.5",

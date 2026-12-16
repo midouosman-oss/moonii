@@ -22,6 +22,8 @@ import { onboardingText as ot } from "@/lib/onboardingI18n";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 
 const ACCENT = BASE_THEME.accent;
+// Filled buttons use the accessible ink shade (white text >= 4.5:1, D7).
+const BUTTON = BASE_THEME.ink;
 const BG = BASE_THEME.bg;
 const CARD = BASE_THEME.card;
 const DARK = BASE_THEME.dark;
@@ -58,7 +60,9 @@ const DIETARY_OPTIONS = [
   "Dairy free",
 ];
 
-const AGE_RANGES = ["13–18", "18–25", "25–34", "35–42", "42–50", "50+"];
+// Adult-only, non-overlapping ranges (B7). Under-18 users need a separate
+// product, privacy and compliance decision before they can be offered.
+const AGE_RANGES = ["18–24", "25–34", "35–44", "45–54", "55+"];
 
 type Condition = "endometriosis" | "pcos" | "none";
 type Severity = "low" | "medium" | "severe";
@@ -371,7 +375,6 @@ export default function Onboarding({
       throw new Error(t("saveFailed"));
     }
 
-    console.log("Moonii: onboarding saved", savedData.user_id);
   }
 
   async function finish(finalData: OnboardingData) {
@@ -871,7 +874,7 @@ const styles = StyleSheet.create({
     color: "#287a45",
   },
   primaryButton: {
-    backgroundColor: ACCENT,
+    backgroundColor: BUTTON,
     borderRadius: 50,
     paddingVertical: 16,
     alignItems: "center",

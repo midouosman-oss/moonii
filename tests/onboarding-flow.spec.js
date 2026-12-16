@@ -110,7 +110,7 @@ test('Full onboarding flow: all 7 steps → Finish → completion screen', async
   await page.waitForTimeout(500);
 
   // Step 5: Age - select option
-  await page.locator('text=18–25').first().click();
+  await page.locator('text=18–24').first().click();
   await page.waitForTimeout(200);
   await page.locator('text=Continue').first().click();
   await page.waitForTimeout(500);

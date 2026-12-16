@@ -367,3 +367,19 @@ export const ARTICLES: Article[] = [
     }
   }
 ];
+
+// ─── Publication approval (F11) ─────────────────────────────────────────────
+// The articles above are DRAFTS awaiting Mandeep's review. Nothing is shown
+// to users until its slug is listed here. To publish an article after review,
+// add its slug to this list (one reviewable commit per approval). Community
+// shows "Articles coming soon" while the list is empty.
+export const APPROVED_ARTICLE_SLUGS: readonly string[] = [];
+
+export function isArticlePublished(slug: string | undefined, approved: readonly string[] = APPROVED_ARTICLE_SLUGS): boolean {
+  return !!slug && approved.includes(slug) && ARTICLES.some((a) => a.slug === slug);
+}
+
+/** Only owner-approved articles, in their original order. */
+export function publishedArticles(approved: readonly string[] = APPROVED_ARTICLE_SLUGS): Article[] {
+  return ARTICLES.filter((a) => approved.includes(a.slug));
+}

@@ -2236,6 +2236,23 @@ export const TIP_LIBRARY: Tip[] = MANDEEP_SOURCE.map((item) => ({
   regions: ["Global"],
 }));
 
+/** Every tip available for one pillar in a phase (same region rules as
+ * getTipsForPhase), in library order. Used by the daily tip swap. */
+export function getPillarPool(phase: Phase, pillar: Pillar, region?: string): Tip[] {
+  const normalized = (region ?? "").toLowerCase();
+  const targetRegion = normalized.includes("india")
+    ? "India"
+    : normalized.includes("thailand") || normalized.includes("bangkok")
+      ? "Thailand"
+      : null;
+  return TIP_LIBRARY.filter(
+    (tip) =>
+      tip.phase === phase &&
+      tip.pillar === pillar &&
+      (!targetRegion || tip.regions.includes("Global") || tip.regions.includes(targetRegion)),
+  );
+}
+
 export function getTipsForPhase(phase: Phase, region?: string): Tip[] {
   const normalized = (region ?? "").toLowerCase();
   const targetRegion = normalized.includes("india")
