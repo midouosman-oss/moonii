@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { PHASE_COLORS as SPEC_PHASE_COLORS } from "@/lib/cycleCalendar";
 import {
   Animated,
   Easing,
@@ -27,17 +28,12 @@ import { FONT_HEADING } from "@/lib/fonts";
 // It is shown only to signed-out visitors (see app/index.tsx routing):
 // signed-in and onboarded users never see it, and every call to action
 // leads into the existing registration/onboarding flow unchanged.
-// Design: Mandeep's spec — exact palette, Playfair Display +
+// Design: Mandeep's spec — exact palette, Cormorant Garamond Italic +
 // DM Sans, lowercase italic wordmark, the approved Community artwork,
 // and the same SVG cycle-wheel language as Home/Cycle.
 
 const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
-const PHASE_COLORS: Record<Phase, string> = {
-  menstrual: "#C97B96",
-  follicular: "#B8CEC0",
-  ovulatory: "#DFE0B0",
-  luteal: "#E5C4B5",
-};
+const PHASE_COLORS: Record<Phase, string> = SPEC_PHASE_COLORS;
 // Same arc geometry as the Home wheel: an SVG circle starts at
 // 3 o'clock and runs clockwise, so each dash offset rotates its
 // quarter-arc into place; butt caps make the arcs meet exactly.
@@ -197,9 +193,9 @@ export default function OnboardingSite({
     },
   ];
   const steps = [
-    { title: t("step1Title"), body: t("step1Body"), color: BASE_THEME.accent },
-    { title: t("step2Title"), body: t("step2Body"), color: PHASE_THEME[previewPhase].accent },
-    { title: t("step3Title"), body: t("step3Body"), color: PHASE_THEME[previewPhase].accent },
+    { title: t("step1Title"), body: t("step1Body"), color: BASE_THEME.ink },
+    { title: t("step2Title"), body: t("step2Body"), color: PHASE_THEME[previewPhase].ink },
+    { title: t("step3Title"), body: t("step3Body"), color: PHASE_THEME[previewPhase].ink },
   ];
 
   return (
@@ -444,7 +440,7 @@ export default function OnboardingSite({
               <View
                 style={[styles.pillarIcon, { backgroundColor: pillar.color + "1A" }]}
               >
-                <Feather name={pillar.icon} size={20} color={pillar.color} />
+                <Feather name={pillar.icon} size={20} color={theme.ink} />
               </View>
               <Text style={styles.pillarName}>
                 {app(pillar.key).toUpperCase()}
@@ -603,7 +599,7 @@ const styles = StyleSheet.create({
   signInLinkText: {
     fontFamily: "DMSans_700Bold",
     fontSize: 14,
-    color: BASE_THEME.accent,
+    color: BASE_THEME.ink,
   },
   hero: { alignItems: "center", marginBottom: 64 },
   heroWide: {
@@ -618,7 +614,7 @@ const styles = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: 10,
     letterSpacing: 2.5,
-    color: BASE_THEME.accent,
+    color: BASE_THEME.ink,
     marginBottom: 16,
     textAlign: "center",
   },
@@ -664,7 +660,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
   },
   ctaPrimary: {
-    backgroundColor: BASE_THEME.accent,
+    backgroundColor: BASE_THEME.ink,
     shadowColor: BASE_THEME.accent,
     shadowOpacity: 0.25,
     shadowRadius: 14,
@@ -880,7 +876,7 @@ const styles = StyleSheet.create({
   comingSoonText: {
     fontFamily: "DMSans_500Medium",
     fontSize: 12,
-    color: BASE_THEME.accent,
+    color: BASE_THEME.ink,
   },
   trustCard: {
     flexBasis: "100%",

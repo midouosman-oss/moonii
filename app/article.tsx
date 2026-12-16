@@ -1,6 +1,7 @@
 import React, { useState } from "react";
+import LoadingState from "@/components/LoadingState";
 import BrandLockup from "@/components/BrandLockup";
-import { PHASE_THEME } from "@/lib/phaseTheme";
+import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import { FONT_HEADING } from "@/lib/fonts";
 import { ScrollView, Text, StyleSheet, View, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,7 +9,7 @@ import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
-import { ARTICLES } from "@/data/articles";
+import { publishedArticles, ARTICLES } from "@/data/articles";
 import {
   ArticleTagChip,
   RichText,
@@ -26,13 +27,15 @@ export default function ArticleScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const { ready, hasOnboarded, settings, currentPhase } = useCycle();
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
   const rtl = isRTL(settings.language);
-  const index = ARTICLES.findIndex((a) => a.slug === params.id);
-  const article = index >= 0 ? ARTICLES[index] : undefined;
-  const next = article ? ARTICLES[(index + 1) % ARTICLES.length] : undefined;
+  // F11: the route stays valid, but only owner-approved articles render.
+  const published = publishedArticles();
+  const index = published.findIndex((a) => a.slug === params.id);
+  const article = index >= 0 ? published[index] : undefined;
+  const next = article && published.length > 1 ? published[(index + 1) % published.length] : undefined;
 
   const goBack = () => {
     if (router.canGoBack()) router.back();
@@ -64,9 +67,14 @@ export default function ArticleScreen() {
         </Pressable>
 
         {!article ? (
-          <Text style={[styles.notFound, rtl && styles.rtlText]}>
-            {translate(settings.language, "articles_title")}
-          </Text>
+          <View testID="article-unavailable">
+            <Text style={[styles.notFound,{color:PHASE_THEME[currentPhase].dark}, rtl && styles.rtlText]}>
+              {translate(settings.language, "articles_coming_soon")}
+            </Text>
+            <Text style={[{color:PHASE_THEME[currentPhase].ink,fontFamily:"DMSans_400Regular",fontSize:14,lineHeight:22}, rtl && styles.rtlText]}>
+              {translate(settings.language, "coming_soon_body")}
+            </Text>
+          </View>
         ) : (
           <ArticleBody
             key={article.slug}
@@ -194,7 +202,7 @@ const styles = StyleSheet.create({
   },
   backText: { color: "#2E1A24", fontFamily: "DMSans_500Medium", fontSize: 14 },
   notFound: {
-    color: "#8e7480",
+    color: BASE_THEME.muted,
     fontFamily: FONT_HEADING,
     fontSize: 24,
   },
@@ -204,7 +212,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 14,
   },
-  readTime: { color: "#8e7480", fontFamily: "DMSans_500Medium", fontSize: 12 },
+  readTime: { color: BASE_THEME.muted, fontFamily: "DMSans_500Medium", fontSize: 12 },
   
   title: {
     color: "#1A0E14",
@@ -215,7 +223,7 @@ const styles = StyleSheet.create({
   },
   rule: { width: 56, height: 3, borderRadius: 2, marginTop: 16, marginBottom: 22 },
   languageNote: {
-    color: "#8e7480",
+    color: BASE_THEME.muted,
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
     marginBottom: 18,
@@ -239,7 +247,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   disclaimer: {
-    color: "#6d5560",
+    color: BASE_THEME.muted,
     fontFamily: "DMSans_400Regular",
     fontSize: 13,
     lineHeight: 19,

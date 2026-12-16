@@ -1,4 +1,6 @@
 import { BASE_THEME, GLASS_SURFACE, PHASE_THEME } from "@/lib/phaseTheme";
+import LoadingState from "@/components/LoadingState";
+import { PHASE_COLORS as SPEC_PHASE_COLORS } from "@/lib/cycleCalendar";
 import React, { useState, useRef, useCallback } from "react";
 import BrandLockup from "@/components/BrandLockup";
 import {
@@ -24,12 +26,7 @@ import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM, labelTracking } from "
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 import { daysUnit } from "@/lib/plural";
 
-const COLORS: Record<Phase, string> = {
-  menstrual: "#C97B96",
-  follicular: "#B8CEC0",
-  ovulatory: "#DFE0B0",
-  luteal: "#E5C4B5",
-};
+const COLORS: Record<Phase, string> = SPEC_PHASE_COLORS;
 
 const PHASES: Phase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
 
@@ -70,7 +67,7 @@ export default function CycleScreen() {
     }).start();
   }, [wheelScale]);
 
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
   const cycleLength = settings.cycleLength;

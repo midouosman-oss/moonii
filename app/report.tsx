@@ -1,4 +1,5 @@
 import { GLASS_SURFACE, PHASE_THEME } from "@/lib/phaseTheme";
+import LoadingState from "@/components/LoadingState";
 import { BASE_THEME } from "@/lib/phaseTheme";
 import React, { useState } from "react";
 import { ScrollView, Text, View, StyleSheet, TouchableOpacity } from "react-native";
@@ -10,7 +11,7 @@ import BrandLockup from "@/components/BrandLockup";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING, FONT_MEDIUM } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle, DESKTOP_READING_WIDTH } from "@/lib/layout";
 import { loggedDaysLabel } from "@/lib/plural";
-import { PHASE_COLORS, cycleDayForDate, phaseForCycleDay, countsForValues, moodLabel } from "@/lib/cycleCalendar";
+import { localDateKey, PHASE_COLORS, cycleDayForDate, phaseForCycleDay, countsForValues, moodLabel } from "@/lib/cycleCalendar";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import MoodFace from "@/components/MoodFace";
 
@@ -30,18 +31,23 @@ export default function ReportScreen() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   const rtl = isRTL(settings.language);
   const logs = getAllLogs();
   const prefix = `${year}-${String(month + 1).padStart(2, "0")}`;
   const monthLogs = Object.entries(logs).filter(([d]) => d.startsWith(prefix));
 
+  // B4: estimated phase dots only between the start of tracking (earliest of
+  // the recorded period start and the first log) and today — never for
+  // future days or days before the user started.
+  const todayKey = localDateKey();
+  const trackingStart = [settings.lastPeriodStart, ...Object.keys(logs)].filter((d): d is string => !!d).sort()[0] ?? todayKey;
   const moodCounts: Record<string, number> = {};
   for (const [, entry] of monthLogs) for (const m of entry.moods ?? []) moodCounts[m] = (moodCounts[m] ?? 0) + 1;
   const moodList = Object.entries(moodCounts).sort((a, b) => b[1] - a[1]);
   const movementDays = monthLogs.filter(([, entry]) => (entry.movement ?? []).length > 0).length;
-  const mindDays = monthLogs.filter(([, entry]) => (entry.moods ?? []).length > 0 || !!entry.sleep).length;
+  const moodOrSleepDays = monthLogs.filter(([, entry]) => (entry.moods ?? []).length > 0 || !!entry.sleep).length;
   const nourishmentDays = monthLogs.filter(([, entry]) => (entry.nourishment ?? []).length > 0).length;
 
   const totalDays = daysInMonth(year, month);
@@ -63,11 +69,11 @@ export default function ReportScreen() {
 
       <View style={[styles.navRow,rtl&&{flexDirection:"row-reverse"}]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={c("previousMonth")} onPress={() => { if (month === 0) { setMonth(11); setYear(year - 1); } else setMonth(month - 1); }}>
-          <Text style={[styles.navBtn,{color:PHASE_THEME[currentPhase].accent}]}>{rtl ? "›" : "‹"}</Text>
+          <Text style={[styles.navBtn,{color:PHASE_THEME[currentPhase].ink}]}>{rtl ? "›" : "‹"}</Text>
         </TouchableOpacity>
         <Text style={[styles.monthLabel, rtl && styles.rtlText]}>{monthName} {year}</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={c("nextMonth")} onPress={() => { if (month === 11) { setMonth(0); setYear(year + 1); } else setMonth(month + 1); }}>
-          <Text style={styles.navBtn}>{rtl ? "‹" : "›"}</Text>
+          <Text style={[styles.navBtn,{color:PHASE_THEME[currentPhase].ink}]}>{rtl ? "‹" : "›"}</Text>
         </TouchableOpacity>
       </View>
 
@@ -84,16 +90,18 @@ export default function ReportScreen() {
             const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
             const entry = logs[key];
             const mood = entry?.moods?.[0];
-            const phaseColor=phaseColorForDate(key,settings.lastPeriodStart,settings.cycleLength,settings.periodLength);
+            const inRange = key >= trackingStart && key <= todayKey;
+            const phaseColor=inRange?phaseColorForDate(key,settings.lastPeriodStart,settings.cycleLength,settings.periodLength):null;
             return (
               <View key={i} style={styles.cell}>
                 <Text style={styles.dayNum}>{number(d)}</Text>
                 {mood?<MoodFace mood={mood} size={19} color={BASE_THEME.dark}/>:<View style={{height:19}}/>}
-                {phaseColor?<View style={[styles.dot,{backgroundColor:phaseColor,opacity:0.8}]}/>:null}
+                {phaseColor?<View testID={`report-dot-${key}`} style={[styles.dot,{backgroundColor:phaseColor,opacity:0.8}]}/>:null}
               </View>
             );
           })}
         </View>
+        <Text style={[styles.note, rtl && styles.rtlText]}>{translate(settings.language, "report_estimate_note")}</Text>
       </View>
 
       <View style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]}>
@@ -123,7 +131,7 @@ export default function ReportScreen() {
         <Text style={[styles.sub, rtl && styles.rtlText]}>{translate(settings.language, "nav_pillars")}</Text>
         {([
           ["movement", movementDays],
-          ["mind", mindDays],
+          ["mood_sleep_days", moodOrSleepDays],
           ["nourishment", nourishmentDays],
         ] as const).map(([key, count]) => (
           <View key={key} style={[styles.row, rtl && { flexDirection: "row-reverse" }]}>
@@ -153,7 +161,7 @@ const styles = StyleSheet.create({
   rtlText: { textAlign: "right", writingDirection: "rtl" },
   heading: { color: BASE_THEME.dark, fontSize: 26, fontFamily: FONT_HEADING, fontWeight: "300", lineHeight: 31, marginTop: 5, marginBottom: 14 },
   navRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  navBtn: { fontSize: 24, color: BASE_THEME.accent, paddingHorizontal: 12 },
+  navBtn: { fontSize: 24, color: BASE_THEME.ink, paddingHorizontal: 12 },
   monthLabel: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 16 },
   card: { ...GLASS_SURFACE, backgroundColor: BASE_THEME.card, borderRadius: 22, padding: 20, marginBottom: 12, borderWidth: 1, borderColor: BASE_THEME.border },
   weekRow: { flexDirection: "row", marginBottom: 6 },
@@ -162,6 +170,7 @@ const styles = StyleSheet.create({
   cell: { width: "14.28%", aspectRatio: 1, alignItems: "center", justifyContent: "center" },
   dayNum: { color: BASE_THEME.dark, fontFamily: FONT_BODY, fontSize: 12 },
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 2 },
+  note: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 11, lineHeight: 16, marginTop: 10 },
   sub: { color: BASE_THEME.dark, fontFamily: FONT_BOLD, fontSize: 14, marginBottom: 8 },
   body: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 13, lineHeight: 21 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },

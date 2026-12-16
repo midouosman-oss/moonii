@@ -71,7 +71,7 @@ export default function OnboardingScreen() {
           return;
         }
       } catch (error) {
-        console.warn("Moonii: could not restore account profile", error);
+        console.warn("Moonii: could not restore account profile", error instanceof Error ? error.message : "");
       }
       if (active) setRestoring(false);
     }
@@ -139,6 +139,6 @@ const styles = StyleSheet.create({
   content: { alignItems: "center", textAlign: "center", maxWidth: 320 },
   title: { color: BASE_THEME.dark, fontSize: 28, fontFamily: FONT_HEADING, fontWeight: "300", marginBottom: 12 },
   body: { color: BASE_THEME.muted, fontSize: 15, lineHeight: 24, marginBottom: 28 },
-  button: { backgroundColor: BASE_THEME.accent, borderRadius: 30, paddingVertical: 16, paddingHorizontal: 32 },
+  button: { backgroundColor: BASE_THEME.ink, borderRadius: 30, paddingVertical: 16, paddingHorizontal: 32 },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });

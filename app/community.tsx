@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import LoadingState from "@/components/LoadingState";
 import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet, View, Image, Pressable } from "react-native";
@@ -7,7 +8,7 @@ import { Redirect, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
-import { ARTICLES } from "@/data/articles";
+import { ARTICLES, publishedArticles } from "@/data/articles";
 import {
   ArticleTagChip,
   articleTextFor,
@@ -24,10 +25,12 @@ export default function CommunityScreen() {
   const router = useRouter();
   const isDesktop = useIsDesktop();
   const { ready, hasOnboarded, settings, currentPhase } = useCycle();
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
   const rtl = isRTL(settings.language);
   const fallback = articlesUseFallback(settings.language);
+  // F11: only owner-approved articles are shown; drafts stay in data/articles.ts.
+  const articles = publishedArticles();
 
   return (
     <ScrollView
@@ -58,6 +61,12 @@ export default function CommunityScreen() {
           </Text>
         </View>
 
+        {articles.length === 0 ? (
+          <View testID="community-coming-soon" style={[styles.card,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
+            <Text style={[styles.cardTitle,{color:PHASE_THEME[currentPhase].dark},rtl && styles.rtlText]}>{translate(settings.language, "articles_coming_soon")}</Text>
+            <Text style={[styles.cardIntro,{color:PHASE_THEME[currentPhase].ink},rtl && styles.rtlText]}>{translate(settings.language, "coming_soon_body")}</Text>
+          </View>
+        ) : (<>
         <Text style={[styles.sectionHeading,{color:PHASE_THEME[currentPhase].dark},rtl && styles.rtlText]}>
           {translate(settings.language, "articles_title")}
         </Text>
@@ -68,7 +77,7 @@ export default function CommunityScreen() {
         ) : null}
 
         <View style={styles.list}>
-          {ARTICLES.map((article) => {
+          {articles.map((article) => {
             const text = articleTextFor(article, settings.language);
             const first = text.blocks.find((b) => b.type === "p");
             const intro = first && first.type === "p" ? first.text.replace(/\*\*/g, "") : "";
@@ -89,6 +98,7 @@ export default function CommunityScreen() {
             );
           })}
         </View>
+        </>)}
       </View>
     </ScrollView>
   );

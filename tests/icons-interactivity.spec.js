@@ -24,7 +24,7 @@ async function completeOnboarding(page) {
   await page.locator('text=Vegetarian').first().click();
   await page.locator('text=Continue').first().click();
   await page.waitForTimeout(400);
-  await page.locator('text=18–25').first().click();
+  await page.locator('text=18–24').first().click();
   await page.locator('text=Continue').first().click();
   await page.waitForTimeout(400);
   await page.locator('input[placeholder*="India"]').first().fill('India');
@@ -52,8 +52,8 @@ test('Feather font loads and the five tabs read Home / Cycle / Pillars / Log / P
   console.log('FEATHER LOADED:', featherLoaded);
   expect(featherLoaded).toBe(true);
 
-  // The approved Playfair Display + Tenor Sans + DM Sans fonts must load.
-  for (const family of ['PlayfairDisplay', 'TenorSans', 'DMSans_400Regular', 'DMSans_500Medium', 'DMSans_700Bold']) {
+  // The spec fonts (docs/MANDEEP_DESIGN_SPEC.md): Cormorant Garamond Italic + DM Sans.
+  for (const family of ['CormorantGaramond_300Light_Italic', 'DMSans_400Regular', 'DMSans_500Medium', 'DMSans_700Bold']) {
     const loaded = await page.evaluate((f) => document.fonts.check(`16px ${f}`), family);
     console.log('FONT LOADED:', family, loaded);
     expect(loaded).toBe(true);

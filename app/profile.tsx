@@ -1,7 +1,8 @@
 import { BASE_THEME, GLASS_SURFACE, PHASE_THEME } from "@/lib/phaseTheme";
+import LoadingState from "@/components/LoadingState";
 import React, { useState } from "react";
 import BrandLockup from "@/components/BrandLockup";
-import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet, TextInput } from "react-native";
+import { ScrollView, View, Text, TouchableOpacity, Modal, StyleSheet, TextInput, Platform, Share } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Redirect, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -26,7 +27,12 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
   const router = useRouter();
-  const { currentPhase, ready, hasOnboarded, settings, updateSettings, signOut } = useCycle();
+  const { currentPhase, ready, hasOnboarded, settings, updateSettings, signOut, exportData, deleteAccount } = useCycle();
+  const [exportNote,setExportNote]=useState("");
+  const [deleting,setDeleting]=useState(false);
+  const [confirmText,setConfirmText]=useState("");
+  const [deleteBusy,setDeleteBusy]=useState(false);
+  const [deleteError,setDeleteError]=useState("");
   const [picker, setPicker] = useState<"language" | "country" | null>(null);
   const [editing,setEditing]=useState<"cycle"|"name"|null>(null);
   const [name,setName]=useState("");
@@ -36,7 +42,7 @@ export default function ProfileScreen() {
   const [error,setError]=useState("");
   const [saving,setSaving]=useState(false);
 
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
   const rtl=isRTL(settings.language);
@@ -105,11 +111,49 @@ export default function ProfileScreen() {
         <TouchableOpacity testID="edit-cycle-settings" accessibilityRole="button" onPress={()=>openEditor("cycle")} style={styles.editLink}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink}]}>{c("editCycle")}</Text></TouchableOpacity>
       </View>
       <View style={[styles.settingCard,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} testID="profile-privacy"><Text style={[styles.rowTitle,rtl&&{textAlign:"right"}]}>{c("privacy")}</Text><Text style={[styles.rowValue,{lineHeight:19},rtl&&{textAlign:"right"}]}>{c("privacyBody")}</Text></View>
+      <TouchableOpacity testID="export-data" accessibilityRole="button" style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={async()=>{
+        // B8 data export: a JSON copy of this account's Moonii data.
+        const json=JSON.stringify(exportData(),null,2);
+        try{
+          if(Platform.OS==="web"&&typeof document!=="undefined"){
+            const blob=new Blob([json],{type:"application/json"});
+            const url=URL.createObjectURL(blob);
+            const a=document.createElement("a");a.href=url;a.download=`moonii-data-${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+          }else{await Share.share({message:json});}
+          setExportNote(translate(settings.language,"export_ready"));
+        }catch{setExportNote(onboardingText(settings.language,"genericError"));}
+      }}>
+        <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="download" size={17} color={PHASE_THEME[currentPhase].ink} /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language,"export_data")}</Text><Text style={styles.rowValue}>{exportNote||translate(settings.language,"export_data_body")}</Text></View>
+        <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
+      </TouchableOpacity>
       <TouchableOpacity style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={async () => { try { await signOut(); router.replace("/"); } catch { setError(onboardingText(settings.language,"genericError")); } }}>
         <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="log-out" size={17} color={PHASE_THEME[currentPhase].ink} /></View>
         <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language, "sign_out")}</Text></View>
         <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
       </TouchableOpacity>
+      <TouchableOpacity testID="delete-account" accessibilityRole="button" style={[styles.row,{backgroundColor:PHASE_THEME[currentPhase].card,shadowColor:PHASE_THEME[currentPhase].accent}]} onPress={()=>{setConfirmText("");setDeleteError("");setDeleting(true);}}>
+        <View style={[styles.rowIcon,{backgroundColor:PHASE_THEME[currentPhase].soft}]}><Feather name="trash-2" size={17} color={PHASE_THEME[currentPhase].ink} /></View>
+        <View style={styles.rowText}><Text style={styles.rowTitle}>{translate(settings.language,"delete_account")}</Text></View>
+        <Feather name="chevron-right" size={18} color={PHASE_THEME[currentPhase].ink} />
+      </TouchableOpacity>
+      <Modal visible={deleting} transparent animationType="fade" onRequestClose={()=>{if(!deleteBusy)setDeleting(false);}}>
+        <View style={styles.backdrop}><View testID="delete-sheet" style={[styles.sheet,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
+          <Text style={[styles.sheetTitle,rtl&&{textAlign:"right"}]}>{translate(settings.language,"delete_account")}</Text>
+          <Text style={[styles.rowValue,{color:BASE_THEME.dark,fontSize:14,lineHeight:21},rtl&&{textAlign:"right"}]}>{translate(settings.language,"delete_account_body")}</Text>
+          <Text style={styles.fieldLabel}>{translate(settings.language,"delete_account_type")}</Text>
+          <TextInput testID="delete-confirm-input" accessibilityLabel={translate(settings.language,"delete_account_type")} value={confirmText} onChangeText={setConfirmText} autoCapitalize="characters" autoCorrect={false} style={[styles.field,{borderColor:PHASE_THEME[currentPhase].pill}]}/>
+          {deleteError?<Text accessibilityRole="alert" style={{color:BASE_THEME.ink,marginTop:8,fontFamily:FONT_BODY}}>{deleteError}</Text>:null}
+          <TouchableOpacity testID="delete-confirm" accessibilityRole="button" disabled={deleteBusy||confirmText.trim().toUpperCase()!==translate(settings.language,"delete_account_word")} onPress={async()=>{
+            setDeleteBusy(true);setDeleteError("");
+            try{await deleteAccount();setDeleting(false);router.replace("/");}
+            catch{setDeleteError(translate(settings.language,"delete_account_failed"));}
+            finally{setDeleteBusy(false);}
+          }} style={[styles.saveButton,{backgroundColor:BASE_THEME.dark,opacity:deleteBusy||confirmText.trim().toUpperCase()!==translate(settings.language,"delete_account_word")?0.4:1}]}><Text style={{color:"#fff",fontFamily:FONT_BOLD}}>{translate(settings.language,"delete_account_button")}</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" disabled={deleteBusy} onPress={()=>setDeleting(false)} style={styles.editLink}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink}]}>{translate(settings.language,"cancel")}</Text></TouchableOpacity>
+        </View></View>
+      </Modal>
       <Modal visible={editing!==null} transparent animationType="fade" onRequestClose={()=>{if(!saving)setEditing(null);}}>
         <View style={styles.backdrop}><View style={[styles.sheet,{backgroundColor:PHASE_THEME[currentPhase].card}]}>
           <Text style={[styles.sheetTitle,rtl&&{textAlign:"right"}]}>{editing==="cycle"?c("editCycle"):c("editProfile")}</Text>
@@ -123,7 +167,7 @@ export default function ProfileScreen() {
           </>:<>
             <Text style={styles.fieldLabel}>{c("name")}</Text><TextInput accessibilityLabel={c("name")} value={name} onChangeText={setName} maxLength={80} style={[styles.field,{borderColor:PHASE_THEME[currentPhase].pill,backgroundColor:PHASE_THEME[currentPhase].card},rtl&&{textAlign:"right"}]}/>
           </>}
-          {error?<Text accessibilityRole="alert" style={{color:"#8B3D55",marginTop:8,fontFamily:FONT_BODY}}>{error}</Text>:null}
+          {error?<Text accessibilityRole="alert" style={{color:BASE_THEME.ink,marginTop:8,fontFamily:FONT_BODY}}>{error}</Text>:null}
           <TouchableOpacity testID="profile-save-settings" accessibilityRole="button" disabled={saving} onPress={persist} style={[styles.saveButton,{backgroundColor:PHASE_THEME[currentPhase].ink,opacity:saving?0.5:1}]}><Text style={{color:"#fff",fontFamily:FONT_BOLD}}>{c("save")}</Text></TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={()=>setEditing(null)} style={styles.editLink}><Text style={[styles.editText,{color:PHASE_THEME[currentPhase].ink}]}>{translate(settings.language,"cancel")}</Text></TouchableOpacity>
         </View></View>

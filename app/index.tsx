@@ -1,4 +1,5 @@
 
+import LoadingState from "@/components/LoadingState";
 import { BASE_THEME, GLASS_SURFACE, PHASE_THEME } from "@/lib/phaseTheme";
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
@@ -22,7 +23,8 @@ import MoodFace from "@/components/MoodFace";
 import { Redirect, useRouter } from "expo-router";
 import { useCycle, Phase, type DailyLog } from "@/context/CycleContext";
 import TipLibrary from "@/components/TipLibrary";
-import { getTipsForPhase } from "@/data/tipLibrary";
+import { preferredDailyTip } from "@/lib/tipSelection";
+import { publishedArticles } from "@/data/articles";
 import { phaseRange, phaseArc, phaseForCycleDay } from "@/lib/cycleCalendar";
 import { completionLabel } from "@/lib/mooniiCompletionLabels";
 import { onboardingText } from "@/lib/onboardingI18n";
@@ -74,6 +76,10 @@ const WHEEL_R = 90;
 const WHEEL_SIZE = 260;
 const WHEEL_CENTER = 130;
 const WHEEL_C = 2 * Math.PI * WHEEL_R;
+// Energy label per phase, using the existing energy strings: rest (low),
+// rising (medium), peak (high), wind-down (medium). Design spec §4.
+const PHASE_ENERGY: Record<Phase, string> = { menstrual: "energy_low", follicular: "energy_medium", ovulatory: "energy_high", luteal: "energy_medium" };
+
 const MOODS = [
   { id: "energised", label: "Energised", icon: "activity" as const },
   { id: "happy", label: "Happy", icon: "sun" as const },
@@ -203,6 +209,7 @@ function MoodChip({
   mood,
   selected,
   phaseColor,
+  phase,
   language,
   onPress,
 }: {
@@ -210,18 +217,23 @@ function MoodChip({
   language: string;
   selected: boolean;
   phaseColor: string;
+  phase: Phase;
   onPress: () => void;
 }) {
+  const t = PHASE_THEME[phase];
   return (
     <TouchableOpacity
       onPress={() => {
         onPress();
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: selected }}
       style={[
         styles.moodChip,
+        { backgroundColor: t.bg, borderColor: t.pill },
         selected && {
-          backgroundColor: phaseColor + "18",
+          backgroundColor: t.pill,
           borderColor: phaseColor,
           borderWidth: 1.5,
         },
@@ -247,6 +259,7 @@ function ChipRow({
   options,
   selected,
   phaseColor,
+  phase,
   language,
   onPress,
 }: {
@@ -254,9 +267,11 @@ function ChipRow({
   language: string;
   selected: string[];
   phaseColor: string;
+  phase: Phase;
   onPress: (v: string) => void;
   single?: boolean;
 }) {
+  const t = PHASE_THEME[phase];
   return (
     <View style={styles.chipsWrap}>
       {options.map((opt) => {
@@ -265,10 +280,13 @@ function ChipRow({
         return (
           <TouchableOpacity
             key={opt}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: isSelected }}
             style={[
               styles.chip,
+              { backgroundColor: t.bg, borderColor: t.pill },
               isSelected && {
-                backgroundColor: phaseColor + "18",
+                backgroundColor: t.pill,
                 borderColor: phaseColor,
                 borderWidth: 1.5,
               },
@@ -301,6 +319,7 @@ function DraggableSlider({
   options,
   selected,
   phaseColor,
+  phase,
   language,
   onChange,
   rtl,
@@ -308,10 +327,12 @@ function DraggableSlider({
   options: string[];
   selected: string;
   phaseColor: string;
+  phase: Phase;
   language: string;
   onChange: (value: string) => void;
   rtl: boolean;
 }) {
+  const t = PHASE_THEME[phase];
   const trackRef = React.useRef<View>(null);
   const [trackWidth, setTrackWidth] = React.useState(0);
 
@@ -339,6 +360,9 @@ function DraggableSlider({
     })
   ).current;
 
+  // D8: an untouched slider shows no value (no thumb, no fill) instead of
+  // looking preset to the lowest option.
+  const isSet = options.includes(selected);
   const activeIndex = Math.max(0, options.indexOf(selected));
   const ratio = options.length > 1 ? activeIndex / (options.length - 1) : 0;
   const thumbLeft = rtl ? (1 - ratio) * trackWidth : ratio * trackWidth;
@@ -347,12 +371,12 @@ function DraggableSlider({
     <View style={styles.sliderWrap}>
       <View
         ref={trackRef}
-        style={styles.sliderTrack}
+        style={[styles.sliderTrack, { backgroundColor: t.soft }]}
         onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
         {...panResponder.panHandlers}
       >
-        <View style={[styles.sliderFill, { width: `${ratio * 100}%`, backgroundColor: phaseColor + "40" }]} />
-        <View style={[styles.sliderThumb, { left: Math.max(0, thumbLeft - 10), backgroundColor: phaseColor }]} />
+        {isSet ? <View style={[styles.sliderFill, { width: `${ratio * 100}%`, backgroundColor: t.accent, ...(rtl ? { left: undefined, right: 0 } : null) }]} /> : null}
+        {isSet ? <View style={[styles.sliderThumb, { left: Math.max(0, thumbLeft - 10), backgroundColor: phaseColor }]} /> : null}
       </View>
       <View style={[styles.sliderPoints, rtl && { flexDirection: "row-reverse" }]}>
         {options.map((option) => {
@@ -469,7 +493,7 @@ export function LogModal({
     if(saving) return;
     setSaving(true);setSaveError("");
     try {
-      await onSave({moods,energy:energy?ENERGY_LEVELS.indexOf(energy)+1:0,sleep,movement,nourishment,symptoms,notes:note.trim()});
+      await onSave({moods,energy:energy?ENERGY_LEVELS.indexOf(energy)+1:undefined,sleep:sleep||undefined,movement,nourishment,symptoms,notes:note.trim()});
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onClose();
     } catch(error) { setSaveError(error instanceof Error && error.message==="MOONII_LOG_SYNC_FAILED"?completionLabel(language,"syncFailed"):onboardingText(language,"genericError")); }
@@ -494,16 +518,18 @@ export function LogModal({
           null,
         ]}
       >
-        <View style={styles.handle} />
+        <View style={[styles.handle, { backgroundColor: PHASE_THEME[phase].pill }]} />
 
         <View style={styles.sheetHeader}>
           <Text style={[styles.sheetTitle, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{title ?? translate(language, "today_log")}</Text>
           <TouchableOpacity
             onPress={onClose}
-            style={styles.closeBtn}
+            accessibilityRole="button"
+            accessibilityLabel={translate(language, "cancel")}
+            style={[styles.closeBtn, { backgroundColor: PHASE_THEME[phase].soft }]}
             activeOpacity={0.7}
           >
-            <Feather name="x" size={18} color={BASE_THEME.muted} />
+            <Feather name="x" size={18} color={PHASE_THEME[phase].ink} />
           </TouchableOpacity>
         </View>
 
@@ -522,6 +548,7 @@ export function LogModal({
                 language={language}
                 selected={moods.includes(m.id)}
                 phaseColor={phaseColor}
+                phase={phase}
                 onPress={() => setMoods((prev) => toggle(prev, m.id))}
               />
             ))}
@@ -531,8 +558,9 @@ export function LogModal({
 
           <DraggableSlider
             options={ENERGY_LEVELS}
-            selected={energy || ENERGY_LEVELS[0]}
+            selected={energy}
             phaseColor={phaseColor}
+            phase={phase}
             language={language}
             rtl={isRTL(language)}
             onChange={(value) => setEnergy(value)}
@@ -542,8 +570,9 @@ export function LogModal({
 
           <DraggableSlider
             options={SLEEP_OPTIONS}
-            selected={sleep || SLEEP_OPTIONS[0]}
+            selected={sleep}
             phaseColor={phaseColor}
+            phase={phase}
             language={language}
             rtl={isRTL(language)}
             onChange={(value) => setSleep(value)}
@@ -556,6 +585,7 @@ export function LogModal({
             language={language}
             selected={movement}
             phaseColor={phaseColor}
+            phase={phase}
             onPress={(v) => setMovement((prev) => toggle(prev, v))}
           />
 
@@ -566,6 +596,7 @@ export function LogModal({
             language={language}
             selected={nourishment}
             phaseColor={phaseColor}
+            phase={phase}
             onPress={(v) => setNourishment((prev) => toggle(prev, v))}
           />
 
@@ -576,6 +607,7 @@ export function LogModal({
             language={language}
             selected={symptoms}
             phaseColor={phaseColor}
+            phase={phase}
             onPress={(v) =>
               setSymptoms((prev) =>
                 v === "None"
@@ -592,7 +624,7 @@ export function LogModal({
 
           <Text style={[styles.sheetSection, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}>{translate(language, "anything")}</Text>
 
-          <View style={styles.noteWrap}>
+          <View style={[styles.noteWrap, { backgroundColor: PHASE_THEME[phase].bg, borderColor: PHASE_THEME[phase].pill }]}>
             <TextInput
               testID="daily-log-note"
               style={[styles.noteInput, isRTL(language) ? { textAlign: "right", writingDirection: "rtl" } : null]}
@@ -606,7 +638,7 @@ export function LogModal({
             />
           </View>
 
-          {saveError?<Text accessibilityRole="alert" style={{color:"#8B3D55",fontFamily:FONT_BODY,marginBottom:10}}>{saveError}</Text>:null}
+          {saveError?<Text accessibilityRole="alert" style={{color:BASE_THEME.ink,fontFamily:FONT_BODY,marginBottom:10}}>{saveError}</Text>:null}
           <TouchableOpacity
             testID="daily-log-save"
             disabled={saving}
@@ -644,6 +676,11 @@ export default function HomeScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [localeVisible, setLocaleVisible] = useState(false);
   const [remindersVisible,setRemindersVisible]=useState(false);
+  // F5: record that a period started (today or up to 7 days back).
+  const [periodVisible,setPeriodVisible]=useState(false);
+  const [periodOffset,setPeriodOffset]=useState(0);
+  const [periodSaving,setPeriodSaving]=useState(false);
+  const [periodError,setPeriodError]=useState("");
 
   // Wheel interactivity: hovering the wheel grows it slightly; hovering or
   // tapping a phase tab previews that phase (its arc thickens, the others
@@ -674,7 +711,7 @@ export default function HomeScreen() {
     [saveLog, today],
   );
 
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) {
     // Signed-out visitors meet the public onboarding site first; its CTAs
     // lead into the existing /onboarding flow. A signed-in user who has
@@ -707,35 +744,7 @@ export default function HomeScreen() {
   // The cycle phase organises the library; it does not predict how someone feels.
   const theme=PHASE_THEME[shownPhase];
   const rtl=isRTL(settings.language);
-  const phaseTips = getTipsForPhase(shownPhase, settings.region);
-  const dayOfYear = Math.floor(
-    (Date.UTC(nowLocal.getFullYear(), nowLocal.getMonth(), nowLocal.getDate()) -
-      Date.UTC(nowLocal.getFullYear(), 0, 0)) / 86400000,
-  );
-  const checkInSignals = existingLog ? [
-    ...(existingLog.moods ?? []),
-    ...(existingLog.symptoms ?? []),
-    existingLog.sleep ?? "",
-  ].join(" ").toLowerCase() : "";
-  const scoredTips = phaseTips.map((tip) => {
-    let score = 0;
-    const energy = String(tip.energy).toLowerCase();
-    const symptoms = String(tip.symptoms).toLowerCase();
-    if (existingLog?.energy) {
-      if (existingLog.energy <= 2 && energy.includes("low")) score += 2;
-      if (existingLog.energy >= 4 && energy.includes("high")) score += 2;
-      if (existingLog.energy === 3 && energy.includes("medium")) score += 1;
-    }
-    if (existingLog?.sleep && ["poor", "broken"].includes(existingLog.sleep.toLowerCase()) && tip.pillar === "Mind") score += 2;
-    if (existingLog?.moods?.some((mood) => ["anxious", "irritable", "withdrawn"].includes(mood)) && tip.pillar === "Mind") score += 2;
-    if (checkInSignals && symptoms && symptoms.split(/[\\/|,]+/).some((signal) => signal.trim().length > 3 && checkInSignals.includes(signal.trim()))) score += 3;
-    return { tip, score };
-  });
-  const bestScore = scoredTips.reduce((best, item) => Math.max(best, item.score), 0);
-  const dailyTipPool = existingLog && bestScore > 0
-    ? scoredTips.filter((item) => item.score === bestScore).map((item) => item.tip)
-    : phaseTips;
-  const dailyTip = dailyTipPool.length ? dailyTipPool[dayOfYear % dailyTipPool.length] : undefined;
+  const dailyTip = preferredDailyTip(shownPhase, settings.region, existingLog);
 
   const greeting = (() => {
     const h = new Date().getHours();
@@ -878,37 +887,39 @@ export default function HomeScreen() {
         ):null}
 
         <AnimatedCard delay={240}>
-          <View style={[styles.snapshot,{backgroundColor:theme.card,shadowColor:theme.accent}]}><Text style={[styles.snapshotTitle,{color:theme.dark}]}>{translate(settings.language,`phase_desc_${shownPhase}`)}</Text><View style={[styles.snapshotInsight,{backgroundColor:theme.pill,borderLeftColor:theme.ink}]}><Text style={[styles.snapshotLabel,{color:theme.ink}]}>{translate(settings.language,"today_insight")}</Text><Text style={[styles.snapshotText,{color:theme.dark}]}>{translate(settings.language,`insight_${shownPhase}`)}</Text></View></View>
+          {(()=>{
+            // D4: "PHASE n · DAY x OF y" + energy chip + phase title + insight.
+            const order:Phase[]=["menstrual","follicular","ovulatory","luteal"];
+            const range=phaseRange(shownPhase,settings.cycleLength,settings.periodLength);
+            const position=range?translate(settings.language,"phase_position",{n:order.indexOf(shownPhase)+1,x:Math.min(range[1],Math.max(range[0],shownDay))-range[0]+1,y:range[1]-range[0]+1}):"";
+            const energyKey=PHASE_ENERGY[shownPhase];
+            return <View testID="phase-card" style={[styles.snapshot,{backgroundColor:theme.card,shadowColor:theme.accent}]}>
+              <View style={[styles.snapshotTop,rtl&&{flexDirection:"row-reverse"}]}>
+                <Text testID="phase-position" style={[styles.snapshotEyebrow,{color:theme.ink},labelTracking(settings.language)]}>{position}</Text>
+                <View style={[styles.energyChip,{backgroundColor:theme.pill,borderColor:theme.soft}]}><Text style={[styles.energyChipText,{color:theme.ink}]}>{translate(settings.language,energyKey)}</Text></View>
+              </View>
+              <Text style={[styles.snapshotTitle,{color:theme.dark},rtl&&{textAlign:"right"}]}>{translate(settings.language,`phase_desc_${shownPhase}`)}</Text>
+              <View style={[styles.snapshotInsight,{backgroundColor:theme.pill,borderLeftColor:theme.ink}]}><Text style={[styles.snapshotLabel,{color:theme.ink}]}>{translate(settings.language,"today_insight")}</Text><Text style={[styles.snapshotText,{color:theme.dark}]}>{translate(settings.language,`insight_${shownPhase}`)}</Text></View>
+            </View>;
+          })()}
         </AnimatedCard>
 
 
 
         <AnimatedCard delay={280}>
-          <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTipId={dailyTip?.id} />
-          <TouchableOpacity onPress={() => router.push("/pillars")} activeOpacity={0.75} style={{ alignSelf: "flex-start", paddingVertical: 8, paddingHorizontal: 2 }}>
-            <Text style={{ color: BASE_THEME.muted, fontFamily: FONT_MEDIUM, fontSize: 12 }}>{translate(settings.language, "nav_pillars")}  ›</Text>
-          </TouchableOpacity>
+          <TipLibrary phase={shownPhase} region={settings.region} language={settings.language} compact preferredTip={dailyTip} />
         </AnimatedCard>
 
         <AnimatedCard delay={320}>
-          <Text style={[styles.sectionLabel, labelTracking(settings.language)]}>{translate(settings.language, "daily_log")}</Text>
-
-          <View style={[styles.logCard,{backgroundColor:theme.card,shadowColor:theme.accent}]}>
+          {/* D6: one card — heading + status, then either the summary or the check-in action. */}
+          <View testID="daily-log-card" style={[styles.logCard,{backgroundColor:theme.card,shadowColor:theme.accent}]}>
+            <View style={[styles.logHeader,rtl&&{flexDirection:"row-reverse"}]}>
+              <Text style={[styles.logHeading,{color:theme.dark}]}>{translate(settings.language, "daily_log")}</Text>
+              <Text testID="daily-log-status" style={[styles.logStatus,{color:theme.ink},labelTracking(settings.language)]}>{translate(settings.language, isLogged ? "logged_status" : "not_logged")}</Text>
+            </View>
             {isLogged ? (
               <>
-                <View style={styles.logStatusRow}>
-                  <View
-                    style={[
-                      styles.logStatusDot,
-                      { backgroundColor: theme.ink },
-                    ]}
-                  />
-                  <Text style={[styles.logStatus, { color: theme.ink }]}>
-                    {translate(settings.language, "checked_in")}
-                  </Text>
-                </View>
-
-                <Text style={styles.logSummaryLine}>
+                <Text style={[styles.logSummaryLine,{color:theme.dark},rtl&&{textAlign:"right"}]}>
                   {existingLog?.moods?.length
                     ? existingLog.moods.slice(0, 3).map((moodId: string) => {
                         const mood = MOODS.find((item) => item.id === moodId);
@@ -916,38 +927,33 @@ export default function HomeScreen() {
                       }).join(", ")
                     : translate(settings.language, "log_saved")}
                 </Text>
-
                 <TouchableOpacity
-                  style={[
-                    styles.logUpdateBtn,
-                    { borderColor: phaseColor + "50" },
-                  ]}
+                  accessibilityRole="button"
+                  style={[styles.logUpdateBtn, { borderColor: theme.ink }]}
                   onPress={() => {
                     setModalVisible(true);
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   }}
                   activeOpacity={0.7}
                 >
-                  <Feather
-                    name="edit-2"
-                    size={12}
-                    color={phaseColor}
-                    style={{ marginRight: 6 }}
-                  />
-                  <Text style={[styles.logUpdateText, { color: phaseColor }]}>
-                    {translate(settings.language, "update_log")}
-                  </Text>
+                  <Feather name="edit-2" size={12} color={theme.ink} style={{ marginRight: 6 }} />
+                  <Text style={[styles.logUpdateText, { color: theme.ink }]}>{translate(settings.language, "update_log")}</Text>
                 </TouchableOpacity>
               </>
             ) : (
-              <>
-                <TouchableOpacity testID="daily-log-cta" accessibilityRole="button" onPress={()=>{setModalVisible(true);Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);}} activeOpacity={0.85} style={[styles.logTrigger,{backgroundColor:theme.card,shadowColor:theme.accent},rtl&&{flexDirection:"row-reverse"}]}>
-                  <View style={{flex:1}}><Text style={[styles.snapshotLabel,{color:theme.ink},rtl&&{textAlign:"right"}]}>{translate(settings.language,"check_in")}</Text><Text style={[styles.logTriggerTitle,{color:theme.dark},rtl&&{textAlign:"right"}]}>{translate(settings.language,"log_today")}</Text><Text style={[styles.logHint,{textAlign:rtl?"right":"left",color:theme.ink}]}>{translate(settings.language,"log_hint")}</Text></View>
-                  <View style={[styles.logPlus,{backgroundColor:theme.ink}]}><Feather name="plus" size={22} color="#fff"/></View>
-                </TouchableOpacity>
-              </>
+              <TouchableOpacity testID="daily-log-cta" accessibilityRole="button" accessibilityLabel={translate(settings.language,"log_today")} onPress={()=>{setModalVisible(true);Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);}} activeOpacity={0.85} style={[styles.logTriggerRow,rtl&&{flexDirection:"row-reverse"}]}>
+                <View style={{flex:1}}>
+                  <Text style={[styles.logTriggerTitle,{color:theme.dark},rtl&&{textAlign:"right"}]}>{translate(settings.language,"log_today")}</Text>
+                  <Text style={[styles.logHint,{color:theme.ink},rtl&&{textAlign:"right"}]}>{translate(settings.language,"log_hint")}</Text>
+                </View>
+                <View style={[styles.logPlus,{backgroundColor:theme.ink}]}><Feather name="plus" size={22} color="#fff"/></View>
+              </TouchableOpacity>
             )}
           </View>
+          <TouchableOpacity testID="period-started" accessibilityRole="button" onPress={()=>setPeriodVisible(true)} style={[styles.periodButton,{borderColor:theme.soft,backgroundColor:theme.card},rtl&&{flexDirection:"row-reverse"}]}>
+            <Feather name="droplet" size={15} color={PHASE_THEME.menstrual.ink}/>
+            <Text style={[styles.periodButtonText,{color:theme.dark}]}>{translate(settings.language,"period_started")}</Text>
+          </TouchableOpacity>
         </AnimatedCard>
         {!isDesktop?(
         <AnimatedCard delay={220}>
@@ -967,7 +973,7 @@ export default function HomeScreen() {
             <Image source={require("../assets/design-reference/community-three-women.png")} style={{ width: 60, height: 60 }} resizeMode="contain" />
             <View style={{ flex: 1 }}>
               <Text style={{ color: theme.dark, fontFamily: FONT_BOLD, fontSize: 14 }}>{translate(settings.language, "nav_community")}</Text>
-              <Text style={{ color: theme.ink, fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, "articles_intro")}</Text>
+              <Text style={{ color: theme.ink, fontFamily: FONT_BODY, fontSize: 12 }}>{translate(settings.language, publishedArticles().length ? "articles_intro" : "articles_coming_soon")}</Text>
             </View>
             <Feather name="chevron-right" size={18} color={theme.ink} />
           </Hoverable>
@@ -978,6 +984,41 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
+      <Modal visible={periodVisible} transparent animationType="fade" onRequestClose={()=>setPeriodVisible(false)}>
+        <View style={styles.localeBackdrop}>
+          <View testID="period-sheet" style={[styles.localeSheet,{backgroundColor:theme.card}]}>
+            <View style={styles.localeHeader}>
+              <Text style={[styles.localeTitle,{color:theme.dark}]}>{translate(settings.language,"period_confirm_title")}</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"cancel")} onPress={()=>setPeriodVisible(false)}><Feather name="x" size={20} color={theme.ink}/></TouchableOpacity>
+            </View>
+            <Text style={[styles.snapshotText,{color:theme.dark,marginBottom:14},rtl&&{textAlign:"right"}]}>{translate(settings.language,"period_confirm_body")}</Text>
+            <View style={styles.periodDays}>
+              {Array.from({length:8},(_,n)=>n).map((n)=>{
+                const label=n===0?translate(settings.language,"period_today"):n===1?translate(settings.language,"period_yesterday"):translate(settings.language,"period_days_ago",{n});
+                const selected=periodOffset===n;
+                return <Pressable key={n} testID={`period-offset-${n}`} accessibilityRole="radio" accessibilityState={{selected}} onPress={()=>setPeriodOffset(n)} style={[styles.periodDay,{borderColor:selected?PHASE_THEME.menstrual.ink:theme.soft,backgroundColor:selected?PHASE_THEME.menstrual.pill:"transparent"}]}><Text style={[styles.periodDayText,{color:selected?PHASE_THEME.menstrual.ink:theme.dark}]}>{label}</Text></Pressable>;
+              })}
+            </View>
+            {periodError?<Text accessibilityRole="alert" style={{color:BASE_THEME.ink,fontFamily:FONT_BODY,marginTop:10}}>{periodError}</Text>:null}
+            <TouchableOpacity testID="period-confirm" accessibilityRole="button" disabled={periodSaving} onPress={async()=>{
+              setPeriodSaving(true);setPeriodError("");
+              const d=new Date();d.setDate(d.getDate()-periodOffset);
+              const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+              try{
+                // Only the cycle anchor changes; daily logs are never touched.
+                await updateSettings({lastPeriodStart:iso});
+                setPeriodVisible(false);setPeriodOffset(0);setSelectedPhase(null);setSelectedDay(null);
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              }catch{
+                // Saved on this device; the upload is queued and retried.
+                setPeriodVisible(false);setPeriodOffset(0);setSelectedPhase(null);setSelectedDay(null);
+              }finally{setPeriodSaving(false);}
+            }} style={[styles.localeDone,{backgroundColor:PHASE_THEME.menstrual.ink,opacity:periodSaving?0.6:1}]}>
+              <Text style={styles.localeDoneText}>{translate(settings.language,"period_confirm_button")}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       <Modal visible={remindersVisible} transparent animationType="fade" onRequestClose={()=>setRemindersVisible(false)}><View style={styles.localeBackdrop}><View style={[styles.localeSheet,{backgroundColor:theme.card}]}><View style={styles.localeHeader}><Text style={[styles.localeTitle,{color:theme.dark}]}>{completionLabel(settings.language,"reminders")}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={translate(settings.language,"done")} onPress={()=>setRemindersVisible(false)}><Feather name="x" size={20} color={theme.ink}/></TouchableOpacity></View><Text style={[styles.snapshotText,{color:theme.dark,marginBottom:12},rtl&&{textAlign:"right"}]}>{completionLabel(settings.language,"reminderBody")}</Text>{settings.notificationsEnabled&&!isLogged?<TouchableOpacity testID="reminder-check-in" onPress={()=>{setRemindersVisible(false);setModalVisible(true);}} style={[styles.localeDone,{backgroundColor:theme.ink}]}><Text style={styles.localeDoneText}>{translate(settings.language,"log_today")}</Text></TouchableOpacity>:<Text style={[styles.snapshotText,{color:theme.ink}]}>{isLogged?translate(settings.language,"log_saved"):completionLabel(settings.language,"disabled")}</Text>}<TouchableOpacity accessibilityRole="button" onPress={()=>{setRemindersVisible(false);router.push("/profile");}} style={{paddingVertical:14,alignItems:"center"}}><Text style={[styles.snapshotText,{color:theme.ink}]}>{translate(settings.language,"preferences")}</Text></TouchableOpacity></View></View></Modal>
       <Modal visible={localeVisible} transparent animationType="fade" onRequestClose={() => setLocaleVisible(false)}>
         <View style={styles.localeBackdrop}>
@@ -1034,7 +1075,7 @@ const styles = StyleSheet.create({
   localeSection: { fontFamily: FONT_BOLD, fontSize: 10, letterSpacing: 1.4, color: BASE_THEME.muted, marginTop: 14, marginBottom: 5 },
   localeOption: { minHeight: 39, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: BASE_THEME.pill, paddingVertical: 7 },
   localeOptionText: { fontFamily: FONT_BODY, fontSize: 13, color: BASE_THEME.dark },
-  localeDone: { backgroundColor: BASE_THEME.accent, borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
+  localeDone: { backgroundColor: BASE_THEME.ink, borderRadius: 14, padding: 12, alignItems: "center", marginTop: 12 },
   localeDoneText: { fontFamily: FONT_BOLD, color: "#fff", fontSize: 13 },
   ambient:{position:"absolute",width:460,height:460,borderRadius:230,top:-130,left:-100,opacity:0.4},
   ambientSecondary:{position:"absolute",width:300,height:300,borderRadius:150,bottom:-80,right:-80,opacity:0.18},
@@ -1045,7 +1086,11 @@ const styles = StyleSheet.create({
   calendarSub:{fontFamily:FONT_BODY,fontSize:11,marginTop:2},
   calendarMonth:{fontFamily:FONT_MEDIUM,fontSize:10},
   snapshot:{backgroundColor:BASE_THEME.card,borderWidth:1,borderColor:BASE_THEME.border,borderRadius:22,padding:20,marginBottom:16,shadowColor:BASE_THEME.accent,shadowOpacity:0.25,shadowRadius:20,shadowOffset:{width:0,height:4},elevation:2},
-  snapshotTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:22,marginBottom:12},
+  snapshotTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:28,lineHeight:32,marginBottom:12},
+  snapshotTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:6},
+  snapshotEyebrow:{fontFamily:FONT_BOLD,fontSize:10,letterSpacing:2,textTransform:"uppercase",flexShrink:1},
+  energyChip:{borderRadius:50,borderWidth:1,paddingHorizontal:12,paddingVertical:5},
+  energyChipText:{fontFamily:FONT_MEDIUM,fontSize:12},
   snapshotInsight:{borderRadius:14,borderLeftWidth:3,padding:13},
   snapshotLabel:{fontFamily:FONT_BOLD,fontSize:10,marginBottom:5},
   snapshotText:{fontFamily:FONT_BODY,fontSize:13,lineHeight:21},
@@ -1222,8 +1267,16 @@ const styles = StyleSheet.create({
   },
 
   logTrigger:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,minHeight:58,padding:16,borderRadius:20,marginBottom:16,backgroundColor:BASE_THEME.card,borderWidth:1,borderColor:BASE_THEME.border,shadowColor:BASE_THEME.accent,shadowOpacity:0.25,shadowRadius:20,shadowOffset:{width:0,height:4},elevation:2},
-  logTriggerTitle:{fontFamily: FONT_HEADING, fontWeight: "300",fontSize:23,marginBottom:4},
-  logPlus:{width:40,height:40,borderRadius:20,alignItems:"center",justifyContent:"center"},
+  logTriggerTitle:{fontFamily: FONT_MEDIUM,fontSize:16,marginBottom:4},
+  logPlus:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center"},
+  logHeader:{flexDirection:"row",alignItems:"baseline",justifyContent:"space-between",gap:10,marginBottom:12},
+  logHeading:{fontFamily:FONT_HEADING,fontWeight:"300",fontSize:28,lineHeight:32},
+  logTriggerRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12,minHeight:48},
+  periodButton:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,borderWidth:1,borderRadius:50,paddingVertical:12,paddingHorizontal:18,marginBottom:20,minHeight:44},
+  periodButtonText:{fontFamily:FONT_MEDIUM,fontSize:14},
+  periodDays:{flexDirection:"row",flexWrap:"wrap",gap:8,marginBottom:6},
+  periodDay:{borderWidth:1,borderRadius:50,paddingVertical:9,paddingHorizontal:14,minHeight:40,justifyContent:"center"},
+  periodDayText:{fontFamily:FONT_MEDIUM,fontSize:13},
   logCard: { ...GLASS_SURFACE,  borderWidth: 1, borderColor: BASE_THEME.border, backgroundColor: BASE_THEME.card,
     borderRadius: 22,
     padding: 22,
@@ -1373,6 +1426,9 @@ const styles = StyleSheet.create({
     fontFamily: FONT_BOLD,
     fontSize: 9,
     letterSpacing: 2.5,
+    // Section eyebrows are small caps labels; pillar names themselves are
+    // stored in Title Case (D1) and only uppercased in this eyebrow style.
+    textTransform: "uppercase",
     color: BASE_THEME.muted,
     marginLeft: 24,
     marginBottom: 10,
@@ -1412,7 +1468,7 @@ const styles = StyleSheet.create({
   // "ery low", "Poor" lost its P).
   sliderPoints: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginTop: 24 },
   sliderPoint: { flex: 1, alignItems: "center", gap: 5, minWidth: 0 },
-  sliderLabel: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 8, textAlign: "center", lineHeight: 11 },
+  sliderLabel: { color: BASE_THEME.muted, fontFamily: FONT_BODY, fontSize: 10, textAlign: "center", lineHeight: 13 },
   chipsWrap: {
     flexDirection: "row",
     flexWrap: "wrap",

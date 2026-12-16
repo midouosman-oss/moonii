@@ -43,6 +43,6 @@ const styles = StyleSheet.create({
   rtlDir: { writingDirection: "rtl" },
   title: { color: BASE_THEME.dark, fontSize: 34, fontFamily: FONT_HEADING, fontWeight: "300", marginTop: 24, marginBottom: 12, textAlign: "center" },
   body: { color: BASE_THEME.muted, fontSize: 15, lineHeight: 24, textAlign: "center", marginBottom: 40 },
-  cta: { backgroundColor: BASE_THEME.accent, borderRadius: 30, paddingVertical: 16, alignItems: "center" },
+  cta: { backgroundColor: BASE_THEME.ink, borderRadius: 30, paddingVertical: 16, alignItems: "center" },
   ctaText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });

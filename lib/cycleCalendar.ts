@@ -1,7 +1,8 @@
 // Civil-date estimates: never measurements of ovulation or hormone levels.
 export type CalendarPhase = "menstrual" | "follicular" | "ovulatory" | "luteal";
 export const CALENDAR_PHASES: CalendarPhase[] = ["menstrual", "follicular", "ovulatory", "luteal"];
-export const PHASE_COLORS: Record<CalendarPhase, string> = { menstrual: "#C97B96", follicular: "#B8CEC0", ovulatory: "#DFE0B0", luteal: "#E5C4B5" };
+// Phase colours from docs/MANDEEP_DESIGN_SPEC.md §3 (Rose, Terracotta, Sage, Lavender).
+export const PHASE_COLORS: Record<CalendarPhase, string> = { menstrual: "#C97B96", follicular: "#D4906A", ovulatory: "#72AA5A", luteal: "#9272C4" };
 const DAY_MS = 86400000;
 export function civilDay(iso: string | null | undefined): number | null {
   const m = iso?.match(/^(\d{4})-(\d{2})-(\d{2})$/);

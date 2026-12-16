@@ -12,14 +12,13 @@ import { useFonts } from "expo-font";
 // Pages does not serve paths under node_modules — it answers the SPA fallback
 // (index.html, HTTP 200) instead of the font file. Font.loadAsync then gets
 // HTML instead of a font, so Feather icons rendered as empty ☐ boxes and
-// Playfair Display, Tenor Sans and DM Sans fell back to system fonts on the live site. Loading the
+// The brand fonts (now Cormorant Garamond Italic + DM Sans, per
+// docs/MANDEEP_DESIGN_SPEC.md) fell back to system fonts on the live site. Loading the
 // same files from assets/fonts puts them under /assets/assets/fonts/…, which
 // production serves correctly. Family names stay identical, so no other file
 // changes. "feather" (lowercase) is the family @expo/vector-icons registers,
 // so loading it here also means every Feather icon is ready on first paint.
 const BUNDLED_FONTS = {
-  PlayfairDisplay: require("../assets/fonts/PlayfairDisplay.ttf"),
-  TenorSans: require("../assets/fonts/TenorSans-Regular.ttf"),
   CormorantGaramond_300Light_Italic: require("../assets/fonts/CormorantGaramond_300Light_Italic.ttf"),
   DMSans_400Regular: require("../assets/fonts/DMSans_400Regular.ttf"),
   DMSans_500Medium: require("../assets/fonts/DMSans_500Medium.ttf"),
@@ -117,7 +116,6 @@ function AppTabs() {
       <Tabs.Screen name="tips" options={{ href: null }} />
       <Tabs.Screen name="log" options={{ title: "Log", tabBarLabel: translate(settings.language, "nav_log") }} />
       <Tabs.Screen name="profile" options={{ title: "Profile", tabBarLabel: translate(settings.language, "nav_profile") }} />
-      <Tabs.Screen name="app_backup" options={{ href: null }} />
       <Tabs.Screen name="onboarding" options={{ href: null }} />
       <Tabs.Screen name="discover" options={{ href: null }} />
       <Tabs.Screen name="welcome" options={{ href: null }} />

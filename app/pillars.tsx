@@ -1,4 +1,6 @@
 import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
+import LoadingState from "@/components/LoadingState";
+import { PHASE_COLORS as SPEC_PHASE_COLORS } from "@/lib/cycleCalendar";
 import React from "react";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet, View, TouchableOpacity } from "react-native";
@@ -9,15 +11,12 @@ import { useCycle, type Phase } from "@/context/CycleContext";
 import { translate, isRTL } from "@/lib/i18n";
 import { getTipsForPhase, type Tip } from "@/data/tipLibrary";
 import { TipCard } from "@/components/TipLibrary";
+import { preferredDailyTip, useTipSelection } from "@/lib/tipSelection";
+import { localDateKey } from "@/lib/cycleCalendar";
 import { FONT_BODY, FONT_BOLD, FONT_HEADING } from "@/lib/fonts";
 import { useIsDesktop, desktopContentStyle } from "@/lib/layout";
 
-const PHASE_COLORS: Record<Phase, string> = {
-  menstrual: "#C97B96",
-  follicular: "#B8CEC0",
-  ovulatory: "#DFE0B0",
-  luteal: "#E5C4B5",
-};
+const PHASE_COLORS: Record<Phase, string> = SPEC_PHASE_COLORS;
 
 /** The three pillars, exactly Movement / Mind / Nourishment. Cycle is a
  * separate destination and never replaces one of the pillars. */
@@ -31,14 +30,16 @@ export default function PillarsScreen() {
   const insets = useSafeAreaInsets();
   const isDesktop = useIsDesktop();
   const router = useRouter();
-  const { ready, hasOnboarded, settings, currentPhase } = useCycle();
+  const { ready, hasOnboarded, settings, currentPhase, getLog } = useCycle();
+  // Same rule and stored choice as Home, so both screens always show the same tip (F7).
+  const dailyTip = preferredDailyTip(currentPhase, settings.region, getLog(localDateKey()));
+  const selection = useTipSelection(currentPhase, settings.region, dailyTip ? { [dailyTip.pillar]: dailyTip.id } : undefined);
 
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
   const rtl = isRTL(settings.language);
   const phaseColor = PHASE_THEME[currentPhase].ink;
-  const phaseTips = getTipsForPhase(currentPhase, settings.region);
 
   return (
     <ScrollView style={[styles.screen,{backgroundColor:PHASE_THEME[currentPhase].bg}]} contentContainerStyle={[{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: 36 }, desktopContentStyle(isDesktop)]} showsVerticalScrollIndicator={false}>
@@ -50,11 +51,11 @@ export default function PillarsScreen() {
       <Text style={[styles.intro, rtl && styles.rtlText]}>{translate(settings.language, "care_subheading")}</Text>
 
       {PILLARS.map(({ name, key }) => {
-        const tip = phaseTips.find((item) => item.pillar === name);
+        const tip = selection.tipFor(name);
         if (!tip) return null;
         return (
           <View key={name} style={styles.pillarBlock}>
-            <TipCard tip={tip} language={settings.language} compact phase={currentPhase} onOpen={()=>router.push({pathname:"/tips",params:{pillar:name}})}/>
+            <TipCard tip={tip} language={settings.language} compact phase={currentPhase} onOpen={()=>router.push({pathname:"/tips",params:{pillar:name}})} onSwap={selection.canSwap(name)?()=>{void selection.swap(name);}:undefined}/>
           </View>
         );
       })}

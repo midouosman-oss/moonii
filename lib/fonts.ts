@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 
 // ─── Font stacks with non-Latin script fallbacks ─────────────────────────────
 //
-// Playfair Display, Tenor Sans and DM Sans cover Latin (and Cyrillic) only, so Arabic,
+// Cormorant Garamond and DM Sans cover Latin (and Cyrillic) only, so Arabic,
 // Hindi, Bengali and Thai text used to fall back to whatever system font the
 // device happened to have. We now bundle Noto fonts for those four scripts
 // (assets/fonts/, loaded in app/_layout.tsx) and reference them through
@@ -32,13 +32,19 @@ const SCRIPT_BOLD =
 
 const web = Platform.OS === "web";
 
-/** Headings: Playfair Display, matching the approved HTML typography. */
+/**
+ * Signature typeface: Cormorant Garamond Italic (docs/MANDEEP_DESIGN_SPEC.md §2).
+ * Used for the lowercase italic wordmark and display headings; body text is
+ * DM Sans. Script locales fall back to their bundled Noto faces.
+ */
 export const FONT_HEADING = web
-  ? `PlayfairDisplay, ${SCRIPT_REGULAR}, serif`
-  : "PlayfairDisplay";
+  ? `CormorantGaramond_300Light_Italic, ${SCRIPT_REGULAR}, serif`
+  : "CormorantGaramond_300Light_Italic";
 
-/** Brand wordmark: Tenor Sans, matching the approved HTML typography. */
-export const FONT_BRAND = web ? "TenorSans, sans-serif" : "TenorSans";
+/** Wordmark: lowercase Cormorant Garamond Italic, calm and unhurried. */
+export const FONT_BRAND = web
+  ? "CormorantGaramond_300Light_Italic, serif"
+  : "CormorantGaramond_300Light_Italic";
 
 /** Body text: DM Sans Regular. */
 export const FONT_BODY = web

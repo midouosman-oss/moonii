@@ -46,6 +46,7 @@ const mandeepLocalizedBatch39 = read("../data/mandeepLocalizedTipsBatch39.ts");
 const mandeepLocalizedBatch40 = read("../data/mandeepLocalizedTipsBatch40.ts");
 const mandeepLocalizedBatch41 = read("../data/mandeepLocalizedTipsBatch41.ts");
 const mandeepLocalizedBatch42 = read("../data/mandeepLocalizedTipsBatch42.ts");
+const mandeepLocalizedBatch43 = read("../data/mandeepLocalizedTipsBatch43.ts");
 const tipComponent = read("../components/TipLibrary.tsx");
 const onboarding = read("../lib/onboardingI18n.ts");
 
@@ -115,6 +116,7 @@ const mandeepBatch39Start = mandeepLocalizedBatch39.indexOf("export const MANDEE
 const mandeepBatch40Start = mandeepLocalizedBatch40.indexOf("export const MANDEEP_LOCALIZED_TIPS_BATCH40");
 const mandeepBatch41Start = mandeepLocalizedBatch41.indexOf("export const MANDEEP_LOCALIZED_TIPS_BATCH41");
 const mandeepBatch42Start = mandeepLocalizedBatch42.indexOf("export const MANDEEP_LOCALIZED_TIPS_BATCH42");
+const mandeepBatch43Start = mandeepLocalizedBatch43.indexOf("export const MANDEEP_LOCALIZED_TIPS_BATCH43");
 const onStart = onboarding.indexOf("export const ONBOARDING_TRANSLATIONS");
 const ruStart = tipComponent.indexOf("const RU_TIPS");
 const onboardingEnglish = keysIn(localeBlock(onboarding, "en", onStart));
@@ -128,8 +130,8 @@ for (const locale of locales) {
   const tipBlock = locale === "en"
     ? uniqueTipIds
     : [...new Set([
-        ...(locale === "ru" ? idsIn(tipComponent.slice(ruStart, tipComponent.indexOf("};", ruStart))) : []),
-        ...idsIn(localeBlock(localized, locale, tipStart)),
+        // Legacy LOCALIZED_TIPS and the removed RU_TIPS overrides are no
+        // longer served (B3), so they no longer count as coverage.
         ...idsIn(localeBlock(mandeepLocalized, locale, mandeepTipStart)),
         ...idsIn(localeBlock(mandeepLocalizedExtra, locale, mandeepExtraTipStart)),
         ...idsIn(localeBlock(mandeepLocalizedBatch3, locale, mandeepBatch3Start)),
@@ -171,7 +173,8 @@ for (const locale of locales) {
         ...idsIn(localeBlock(mandeepLocalizedBatch39, locale, mandeepBatch39Start)),
         ...idsIn(localeBlock(mandeepLocalizedBatch40, locale, mandeepBatch40Start)),
         ...idsIn(localeBlock(mandeepLocalizedBatch41, locale, mandeepBatch41Start)),
-        ...idsIn(localeBlock(mandeepLocalizedBatch42, locale, mandeepBatch42Start))
+        ...idsIn(localeBlock(mandeepLocalizedBatch42, locale, mandeepBatch42Start)),
+        ...idsIn(localeBlock(mandeepLocalizedBatch43, locale, mandeepBatch43Start))
       ])];
   const covered = locale === "en" ? uniqueTipIds : tipBlock;
   const missing = uniqueTipIds.filter((id) => !covered.includes(id));
@@ -348,6 +351,20 @@ for (const [fileName, fileSrc] of [["lib/i18n.ts", i18nSrc], ["lib/i18nAppLabels
 console.log("Latin-fragment scan done (placeholders and brand/acronym allowlist excluded).");
 
 console.log("This audit reports coverage; missing translations remain visible and are not silently counted as complete.");
+// ─── Release labels (lib/i18nReleaseLabels.ts): same keys, non-empty, 17 locales ─
+{
+  const release = read("../lib/i18nReleaseLabels.ts");
+  const blocks = [...release.matchAll(/^  ([a-z]{2}): \{([\s\S]*?)^  \},/gm)];
+  const keyed = Object.fromEntries(blocks.map((m) => [m[1], Object.fromEntries([...m[2].matchAll(/^    (\w+): "((?:[^"\\]|\\.)*)",?$/gm)].map((k) => [k[1], k[2]]))]));
+  const enKeys = Object.keys(keyed.en ?? {});
+  if (blocks.length !== 17) fail(`lib/i18nReleaseLabels.ts has ${blocks.length} locales, expected 17`);
+  for (const [locale, entries] of Object.entries(keyed)) {
+    const missing = enKeys.filter((k) => !(k in entries) || !entries[k].trim());
+    if (missing.length) fail(`lib/i18nReleaseLabels.ts ${locale} missing: ${missing.join(", ")}`);
+  }
+  console.log(`--- release labels: ${blocks.length} locales x ${enKeys.length} keys checked ---`);
+}
+
 if (failures.length) {
   console.log(`LOCALIZATION AUDIT: ${failures.length} FAILURE(S)`);
   process.exitCode = 1;

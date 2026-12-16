@@ -11,6 +11,16 @@ import React, {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { localDateKey, civilDay, cycleDayForDate, phaseForCycleDay } from "@/lib/cycleCalendar";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import {
+  type LogMap,
+  MAX_AUTO_RETRIES,
+  mergeLogs,
+  sanitizeConflicts,
+  sanitizeLogs,
+  stampLog,
+  tombstone,
+  visibleLogs,
+} from "@/lib/logSync";
 
 export type Phase = "menstrual" | "follicular" | "ovulatory" | "luteal";
 
@@ -49,6 +59,10 @@ interface CycleContextValue {
   getAllLogs: () => Record<string, DailyLog>;
   deleteLog: (dateKey: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** All of this user's Moonii data as a plain object, for download (B8). */
+  exportData: () => Record<string, unknown>;
+  /** Permanently delete the account (server) and this device's copy (B8). */
+  deleteAccount: () => Promise<void>;
 }
 
 const SETTINGS_KEY_PREFIX = "moonii:settings:";
@@ -177,6 +191,59 @@ function syncRemoteState(
   return remoteSyncQueue;
 }
 
+// Read the server copy, merge it with this device's logs date by date and
+// write back only when something changed. Runs on the same queue as settings
+// sync so the two never interleave their read-modify-write cycles.
+function syncLogsRemote(expectedUserId: string, localLogs: LogMap): Promise<LogMap> {
+  let result: LogMap = localLogs;
+  const sync = async () => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (authData.user?.id !== expectedUserId) {
+      throw new Error("Moonii: active account changed before log sync completed.");
+    }
+    const { data: profile, error: readError } = await supabase
+      .from("user_onboarding")
+      .select("responses")
+      .eq("user_id", expectedUserId)
+      .maybeSingle();
+    if (readError) throw readError;
+    const existing =
+      profile?.responses && typeof profile.responses === "object"
+        ? (profile.responses as Record<string, unknown>)
+        : {};
+    const remoteLogs = sanitizeLogs(existing.dailyLogs);
+    const remoteConflicts = sanitizeConflicts(existing.dailyLogConflicts);
+    const { merged, conflicts } = mergeLogs(localLogs, remoteLogs, remoteConflicts);
+    result = merged;
+    const unchanged =
+      JSON.stringify(merged) === JSON.stringify(remoteLogs) &&
+      JSON.stringify(conflicts) === JSON.stringify(remoteConflicts);
+    if (unchanged) return;
+    const { error: writeError } = await supabase.from("user_onboarding").upsert(
+      {
+        user_id: expectedUserId,
+        responses: { ...existing, dailyLogs: merged, dailyLogConflicts: conflicts },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" }
+    );
+    if (writeError) throw writeError;
+  };
+  const run = remoteSyncQueue.then(sync, sync);
+  remoteSyncQueue = run.catch(() => {});
+  return run.then(() => result);
+}
+
+function pendingKey(userId: string): string {
+  return `moonii:sync-pending:${userId}`;
+}
+
+function settingsPendingKey(userId: string): string {
+  return `moonii:sync-pending-settings:${userId}`;
+}
+
 const CycleContext = createContext<CycleContextValue | null>(null);
 
 export function CycleProvider({
@@ -188,7 +255,7 @@ export function CycleProvider({
   const [hasOnboarded, setHasOnboarded] = useState(false);
   const [settings, setSettings] =
     useState<CycleSettings>(DEFAULT_SETTINGS);
-  const [logs, setLogs] = useState<Record<string, DailyLog>>({});
+  const [logs, setLogs] = useState<LogMap>({});
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const currentUserIdRef = useRef<string | null>(null);
   // Mirrors of settings/logs kept in sync with state. Mutations read these
@@ -197,7 +264,39 @@ export function CycleProvider({
   // account's data under another account's key or base a write on
   // superseded settings/logs.
   const settingsRef = useRef<CycleSettings>(DEFAULT_SETTINGS);
-  const logsRef = useRef<Record<string, DailyLog>>({});
+  const logsRef = useRef<LogMap>({});
+  const autoRetriesRef = useRef(0);
+
+  // Upload this device's logs (merged with the server copy) and adopt the
+  // merged result locally. Never throws: on failure the account is flagged as
+  // pending and retried on the next launch, sign-in restore, reconnection or
+  // save. Automatic retries are capped per session to avoid loops.
+  const pushLogsRef = useRef<(userId: string, automatic: boolean) => Promise<boolean>>(
+    async () => false
+  );
+  pushLogsRef.current = async (userId: string, automatic: boolean) => {
+    if (!isSupabaseConfigured || !supabase) return true;
+    if (automatic) {
+      if (autoRetriesRef.current >= MAX_AUTO_RETRIES) return false;
+      autoRetriesRef.current += 1;
+    }
+    try {
+      const merged = await syncLogsRemote(userId, logsRef.current);
+      if (currentUserIdRef.current !== userId) return false;
+      // Edits made while the upload was in flight are merged on top.
+      const next = mergeLogs(logsRef.current, merged).merged;
+      logsRef.current = next;
+      setLogs(next);
+      await AsyncStorage.setItem(logsKey(userId), JSON.stringify(next));
+      await AsyncStorage.removeItem(pendingKey(userId));
+      autoRetriesRef.current = 0;
+      return true;
+    } catch (error) {
+      await AsyncStorage.setItem(pendingKey(userId), "1").catch(() => {});
+      console.warn("Moonii: daily log sync deferred; will retry", error instanceof Error ? error.message : "");
+      return false;
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -214,7 +313,7 @@ export function CycleProvider({
       setSettings(next);
       setHasOnboarded(!!next.lastPeriodStart);
     };
-    const applyLogs = (next: Record<string, DailyLog>) => {
+    const applyLogs = (next: LogMap) => {
       logsRef.current = next;
       setLogs(next);
     };
@@ -258,7 +357,7 @@ export function CycleProvider({
             }
           } catch (error) {
             if (isCurrentLoad(request, userId)) {
-              console.warn("Failed to load moonii data from storage", error);
+              console.warn("Failed to load moonii data from storage", error instanceof Error ? error.message : "");
             }
             applySettings(DEFAULT_SETTINGS);
             applyLogs({});
@@ -303,7 +402,7 @@ export function CycleProvider({
             typeof parsedLogs === "object" &&
             !Array.isArray(parsedLogs)
           ) {
-            applyLogs(parsedLogs);
+            applyLogs(sanitizeLogs(parsedLogs));
           } else {
             applyLogs({});
           }
@@ -311,9 +410,11 @@ export function CycleProvider({
           applyLogs({});
         }
 
-        // Restore only this authenticated account's remote profile when its
-        // local cache is absent. Guard every async boundary against account switches.
-        if ((!rawSettings || !rawLogs) && isSupabaseConfigured && supabase) {
+        // Read this account's remote profile on every load: settings are
+        // restored when the local cache is absent, and daily logs are always
+        // merged date by date so another device's entries are never hidden or
+        // overwritten. Guard every async boundary against account switches.
+        if (isSupabaseConfigured && supabase) {
           const { data: authData, error: authError } = await supabase.auth.getUser();
           if (authError) throw authError;
           if (!isCurrentLoad(request, userId)) return;
@@ -351,25 +452,27 @@ export function CycleProvider({
             if (!isCurrentLoad(request, userId)) return;
           }
 
-          const remoteLogs = responses?.dailyLogs;
-          if (
-            !rawLogs &&
-            remoteLogs &&
-            typeof remoteLogs === "object" &&
-            !Array.isArray(remoteLogs)
-          ) {
-            const restoredLogs = remoteLogs as Record<string, DailyLog>;
-            applyLogs(restoredLogs);
-            await AsyncStorage.setItem(
-              logsKey(userId),
-              JSON.stringify(restoredLogs)
-            );
-            if (!isCurrentLoad(request, userId)) return;
+          const remoteLogs = sanitizeLogs(responses?.dailyLogs);
+          const { merged } = mergeLogs(logsRef.current, remoteLogs);
+          applyLogs(merged);
+          await AsyncStorage.setItem(logsKey(userId), JSON.stringify(merged));
+          if (!isCurrentLoad(request, userId)) return;
+
+          if (await AsyncStorage.getItem(settingsPendingKey(userId))) {
+            void syncRemoteState(userId, { cycleSettings: settingsRef.current })
+              .then(() => AsyncStorage.removeItem(settingsPendingKey(userId)))
+              .catch(() => {});
+          }
+
+          const pending = await AsyncStorage.getItem(pendingKey(userId));
+          if (pending || JSON.stringify(merged) !== JSON.stringify(remoteLogs)) {
+            void pushLogsRef.current(userId, true);
           }
         }
       } catch (error) {
         if (isCurrentLoad(request, userId)) {
-          console.warn("Failed to load moonii data from storage", error);
+          console.warn("Failed to load moonii data from storage", error instanceof Error ? error.message : "");
+          // Offline at launch: a queued upload is retried on reconnection.
         }
       } finally {
         if (isCurrentLoad(request, userId)) setReady(true);
@@ -423,7 +526,7 @@ export function CycleProvider({
     }
 
     void initialize().catch((error) => {
-      console.warn("Moonii: failed to initialize account session", error);
+      console.warn("Moonii: failed to initialize account session", error instanceof Error ? error.message : "");
       if (mounted) setReady(true);
     });
 
@@ -472,8 +575,11 @@ export function CycleProvider({
       if (currentUserIdRef.current !== userId) return;
       try {
         await syncRemoteState(userId, { cycleSettings: next });
+        await AsyncStorage.removeItem(settingsPendingKey(userId));
       } catch (error) {
-        console.warn("Moonii: could not sync cycle settings to Supabase", error);
+        // Saved on this device; queue the upload for the next launch.
+        await AsyncStorage.setItem(settingsPendingKey(userId), "1").catch(() => {});
+        console.warn("Moonii: could not sync cycle settings to Supabase", error instanceof Error ? error.message : "");
         throw error;
       }
     },
@@ -515,8 +621,11 @@ export function CycleProvider({
       if (currentUserIdRef.current !== userId) return;
       try {
         await syncRemoteState(userId, { cycleSettings: next });
+        await AsyncStorage.removeItem(settingsPendingKey(userId));
       } catch (error) {
-        console.warn("Moonii: could not sync cycle settings to Supabase", error);
+        // Saved on this device; queue the upload for the next launch.
+        await AsyncStorage.setItem(settingsPendingKey(userId), "1").catch(() => {});
+        console.warn("Moonii: could not sync cycle settings to Supabase", error instanceof Error ? error.message : "");
         throw error;
       }
     },
@@ -527,17 +636,14 @@ export function CycleProvider({
     async (dateKey: string, data: DailyLog) => {
       const userId = currentUserIdRef.current;
       // Signed out with Supabase configured: never save. Local-only mode
-      // (unconfigured build) has no account — previously this threw, so
-      // the Daily Log could never be saved at all without an account.
+      // (unconfigured build) has no account and saves on this device only.
       if (!userId && isSupabaseConfigured) throw new Error("No authenticated user.");
 
       const currentLogs = logsRef.current;
-      const next = {
+      const previous = currentLogs[dateKey]?.deleted ? {} : currentLogs[dateKey];
+      const next: LogMap = {
         ...currentLogs,
-        [dateKey]: {
-          ...currentLogs[dateKey],
-          ...data,
-        },
+        [dateKey]: stampLog({ ...previous, ...data }),
       };
 
       logsRef.current = next;
@@ -548,32 +654,60 @@ export function CycleProvider({
         JSON.stringify(next)
       );
       if (!userId) return;
-      try { await syncRemoteState(userId, { dailyLogs: next }); } catch { throw new Error("MOONII_LOG_SYNC_FAILED"); }
+      // The entry is safely stored on this device. If the upload fails it is
+      // queued (pending flag) and retried; it is never discarded.
+      await pushLogsRef.current(userId, false);
     },
     []
   );
 
+  const visible = useMemo(() => visibleLogs(logs) as Record<string, DailyLog>, [logs]);
+
   const getLog = useCallback(
-    (dateKey: string) => logs[dateKey],
-    [logs]
+    (dateKey: string) => visible[dateKey],
+    [visible]
   );
 
-  const getAllLogs = useCallback(() => logs, [logs]);
+  const getAllLogs = useCallback(() => visible, [visible]);
 
   const deleteLog = useCallback(
     async (dateKey: string) => {
       const userId = currentUserIdRef.current;
       if (!userId && isSupabaseConfigured) throw new Error("No authenticated user.");
       const currentLogs = logsRef.current;
-      if (!dateKey || !(dateKey in currentLogs)) return;
-      const next = { ...currentLogs };
-      delete next[dateKey];
-      if(userId)await syncRemoteState(userId,{dailyLogs:next});
-      await AsyncStorage.setItem(userId?logsKey(userId):LOCAL_LOGS_KEY,JSON.stringify(next));
-      if(currentUserIdRef.current===userId){logsRef.current=next;setLogs(next);}
+      if (!dateKey || !currentLogs[dateKey] || currentLogs[dateKey].deleted) return;
+      // Signed-in accounts keep a tombstone so the deletion reaches other
+      // devices; local-only mode can simply drop the entry.
+      const next: LogMap = { ...currentLogs };
+      if (userId) next[dateKey] = tombstone();
+      else delete next[dateKey];
+      logsRef.current = next;
+      setLogs(next);
+      await AsyncStorage.setItem(userId ? logsKey(userId) : LOCAL_LOGS_KEY, JSON.stringify(next));
+      if (userId) await pushLogsRef.current(userId, false);
     },
     []
   );
+
+  // Retry a deferred upload when the browser comes back online.
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    const onOnline = () => {
+      const userId = currentUserIdRef.current;
+      if (!userId) return;
+      void AsyncStorage.getItem(pendingKey(userId)).then((pending) => {
+        if (pending && currentUserIdRef.current === userId) void pushLogsRef.current(userId, true);
+      });
+      void AsyncStorage.getItem(settingsPendingKey(userId)).then((pending) => {
+        if (!pending || currentUserIdRef.current !== userId) return;
+        void syncRemoteState(userId, { cycleSettings: settingsRef.current })
+          .then(() => AsyncStorage.removeItem(settingsPendingKey(userId)))
+          .catch(() => {});
+      });
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, []);
 
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
@@ -589,6 +723,7 @@ export function CycleProvider({
       await AsyncStorage.multiRemove([LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY, "moonii:onboarding-draft:local"]).catch(() => {});
     }
     currentUserIdRef.current = null;
+    autoRetriesRef.current = 0;
     settingsRef.current = DEFAULT_SETTINGS;
     logsRef.current = {};
     setSettings(DEFAULT_SETTINGS);
@@ -622,6 +757,39 @@ export function CycleProvider({
     [cycleDay, settings.cycleLength, settings.periodLength]
   );
 
+  const exportData = useCallback(() => ({
+    app: "moonii",
+    format: 1,
+    exportedAt: new Date().toISOString(),
+    account: currentUserIdRef.current ? { id: currentUserIdRef.current } : null,
+    cycleSettings: settingsRef.current,
+    dailyLogs: visibleLogs(logsRef.current),
+  }), []);
+
+  const deleteAccount = useCallback(async () => {
+    const userId = currentUserIdRef.current;
+    if (isSupabaseConfigured && supabase) {
+      if (!userId) throw new Error("No authenticated user.");
+      // Server first: if this fails nothing is removed anywhere.
+      const { error } = await supabase.rpc("delete_my_account");
+      if (error) throw error;
+      await supabase.auth.signOut().catch(() => {});
+    }
+    const keys = userId
+      ? [settingsKey(userId), logsKey(userId), pendingKey(userId), settingsPendingKey(userId), `moonii:onboarding:${userId}`, `moonii:pending-onboarding:${userId}`, `moonii:onboarding-draft:${userId}`, "moonii:tip-selection"]
+      : [LOCAL_SETTINGS_KEY, LOCAL_LOGS_KEY, "moonii:onboarding-draft:local", "moonii:tip-selection"];
+    await AsyncStorage.multiRemove(keys).catch(() => {});
+    currentUserIdRef.current = null;
+    autoRetriesRef.current = 0;
+    settingsRef.current = DEFAULT_SETTINGS;
+    logsRef.current = {};
+    setSettings(DEFAULT_SETTINGS);
+    setHasOnboarded(false);
+    setLogs({});
+    setCurrentUserId(null);
+    setReady(true);
+  }, []);
+
   const value: CycleContextValue = {
     ready,
     hasOnboarded,
@@ -636,6 +804,8 @@ export function CycleProvider({
     getAllLogs,
     deleteLog,
     signOut,
+    exportData,
+    deleteAccount,
   };
 
   return (

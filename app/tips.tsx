@@ -1,4 +1,5 @@
 import React from "react";
+import LoadingState from "@/components/LoadingState";
 import { BASE_THEME, PHASE_THEME } from "@/lib/phaseTheme";
 import BrandLockup from "@/components/BrandLockup";
 import { ScrollView, Text, StyleSheet } from "react-native";
@@ -21,7 +22,7 @@ export default function TipsScreen() {
   const { ready, hasOnboarded, settings, currentPhase } = useCycle();
   const params = useLocalSearchParams<{ pillar?: string }>();
 
-  if (!ready) return null;
+  if (!ready) return <LoadingState language={settings?.language} />;
   if (!hasOnboarded) return <Redirect href="/onboarding" />;
 
   const pillar = PILLAR_PARAMS.includes(params.pillar as Tip["pillar"])
